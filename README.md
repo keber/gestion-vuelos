@@ -1,1 +1,1 @@
-Jira/Github sync test
+Jira/Github sync test: ok
