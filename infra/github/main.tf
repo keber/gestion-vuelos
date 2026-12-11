@@ -13,17 +13,6 @@ provider "github" {
   owner = "keber"
 }
 
-variable "ci_check" {
-  description = "Exact GitHub status check name reported on pull requests to develop, qa, and main."
-  type        = string
-  nullable    = false
-
-  validation {
-    condition     = trimspace(var.ci_check) != "" && trimspace(var.ci_check) == var.ci_check
-    error_message = "Set ci_check to the exact status check name without leading or trailing whitespace."
-  }
-}
-
 locals {
   repository = "gestion-vuelos"
 }
@@ -68,7 +57,8 @@ resource "github_repository_ruleset" "pull_request_checks" {
 
     required_status_checks {
       required_check {
-        context = var.ci_check
+        context        = "Terraform validation"
+        integration_id = 15368 # GitHub Actions
       }
     }
   }
