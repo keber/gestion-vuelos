@@ -1,0 +1,33 @@
+name: Branch promotion
+
+on:
+  pull_request:
+    branches: [qa, main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  promotion:
+    name: Promotion source to ${{ github.base_ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      BASE_BRANCH: ${{ github.base_ref }}
+      HEAD_BRANCH: ${{ github.head_ref }}
+      HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+      BASE_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Verify the source branch
+        shell: bash
+        run: |
+          case "$BASE_BRANCH" in
+            qa) expected_branch=develop ;;
+            main) expected_branch=qa ;;
+            *) exit 1 ;;
+          esac
+
+          if [[ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" || "$HEAD_BRANCH" != "$expected_branch" ]]; then
+            printf 'Promotion to %s requires %s from %s.\n' "$BASE_BRANCH" "$expected_branch" "$BASE_REPOSITORY"
+            exit 1
+          fi
