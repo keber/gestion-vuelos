@@ -63,3 +63,28 @@ resource "github_repository_ruleset" "pull_request_checks" {
     }
   }
 }
+
+resource "github_repository_ruleset" "promotion_source" {
+  for_each = toset(["qa", "main"])
+
+  repository  = local.repository
+  name        = "Promotion source to ${each.key}"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/heads/${each.key}"]
+      exclude = []
+    }
+  }
+
+  rules {
+    required_status_checks {
+      required_check {
+        context        = "Promotion source to ${each.key}"
+        integration_id = 15368 # GitHub Actions
+      }
+    }
+  }
+}
