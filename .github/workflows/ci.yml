@@ -51,3 +51,26 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  commit-conventions:
+    name: Commit conventions (informational)
+    if: github.base_ref == 'develop' && github.head_ref != 'qa' && github.head_ref != 'main' && github.head_ref != 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check non-merge commits introduced by the PR
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" | while IFS= read -r sha; do
+            if ! git show -s --format=%B "$sha" | sh scripts/check-commit-message.sh; then
+              printf '::warning::Commit %.12s does not match tipo(scope): description [GV-XX] (scope optional).\n' "$sha"
+            fi
+          done

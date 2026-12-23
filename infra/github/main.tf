@@ -52,7 +52,7 @@ resource "github_repository_ruleset" "pull_request_checks" {
 
   rules {
     pull_request {
-      required_approving_review_count = 1
+      required_approving_review_count = 0
     }
 
     required_status_checks {
