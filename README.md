@@ -28,6 +28,10 @@ Cuando se implemente **programar un vuelo**, se propone agrupar el código por f
 
 El framework elegido determinará las rutas y nombres concretos de los archivos. El mock vive en `mocks/` y simula el contrato HTTP para que frontend y QA puedan avanzar en paralelo.
 
+## Contribuir al proyecto
+
+Para conocer las reglas de colaboración y la convención de commits, consulta nuestra [Guía de contribución](CONTRIBUTING.md).
+
 ## Decisiones pendientes
 
 - Lenguaje y framework del frontend y del backend. TypeScript y Node.js siguen como opciones.
