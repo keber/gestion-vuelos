@@ -10,11 +10,12 @@ El proyecto utiliza la convención **Conventional Commits** para mantener un his
 
 Todos los mensajes de commit deben seguir esta estructura:
 
-`tipo(alcance): descripción`
+`tipo(alcance): descripción [ID_Jira]`
 
 - **tipo:** indica la naturaleza del cambio realizado.
 - **alcance:** identifica el módulo o área afectada. Es opcional.
 - **descripción:** explica brevemente qué se modificó.
+- **ID_Jira:** el ID de la tarea de Jira que da origen y respalda la modificación. 
 
 ### 1.2. Tipos de commits permitidos
 
@@ -40,9 +41,9 @@ Todos los mensajes de commit deben seguir esta estructura:
 ### 1.4. Ejemplos
 
 ```text
-feat(vuelos): agregar creación de vuelos
-fix(acceso): corregir validación de credenciales
-docs: documentar convención de commits
-test(catalogos): agregar pruebas de aeropuertos
-refactor(vuelos): simplificar validación de horarios
-chore(mocks): configurar servidor json
+feat(vuelos): agregar creación de vuelos [GV-38]
+fix(acceso): corregir validación de credenciales [GV-26]
+docs: documentar convención de commits [GV-20]
+test(catalogos): agregar pruebas de aeropuertos [GV-34]
+refactor(vuelos): simplificar validación de horarios [GV-38]
+chore(mocks): configurar servidor json [GV-20]
