@@ -22,6 +22,7 @@ El mock valida la forma de las peticiones y responde con los ejemplos; no guarda
 | Validaciones | 400; no se usa 422 | GV-59 |
 | Errores | `code`, `message` y `errors` por campo | GV-59 |
 | Registro | Siempre rol Consulta | P-04, GV-23 |
+| Cuenta bloqueada | 423 con `Retry-After`; los demás fallos de acceso, 401 | PO, 24/12/2026 (P-12) |
 | Identificador | `AND-104`, normalizado y único aunque cambie la fecha | P-06, GV-35 |
 | Rutas de vuelo | Con SCTB o SCLC en un extremo | P-08 |
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
@@ -30,7 +31,7 @@ El mock valida la forma de las peticiones y responde con los ejemplos; no guarda
 
 ## Supuestos por confirmar
 
-1. **Cuenta bloqueada:** responde el mismo 401 que una contraseña errónea. El modelo v0.4 propone 423, pendiente de P-12, igual que la duración de la sesión y la política de contraseña.
+1. **Valores de acceso (P-12):** bloqueo de 15 minutos tras 5 intentos fallidos, sesión de 30 minutos sin actividad con máximo de 8 horas y política de contraseña, como propone el modelo v0.4.
 2. **Restaurar la semilla:** `POST /restauracion`, solo Administrador y deshabilitado en producción. El dashboard del curso pide un botón o endpoint; GV-59 solo menciona un comando.
 3. **Edición:** solo horarios y modelo de aeronave, según GV-49. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro.
 4. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
