@@ -374,7 +374,7 @@ ADMIN_PASSWORD=
 
 #### `deploy/nginx/user.conf`
 
-Conecta el sitio de EasyEngine con el contenedor.
+Conecta el sitio de EasyEngine con el contenedor. Incluye, comentada, la franja que indica el ambiente en desarrollo y QA.
 
 ```nginx
 # Se instala en /opt/easyengine/sites/<dominio>/config/nginx/custom/user.conf
@@ -395,6 +395,14 @@ location ^~ / {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     # No usar $scheme: aquí sería el del salto interno desde el proxy de EasyEngine.
     proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+
+    # Banner de ambiente: descomentar solo en dev y qa. En prod no se usa.
+    # Sin compresión desde la aplicación, para que sub_filter pueda leer el HTML.
+    # proxy_set_header Accept-Encoding "";
+    # dev:
+    # sub_filter '</body>' '<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;pointer-events:none;background:#b45309;color:#fff;text-align:center;font:600 13px sans-serif;padding:4px">Ambiente DEV</div></body>';
+    # qa:
+    # sub_filter '</body>' '<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;pointer-events:none;background:#0f766e;color:#fff;text-align:center;font:600 13px sans-serif;padding:4px">Ambiente QA</div></body>';
 }
 ```
 
@@ -600,3 +608,26 @@ sudo gestion-vuelos restaurar qa
 Para volver a una versión anterior, se cambia `IMAGE_TAG` por `sha-<commit completo>` en `/opt/gestion-vuelos/<entorno>/.env` y se despliega de nuevo. Mientras siga fijada, los despliegues nuevos fallarán en la comprobación final.
 
 Los archivos de `deploy/` instalados en el servidor no se actualizan solos: si cambian en el repositorio, hay que copiarlos otra vez.
+
+### Banner de ambiente
+
+En desarrollo y QA, nginx puede agregar al HTML una franja inferior con el texto «Ambiente DEV» o «Ambiente QA». El frontend no cambia y en producción no se usa. Se incorporó después de la puesta en marcha.
+
+Los sitios creados antes de este cambio necesitan primero la versión nueva de `user.conf`. Para instalarla y activar la franja en el VPS, con `sudo -i`:
+
+```sh
+R=https://raw.githubusercontent.com/keber/gestion-vuelos/develop/deploy
+
+activar_banner() {
+  local f=/opt/easyengine/sites/$2/config/nginx/custom/user.conf
+  cp $f /root/user.conf.$1.bak
+  curl -fsSL $R/nginx/user.conf | sed "s/ENTORNO/$1/g; s/# proxy_set_header Accept-Encoding/proxy_set_header Accept-Encoding/; /# $1:/{n;s/# sub_filter/sub_filter/}" > $f
+  ee site reload $2
+}
+activar_banner dev <DOMINIO_DEV>
+activar_banner qa <DOMINIO_QA>
+```
+
+Si un navegador ya tenía la página guardada, puede no mostrar la franja hasta una recarga forzada (Ctrl+F5).
+
+Se probó en Docker con OpenResty: la franja aparece en desarrollo y QA, y no en producción.
