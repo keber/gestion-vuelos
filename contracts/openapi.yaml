@@ -1,0 +1,1213 @@
+openapi: 3.0.3
+info:
+  title: API del simulador de Gestión de Vuelos
+  version: 0.1.0
+  description: |
+    Contrato que comparten frontend, backend y QA. Todos los datos son ficticios.
+
+    - Los horarios viajan en UTC con el formato `AAAA-MM-DDThh:mm:ssZ`. Cada aeródromo incluye su zona horaria para mostrar la hora local (RN-AER-06).
+    - `operation_id` admite espacios en los extremos y minúsculas al recibirlo, en el cuerpo o en la ruta. Se guarda y se devuelve normalizado: `AND-104`.
+    - Las peticiones con campos desconocidos se rechazan con 400.
+    - Una operación rechazada no deja cambios de negocio, historial ni confirmación. La auditoría sí la registra cuando corresponde.
+
+    Orden de validación: 401, 403, 400 por formato o campos faltantes, 404, 409 y, por último, 400 por reglas que dependen de datos guardados.
+servers:
+  - url: http://127.0.0.1:3000/api
+    description: Local
+  - url: https://dev.gestion-vuelos.keber.dev/api
+    description: dev
+  - url: https://qa.gestion-vuelos.keber.dev/api
+    description: qa
+  - url: https://gestion-vuelos.keber.cl/api
+    description: Producción
+security:
+  - sesion: []
+tags:
+  - name: Acceso
+    description: RF-AER-01, RF-AER-02. Tarea GV-26.
+  - name: Catálogos
+    description: RN-AER-01. Tarea GV-32.
+  - name: Vuelos
+    description: RF-AER-03 a RF-AER-10. Tareas GV-38, GV-44, GV-50 y GV-56.
+  - name: Trazabilidad
+    description: RF-AER-09, RN-AER-04. Tarea GV-56.
+  - name: Entorno
+    description: Estado del servicio y datos semilla.
+
+paths:
+  /health:
+    get:
+      tags: [Entorno]
+      operationId: obtenerSalud
+      summary: Estado y versión del servicio
+      security: []
+      responses:
+        "200":
+          description: El servicio funciona.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salud" }
+              example: { estado: ok, entorno: dev, version: 2cb6f50b1353ebbd2da86feb3d30d743af1bcb80, esquema: 4 }
+
+  /restauracion:
+    post:
+      tags: [Entorno]
+      operationId: restaurarSemilla
+      summary: Volver a los datos semilla
+      description: |
+        Solo Administrador. **Borra todos los datos del entorno**, incluidos usuarios registrados, historial y auditoría, y cierra todas las sesiones.
+        No existe en producción: allí responde 404.
+      responses:
+        "200":
+          description: Datos restaurados. Hay que iniciar sesión de nuevo.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mensaje" }
+              example: { message: Datos semilla restaurados }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+
+  /usuarios:
+    post:
+      tags: [Acceso]
+      operationId: registrarUsuario
+      summary: Registrarse
+      description: |
+        Registro público (RF-AER-01, P-04). La cuenta siempre queda con el rol Consulta; enviar `role` se rechaza con 400.
+        Los administradores vienen en los datos semilla. El registro no inicia sesión.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegistroUsuario" }
+            example:
+              full_name: Gerardo de la Fuente
+              username: gerardo.delafuente
+              email: gerardo@simulador.test
+              password: Clave-Ficticia-26
+      responses:
+        "201":
+          description: Usuario creado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+              example:
+                id: 4
+                full_name: Gerardo de la Fuente
+                username: gerardo.delafuente
+                email: gerardo@simulador.test
+                role: consulta
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "409":
+          description: El nombre de usuario o el correo ya existen, sin distinguir mayúsculas.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: duplicate_value
+                message: El nombre de usuario ya está registrado
+                errors: [{ field: username, message: Ya está registrado }]
+
+  /auth/login:
+    post:
+      tags: [Acceso]
+      operationId: iniciarSesion
+      summary: Iniciar sesión
+      description: |
+        Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12).
+
+        Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
+
+        El quinto intento fallido seguido bloquea la cuenta por 15 minutos (P-12) y ya responde 423. Mientras dure el bloqueo, también responde 423 con la contraseña correcta, sin extenderlo. Un acceso correcto reinicia el contador.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username, password]
+              properties:
+                username: { type: string, minLength: 1, maxLength: 64 }
+                password: { type: string, format: password, minLength: 1, maxLength: 64 }
+            example: { username: consulta.uno, password: Clave-Ficticia-26 }
+      responses:
+        "200":
+          description: Sesión iniciada.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expires_at_utc, user]
+                properties:
+                  token: { type: string, description: Opaco. El cliente no debe interpretarlo. }
+                  expires_at_utc: { $ref: "#/components/schemas/FechaUtc" }
+                  user: { $ref: "#/components/schemas/Usuario" }
+              example:
+                token: token-ficticio-de-ejemplo
+                expires_at_utc: "2026-12-28T20:00:00Z"
+                user:
+                  id: 2
+                  full_name: Consulta Uno
+                  username: consulta.uno
+                  email: consulta.uno@simulador.test
+                  role: consulta
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401":
+          description: Credenciales inválidas.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { code: invalid_credentials, message: Credenciales inválidas }
+        "423":
+          description: Cuenta bloqueada por intentos fallidos.
+          headers:
+            Retry-After:
+              description: Segundos que faltan para que termine el bloqueo.
+              required: true
+              schema: { type: integer, minimum: 1 }
+              example: 900
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { code: account_locked, message: Cuenta bloqueada por intentos fallidos. Inténtalo más tarde. }
+
+  /auth/logout:
+    post:
+      tags: [Acceso]
+      operationId: cerrarSesion
+      summary: Cerrar sesión
+      description: Revoca el token usado en la petición.
+      responses:
+        "200":
+          description: Sesión cerrada.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mensaje" }
+              example: { message: Sesión cerrada }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+
+  /auth/sesion:
+    get:
+      tags: [Acceso]
+      operationId: obtenerSesion
+      summary: Usuario de la sesión actual
+      description: Permite al frontend recuperar el usuario y su rol al recargar la página.
+      responses:
+        "200":
+          description: Sesión válida.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usuario" }
+              example:
+                id: 1
+                full_name: Administrador QA
+                username: admin.qa
+                email: admin.qa@simulador.test
+                role: administrador
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+
+  /aerodromos:
+    get:
+      tags: [Catálogos]
+      operationId: listarAerodromos
+      summary: Listar aeródromos
+      description: Ordenados por código. Disponible para ambos roles.
+      parameters:
+        - $ref: "#/components/parameters/FiltroActivo"
+      responses:
+        "200":
+          description: Aeródromos del catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Aerodromo" } }
+              example:
+                items:
+                  - { code: SCF9, name: Aeródromo sintético inactivo, city: Prueba QA, timezone: America/Santiago, active: false }
+                  - { code: SCLC, name: Municipal de Vitacura, city: Santiago, timezone: America/Santiago, active: true }
+                  - { code: SCSN, name: Santo Domingo, city: Santo Domingo, timezone: America/Santiago, active: true }
+                  - { code: SCTB, name: Eulogio Sánchez (Tobalaba), city: Santiago, timezone: America/Santiago, active: true }
+                  - { code: SCVM, name: Viña del Mar (Rodelillo), city: Viña del Mar, timezone: America/Santiago, active: true }
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    post:
+      tags: [Catálogos]
+      operationId: crearAerodromo
+      summary: Crear un aeródromo
+      description: Solo Administrador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Aerodromo" }
+            example: { code: SCF1, name: Aeródromo Lago Azul, city: Lago Azul, timezone: America/Santiago, active: true }
+      responses:
+        "201":
+          description: Aeródromo creado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Aerodromo" }
+              example: { code: SCF1, name: Aeródromo Lago Azul, city: Lago Azul, timezone: America/Santiago, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409": { $ref: "#/components/responses/ValorDuplicado" }
+
+  /aerodromos/{code}:
+    parameters:
+      - $ref: "#/components/parameters/CodigoAerodromo"
+    put:
+      tags: [Catálogos]
+      operationId: actualizarAerodromo
+      summary: Editar, activar o desactivar un aeródromo
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, city, timezone, active]
+              properties:
+                name: { $ref: "#/components/schemas/NombreAerodromo" }
+                city: { $ref: "#/components/schemas/Ciudad" }
+                timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+                active: { type: boolean }
+            example: { name: Santo Domingo, city: Santo Domingo, timezone: America/Santiago, active: true }
+      responses:
+        "200":
+          description: Aeródromo actualizado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Aerodromo" }
+              example: { code: SCSN, name: Santo Domingo, city: Santo Domingo, timezone: America/Santiago, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/CatalogoEnUso" }
+
+  /aerolineas:
+    get:
+      tags: [Catálogos]
+      operationId: listarAerolineas
+      summary: Listar aerolíneas
+      description: Ordenadas por código. Disponible para ambos roles.
+      parameters:
+        - $ref: "#/components/parameters/FiltroActivo"
+      responses:
+        "200":
+          description: Aerolíneas del catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Aerolinea" } }
+              example:
+                items:
+                  - { code: ACW, name: Aconcagua Wings, active: true }
+                  - { code: AND, name: Andes Air, active: true }
+                  - { code: CEX, name: Cordillera Express, active: true }
+                  - { code: PSU, name: Pacífico Sur, active: true }
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    post:
+      tags: [Catálogos]
+      operationId: crearAerolinea
+      summary: Crear una aerolínea
+      description: Solo Administrador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Aerolinea" }
+            example: { code: LJT, name: Lago Jet, active: true }
+      responses:
+        "201":
+          description: Aerolínea creada.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Aerolinea" }
+              example: { code: LJT, name: Lago Jet, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409": { $ref: "#/components/responses/ValorDuplicado" }
+
+  /aerolineas/{code}:
+    parameters:
+      - $ref: "#/components/parameters/CodigoAerolinea"
+    put:
+      tags: [Catálogos]
+      operationId: actualizarAerolinea
+      summary: Editar, activar o desactivar una aerolínea
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, active]
+              properties:
+                name: { $ref: "#/components/schemas/NombreAerolinea" }
+                active: { type: boolean }
+            example: { name: Andes Air, active: true }
+      responses:
+        "200":
+          description: Aerolínea actualizada.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Aerolinea" }
+              example: { code: AND, name: Andes Air, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/CatalogoEnUso" }
+
+  /modelos-aeronave:
+    get:
+      tags: [Catálogos]
+      operationId: listarModelosAeronave
+      summary: Listar modelos de aeronave
+      description: Ordenados por modelo. Disponible para ambos roles.
+      parameters:
+        - $ref: "#/components/parameters/FiltroActivo"
+      responses:
+        "200":
+          description: Modelos del catálogo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/ModeloAeronave" } }
+              example:
+                items:
+                  - { id: 7, model: Antonov An-2, active: false }
+                  - { id: 2, model: Beechcraft King Air, active: true }
+                  - { id: 5, model: Cessna 172S, active: true }
+                  - { id: 1, model: Cessna 208B, active: true }
+                  - { id: 6, model: Cirrus SR22, active: true }
+                  - { id: 3, model: Pilatus PC-12, active: true }
+                  - { id: 4, model: Piper PA-34, active: true }
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    post:
+      tags: [Catálogos]
+      operationId: crearModeloAeronave
+      summary: Crear un modelo de aeronave
+      description: Solo Administrador.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DatosModeloAeronave" }
+            example: { model: Piper PA-28, active: true }
+      responses:
+        "201":
+          description: Modelo creado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModeloAeronave" }
+              example: { id: 8, model: Piper PA-28, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409": { $ref: "#/components/responses/ValorDuplicado" }
+
+  /modelos-aeronave/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+        example: 1
+    put:
+      tags: [Catálogos]
+      operationId: actualizarModeloAeronave
+      summary: Editar, activar o desactivar un modelo de aeronave
+      description: Solo Administrador. No se puede desactivar con vuelos vigentes. El 409 también cubre un nombre ya registrado (`duplicate_value`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DatosModeloAeronave" }
+            example: { model: Cessna 208B, active: true }
+      responses:
+        "200":
+          description: Modelo actualizado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModeloAeronave" }
+              example: { id: 1, model: Cessna 208B, active: true }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409": { $ref: "#/components/responses/CatalogoEnUso" }
+
+  /vuelos:
+    get:
+      tags: [Vuelos]
+      operationId: consultarVuelos
+      summary: Consultar vuelos
+      description: |
+        Ambos roles (RF-AER-03, RF-AER-04). Los filtros son opcionales y se combinan con Y. Sin filtros devuelve todos los vuelos, incluidos los cancelados.
+
+        Orden: salida ascendente y, si empatan, `operation_id` ascendente. No hay paginación.
+        Debe responder en 3 segundos o menos con la carga acordada en P-01.
+
+        Un filtro mal escrito o un código que no está en el catálogo responde 400. Los códigos inactivos sí se pueden consultar.
+      parameters:
+        - name: date
+          in: query
+          description: Día de salida en `America/Santiago`.
+          schema: { type: string, format: date }
+          example: "2026-12-28"
+        - name: airport
+          in: query
+          description: Aeródromo de origen o de destino.
+          schema: { $ref: "#/components/schemas/CodigoAerodromo" }
+          example: SCTB
+        - name: direction
+          in: query
+          description: Limita `airport` a su papel en el vuelo. `llegada` = destino, `salida` = origen. Exige `airport`.
+          schema: { type: string, enum: [llegada, salida] }
+        - name: airline
+          in: query
+          schema: { $ref: "#/components/schemas/CodigoAerolinea" }
+          example: AND
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/Estado" }
+      responses:
+        "200":
+          description: Vuelos que cumplen los filtros. La lista puede estar vacía.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResultadoVuelos" }
+              examples:
+                conResultados:
+                  summary: Con resultados
+                  value:
+                    total: 1
+                    count_by_status: { Programado: 1, En Horario: 0, Retrasado: 0, Cancelado: 0, Aterrizado: 0 }
+                    message: null
+                    items:
+                      - &vueloProgramado
+                        operation_id: AND-104
+                        airline: { code: AND, name: Andes Air }
+                        origin: { code: SCLC, name: Municipal de Vitacura, timezone: America/Santiago }
+                        destination: { code: SCTB, name: Eulogio Sánchez (Tobalaba), timezone: America/Santiago }
+                        aircraft_type: { id: 1, model: Cessna 208B }
+                        departure_utc: "2026-12-28T13:00:00Z"
+                        arrival_utc: "2026-12-28T14:00:00Z"
+                        status: Programado
+                        updated_at_utc: "2026-12-24T15:00:00Z"
+                sinResultados:
+                  summary: Sin coincidencias
+                  value:
+                    total: 0
+                    count_by_status: { Programado: 0, En Horario: 0, Retrasado: 0, Cancelado: 0, Aterrizado: 0 }
+                    message: No se encontraron vuelos
+                    items: []
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+    post:
+      tags: [Vuelos]
+      operationId: programarVuelo
+      summary: Programar un vuelo
+      description: |
+        Solo Administrador (RF-AER-05, RF-AER-06, RN-AER-05). El vuelo nace en estado Programado; enviar `status` se rechaza con 400.
+
+        Responde 400 si:
+        - el prefijo de `operation_id` no coincide con la aerolínea;
+        - la aerolínea, un aeródromo o el modelo no existen o están inactivos (RN-AER-01);
+        - origen y destino coinciden (RN-AER-02);
+        - ninguno de los extremos es SCTB ni SCLC (P-08);
+        - la llegada no es posterior a la salida.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NuevoVuelo" }
+            example:
+              operation_id: AND-104
+              airline_code: AND
+              origin_code: SCLC
+              destination_code: SCTB
+              departure_utc: "2026-12-28T13:00:00Z"
+              arrival_utc: "2026-12-28T14:00:00Z"
+              aircraft_type_id: 1
+      responses:
+        "201":
+          description: Vuelo programado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OperacionVuelo" }
+              example:
+                flight: *vueloProgramado
+                confirmation: { code: C-0005, operation_id: AND-104, action: creacion, created_at_utc: "2026-12-24T15:00:00Z" }
+        "400":
+          description: Datos o reglas de entrada incumplidos.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                campoFaltante:
+                  value:
+                    code: validation_error
+                    message: Hay campos con errores
+                    errors: [{ field: departure_utc, message: Es obligatorio }]
+                mismoOrigenDestino:
+                  value:
+                    code: validation_error
+                    message: Hay campos con errores
+                    errors: [{ field: destination_code, message: Debe ser distinto del origen }]
+                rutaNoPermitida:
+                  value:
+                    code: validation_error
+                    message: Hay campos con errores
+                    errors: [{ field: destination_code, message: La ruta debe incluir SCTB o SCLC }]
+                aerodromoInactivo:
+                  value:
+                    code: validation_error
+                    message: Hay campos con errores
+                    errors: [{ field: destination_code, message: El aeródromo SCF9 está inactivo }]
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "409":
+          description: El identificador ya existe, aunque cambien la fecha o la ruta (RN-AER-03).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: duplicate_operation
+                message: Ya existe una operación con el identificador AND-104
+                errors: [{ field: operation_id, message: Ya está registrado }]
+
+  /vuelos/{operation_id}:
+    parameters:
+      - $ref: "#/components/parameters/OperationId"
+    get:
+      tags: [Vuelos]
+      operationId: obtenerVuelo
+      summary: Ver un vuelo
+      description: Ambos roles.
+      responses:
+        "200":
+          description: Vuelo encontrado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Vuelo" }
+              example: *vueloProgramado
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+    patch:
+      tags: [Vuelos]
+      operationId: modificarVuelo
+      summary: Modificar horarios o modelo de aeronave
+      description: |
+        Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual.
+        El resto del vuelo no se edita. Para cambiar el estado o registrar un retraso se usa `/vuelos/{operation_id}/estado`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CambiosVuelo" }
+            example: { aircraft_type_id: 3 }
+      responses:
+        "200":
+          description: Vuelo modificado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OperacionVuelo" }
+              example:
+                flight:
+                  operation_id: AND-104
+                  airline: { code: AND, name: Andes Air }
+                  origin: { code: SCLC, name: Municipal de Vitacura, timezone: America/Santiago }
+                  destination: { code: SCTB, name: Eulogio Sánchez (Tobalaba), timezone: America/Santiago }
+                  aircraft_type: { id: 3, model: Pilatus PC-12 }
+                  departure_utc: "2026-12-28T13:00:00Z"
+                  arrival_utc: "2026-12-28T14:00:00Z"
+                  status: Programado
+                  updated_at_utc: "2026-12-24T16:00:00Z"
+                confirmation: { code: C-0006, operation_id: AND-104, action: modificacion, created_at_utc: "2026-12-24T16:00:00Z" }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409":
+          description: El vuelo está Cancelado o Aterrizado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+
+  /vuelos/{operation_id}/estado:
+    parameters:
+      - $ref: "#/components/parameters/OperationId"
+    patch:
+      tags: [Vuelos]
+      operationId: cambiarEstadoVuelo
+      summary: Cambiar el estado, retrasar o cancelar
+      description: |
+        Solo Administrador (RF-AER-08). Transiciones válidas (P-03):
+
+        | Estado actual | Puede pasar a |
+        | --- | --- |
+        | Programado | En Horario, Retrasado, Cancelado |
+        | En Horario | Retrasado, Cancelado, Aterrizado |
+        | Retrasado | En Horario, Cancelado, Aterrizado, y otro retraso |
+        | Cancelado, Aterrizado | Ninguno |
+
+        Cualquier otra combinación responde 409, incluido repetir el estado actual, salvo Retrasado.
+
+        **Retrasado** exige `reason`, `departure_utc` y `arrival_utc`. La nueva salida debe ser posterior a la vigente y la llegada, posterior a la salida; si no, responde 400.
+        En los demás estados, `reason` es opcional y los horarios se rechazan con 400.
+        **Cancelado** conserva el vuelo y su historial (RN-AER-07).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CambioEstado" }
+            examples:
+              retrasar:
+                value:
+                  status: Retrasado
+                  reason: Visibilidad reducida en el origen
+                  departure_utc: "2026-12-28T13:30:00Z"
+                  arrival_utc: "2026-12-28T14:30:00Z"
+              cancelar:
+                value: { status: Cancelado, reason: Mantenimiento preventivo }
+              enHorario:
+                value: { status: En Horario }
+      responses:
+        "200":
+          description: Estado actualizado.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OperacionVuelo" }
+              example:
+                flight:
+                  operation_id: AND-104
+                  airline: { code: AND, name: Andes Air }
+                  origin: { code: SCLC, name: Municipal de Vitacura, timezone: America/Santiago }
+                  destination: { code: SCTB, name: Eulogio Sánchez (Tobalaba), timezone: America/Santiago }
+                  aircraft_type: { id: 1, model: Cessna 208B }
+                  departure_utc: "2026-12-28T13:30:00Z"
+                  arrival_utc: "2026-12-28T14:30:00Z"
+                  status: Retrasado
+                  updated_at_utc: "2026-12-28T12:00:00Z"
+                confirmation: { code: C-0007, operation_id: AND-104, action: retraso, created_at_utc: "2026-12-28T12:00:00Z" }
+        "400":
+          description: Datos inválidos para el estado pedido.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                code: validation_error
+                message: Hay campos con errores
+                errors: [{ field: departure_utc, message: Debe ser posterior a la salida vigente }]
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+        "409":
+          description: Transición no permitida o vuelo en estado final.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                transicion:
+                  value: { code: invalid_transition, message: Un vuelo Programado no puede pasar a Aterrizado }
+                estadoFinal:
+                  value: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+
+  /vuelos/{operation_id}/historial:
+    parameters:
+      - $ref: "#/components/parameters/OperationId"
+    get:
+      tags: [Vuelos]
+      operationId: obtenerHistorial
+      summary: Ver el historial de un vuelo
+      description: |
+        Ambos roles (RF-AER-10, RN-AER-04). Va del evento más antiguo al más reciente y empieza por la creación.
+        Cada operación es un solo evento que agrupa todos los campos que cambió.
+      responses:
+        "200":
+          description: Historial completo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [operation_id, items]
+                properties:
+                  operation_id: { $ref: "#/components/schemas/OperationId" }
+                  items: { type: array, minItems: 1, items: { $ref: "#/components/schemas/EventoHistorial" } }
+              example:
+                operation_id: AND-104
+                items:
+                  - action: creacion
+                    author: admin.qa
+                    changed_at_utc: "2026-12-24T15:00:00Z"
+                    reason: null
+                    confirmation_code: C-0005
+                    changes:
+                      - { field: status, previous_value: null, new_value: Programado }
+                  - action: retraso
+                    author: admin.qa
+                    changed_at_utc: "2026-12-28T12:00:00Z"
+                    reason: Visibilidad reducida en el origen
+                    confirmation_code: C-0007
+                    changes:
+                      - { field: status, previous_value: Programado, new_value: Retrasado }
+                      - { field: departure_utc, previous_value: "2026-12-28T13:00:00Z", new_value: "2026-12-28T13:30:00Z" }
+                      - { field: arrival_utc, previous_value: "2026-12-28T14:00:00Z", new_value: "2026-12-28T14:30:00Z" }
+        "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "404": { $ref: "#/components/responses/NoEncontrado" }
+
+  /notificaciones:
+    get:
+      tags: [Trazabilidad]
+      operationId: listarNotificaciones
+      summary: Ver las notificaciones simuladas
+      description: Solo Administrador. Una por confirmación, de la más reciente a la más antigua. No se envía ningún correo (P-02).
+      parameters:
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Notificaciones registradas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/Notificacion" } }
+              example:
+                items:
+                  - confirmation_code: C-0007
+                    operation_id: AND-104
+                    action: retraso
+                    author: admin.qa
+                    previous_status: Programado
+                    new_status: Retrasado
+                    reason: Visibilidad reducida en el origen
+                    recipient: operaciones@simulador.test
+                    created_at_utc: "2026-12-28T12:00:00Z"
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+
+  /auditoria:
+    get:
+      tags: [Trazabilidad]
+      operationId: consultarAuditoria
+      summary: Consultar la auditoría
+      description: |
+        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
+      parameters:
+        - $ref: "#/components/parameters/Limite"
+      responses:
+        "200":
+          description: Eventos de auditoría.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/EventoAuditoria" } }
+              example:
+                items:
+                  - { id: 42, action: login_fail, username: consulta.uno, entity: sessions, entity_id: null, result: rechazo, reason: Credenciales inválidas, created_at_utc: "2026-12-28T12:05:00Z" }
+                  - { id: 41, action: flight_delay, username: admin.qa, entity: flights, entity_id: AND-104, result: exito, reason: null, created_at_utc: "2026-12-28T12:00:00Z" }
+        "400": { $ref: "#/components/responses/FiltroInvalido" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
+
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      description: Token que entrega `POST /auth/login`.
+
+  parameters:
+    OperationId:
+      name: operation_id
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/OperationIdEntrada" }
+      example: AND-104
+    CodigoAerodromo:
+      name: code
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/CodigoAerodromo" }
+      example: SCSN
+    CodigoAerolinea:
+      name: code
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/CodigoAerolinea" }
+      example: AND
+    FiltroActivo:
+      name: active
+      in: query
+      description: Sin este filtro se devuelven activos e inactivos.
+      schema: { type: boolean }
+    Limite:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+
+  responses:
+    DatosInvalidos:
+      description: Campos inválidos, faltantes o reglas de entrada incumplidas.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            code: validation_error
+            message: Hay campos con errores
+            errors: [{ field: name, message: Es obligatorio }]
+    FiltroInvalido:
+      description: Un parámetro de consulta no es válido.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            code: validation_error
+            message: Hay filtros con errores
+            errors: [{ field: date, message: Debe tener el formato AAAA-MM-DD }]
+    NoAutenticado:
+      description: Falta el token, o la sesión venció o se cerró.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { code: unauthenticated, message: Inicia sesión para continuar }
+    SinPermiso:
+      description: El rol Consulta no puede hacer esta operación (RN-AER-05).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { code: forbidden, message: No tienes permiso para esta operación }
+    NoEncontrado:
+      description: El recurso pedido no existe.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { code: not_found, message: Recurso no encontrado }
+    ValorDuplicado:
+      description: El código o el nombre ya existe, sin distinguir mayúsculas.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            code: duplicate_value
+            message: El código ya está registrado
+            errors: [{ field: code, message: Ya está registrado }]
+    CatalogoEnUso:
+      description: No se puede desactivar porque tiene vuelos vigentes.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+
+  schemas:
+    Error:
+      type: object
+      description: Formato único de error (GV-59). No expone detalles internos.
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: |
+            Identificador estable para el cliente. `internal_error` acompaña a un 500 inesperado, que puede ocurrir en cualquier ruta.
+          enum:
+            - validation_error
+            - invalid_credentials
+            - account_locked
+            - unauthenticated
+            - forbidden
+            - not_found
+            - duplicate_operation
+            - duplicate_value
+            - invalid_transition
+            - terminal_status
+            - catalog_in_use
+            - internal_error
+        message: { type: string, description: Texto en español que se puede mostrar al usuario. }
+        errors:
+          type: array
+          minItems: 1
+          description: Un elemento por campo o filtro con problemas.
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }
+    Mensaje:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+    Salud:
+      type: object
+      required: [estado, entorno, version, esquema]
+      properties:
+        estado: { type: string, enum: [ok] }
+        entorno: { type: string, enum: [local, dev, qa, prod] }
+        version: { type: string, description: Commit publicado. }
+        esquema: { type: integer }
+
+    FechaUtc:
+      type: string
+      format: date-time
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
+    Motivo:
+      type: string
+      minLength: 5
+      maxLength: 200
+    OperationId:
+      type: string
+      description: Código de la aerolínea, guion y tres dígitos (P-06). No cambia durante la vida del vuelo.
+      pattern: "^[A-Z]{3}-[0-9]{3}$"
+    OperationIdEntrada:
+      type: string
+      description: Igual que `operation_id`, pero admite minúsculas y espacios en los extremos.
+      pattern: '^\s*[A-Za-z]{3}-[0-9]{3}\s*$'
+    CodigoAerodromo:
+      type: string
+      description: Código OACI.
+      pattern: "^[A-Z]{3}[A-Z0-9]$"
+    CodigoAerolinea:
+      type: string
+      pattern: "^[A-Z]{3}$"
+    NombreAerodromo: { type: string, minLength: 3, maxLength: 80 }
+    NombreAerolinea: { type: string, minLength: 3, maxLength: 60 }
+    Ciudad: { type: string, minLength: 2, maxLength: 60 }
+    ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
+    Estado:
+      type: string
+      enum: [Programado, En Horario, Retrasado, Cancelado, Aterrizado]
+    Accion:
+      type: string
+      enum: [creacion, modificacion, retraso, cancelacion, cambio_estado]
+      description: "`cambio_estado` corresponde a pasar a En Horario o Aterrizado."
+
+    RegistroUsuario:
+      type: object
+      additionalProperties: false
+      required: [full_name, username, email, password]
+      properties:
+        full_name: { type: string, minLength: 2, maxLength: 100 }
+        username: { type: string, minLength: 3, maxLength: 30, pattern: "^[A-Za-z0-9._-]+$" }
+        email: { type: string, format: email, minLength: 6, maxLength: 254, description: Se guarda en minúsculas. }
+        password:
+          type: string
+          format: password
+          minLength: 10
+          maxLength: 64
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
+          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario (P-12).
+    Usuario:
+      type: object
+      required: [id, full_name, username, email, role]
+      properties:
+        id: { type: integer }
+        full_name: { type: string }
+        username: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [consulta, administrador] }
+
+    Aerodromo:
+      type: object
+      additionalProperties: false
+      required: [code, name, city, timezone, active]
+      properties:
+        code: { $ref: "#/components/schemas/CodigoAerodromo" }
+        name: { $ref: "#/components/schemas/NombreAerodromo" }
+        city: { $ref: "#/components/schemas/Ciudad" }
+        timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+        active: { type: boolean }
+    Aerolinea:
+      type: object
+      additionalProperties: false
+      required: [code, name, active]
+      properties:
+        code: { $ref: "#/components/schemas/CodigoAerolinea" }
+        name: { $ref: "#/components/schemas/NombreAerolinea" }
+        active: { type: boolean }
+    DatosModeloAeronave:
+      type: object
+      additionalProperties: false
+      required: [model, active]
+      properties:
+        model: { type: string, minLength: 3, maxLength: 40 }
+        active: { type: boolean }
+    ModeloAeronave:
+      type: object
+      required: [id, model, active]
+      properties:
+        id: { type: integer }
+        model: { type: string }
+        active: { type: boolean }
+
+    NuevoVuelo:
+      type: object
+      additionalProperties: false
+      required: [operation_id, airline_code, origin_code, destination_code, departure_utc, arrival_utc]
+      properties:
+        operation_id: { $ref: "#/components/schemas/OperationIdEntrada" }
+        airline_code: { $ref: "#/components/schemas/CodigoAerolinea" }
+        origin_code: { $ref: "#/components/schemas/CodigoAerodromo" }
+        destination_code: { $ref: "#/components/schemas/CodigoAerodromo" }
+        departure_utc: { $ref: "#/components/schemas/FechaUtc" }
+        arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
+        aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: Opcional (P-11). }
+    CambiosVuelo:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        departure_utc: { $ref: "#/components/schemas/FechaUtc" }
+        arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
+        aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: "`null` quita el modelo asignado." }
+    CambioEstado:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/Estado" }
+        reason: { $ref: "#/components/schemas/Motivo" }
+        departure_utc: { $ref: "#/components/schemas/FechaUtc" }
+        arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
+    Extremo:
+      type: object
+      required: [code, name, timezone]
+      properties:
+        code: { $ref: "#/components/schemas/CodigoAerodromo" }
+        name: { type: string }
+        timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+    Vuelo:
+      type: object
+      required: [operation_id, airline, origin, destination, aircraft_type, departure_utc, arrival_utc, status, updated_at_utc]
+      properties:
+        operation_id: { $ref: "#/components/schemas/OperationId" }
+        airline:
+          type: object
+          required: [code, name]
+          properties:
+            code: { $ref: "#/components/schemas/CodigoAerolinea" }
+            name: { type: string }
+        origin: { $ref: "#/components/schemas/Extremo" }
+        destination: { $ref: "#/components/schemas/Extremo" }
+        aircraft_type:
+          type: object
+          nullable: true
+          description: "`null` se muestra como «Sin asignar»."
+          required: [id, model]
+          properties:
+            id: { type: integer }
+            model: { type: string }
+        departure_utc: { $ref: "#/components/schemas/FechaUtc" }
+        arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
+        status: { $ref: "#/components/schemas/Estado" }
+        updated_at_utc: { $ref: "#/components/schemas/FechaUtc" }
+    ResultadoVuelos:
+      type: object
+      required: [total, count_by_status, message, items]
+      properties:
+        total: { type: integer, minimum: 0 }
+        count_by_status:
+          type: object
+          description: Vuelos del resultado por estado, para los indicadores del panel (GV-65). Siempre trae los cinco.
+          required: [Programado, En Horario, Retrasado, Cancelado, Aterrizado]
+          properties:
+            Programado: { type: integer, minimum: 0 }
+            En Horario: { type: integer, minimum: 0 }
+            Retrasado: { type: integer, minimum: 0 }
+            Cancelado: { type: integer, minimum: 0 }
+            Aterrizado: { type: integer, minimum: 0 }
+        message: { type: string, nullable: true, description: "«No se encontraron vuelos» si la lista está vacía; si no, `null`." }
+        items: { type: array, items: { $ref: "#/components/schemas/Vuelo" } }
+    Confirmacion:
+      type: object
+      description: Comprobante de la operación (RF-AER-09, GV-53). Hay una por operación, aunque cambien varios campos.
+      required: [code, operation_id, action, created_at_utc]
+      properties:
+        code: { type: string, pattern: "^C-[0-9]{4,6}$" }
+        operation_id: { $ref: "#/components/schemas/OperationId" }
+        action: { $ref: "#/components/schemas/Accion" }
+        created_at_utc: { $ref: "#/components/schemas/FechaUtc" }
+    OperacionVuelo:
+      type: object
+      required: [flight, confirmation]
+      properties:
+        flight: { $ref: "#/components/schemas/Vuelo" }
+        confirmation: { $ref: "#/components/schemas/Confirmacion" }
+    EventoHistorial:
+      type: object
+      required: [action, author, changed_at_utc, reason, confirmation_code, changes]
+      properties:
+        action: { $ref: "#/components/schemas/Accion" }
+        author: { type: string, description: Nombre de usuario. }
+        changed_at_utc: { $ref: "#/components/schemas/FechaUtc" }
+        reason: { type: string, nullable: true }
+        confirmation_code: { type: string }
+        changes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [field, previous_value, new_value]
+            properties:
+              field: { type: string, enum: [status, departure_utc, arrival_utc, aircraft_type] }
+              previous_value: { type: string, nullable: true, description: "`null` en la creación o si no había modelo asignado." }
+              new_value: { type: string, nullable: true, description: "`null` si se quitó el modelo." }
+    Notificacion:
+      type: object
+      required: [confirmation_code, operation_id, action, author, previous_status, new_status, reason, recipient, created_at_utc]
+      properties:
+        confirmation_code: { type: string }
+        operation_id: { $ref: "#/components/schemas/OperationId" }
+        action: { $ref: "#/components/schemas/Accion" }
+        author: { type: string }
+        previous_status: { type: string, nullable: true, description: "`null` en la creación." }
+        new_status: { $ref: "#/components/schemas/Estado" }
+        reason: { type: string, nullable: true }
+        recipient: { type: string, description: Destinatario ficticio. }
+        created_at_utc: { $ref: "#/components/schemas/FechaUtc" }
+    EventoAuditoria:
+      type: object
+      required: [id, action, username, entity, entity_id, result, reason, created_at_utc]
+      properties:
+        id: { type: integer }
+        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail` o `flight_create`." }
+        username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
+        entity: { type: string }
+        entity_id: { type: string, nullable: true }
+        result: { type: string, enum: [exito, rechazo] }
+        reason: { type: string, nullable: true, description: Motivo del rechazo. }
+        created_at_utc: { $ref: "#/components/schemas/FechaUtc" }
