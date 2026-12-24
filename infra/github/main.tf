@@ -1,14 +1,12 @@
 terraform {
+  cloud {
+    organization = "proyecto-gestion-vuelos"
 
-
-    cloud {      
-      organization = "proyecto-gestion-vuelos"
-
-      workspaces {
-        name = "gestion-vuelos-github"
-      }
+    workspaces {
+      name = "gestion-vuelos-github"
     }
-  
+  }
+
   required_version = ">= 1.5, < 2.0"
 
   required_providers {
