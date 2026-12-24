@@ -93,6 +93,7 @@ restrict,command="sudo -n /usr/local/sbin/gestion-vuelos desplegar dev" ssh-ed25
    | `DEPLOY_KNOWN_HOSTS` | Repositorio | Salida de `ssh-keyscan -p <puerto> <servidor>`, comparada con la huella real del servidor |
    | `DEPLOY_SSH_KEY` | Cada entorno | Clave **privada** de ese entorno |
 
-3. Tras la primera ejecución en `develop`, hacer público el paquete `gestion-vuelos` en GitHub Packages. Así el servidor lo descarga sin credenciales.
-4. Crear la variable de repositorio `ENTORNOS_ACTIVOS` con los entornos listos, por ejemplo `dev`, y luego `dev qa prod`. Mientras un entorno no figure ahí, su imagen se publica pero no se despliega.
-5. En Actions, ejecutar **Deploy** sobre la rama del entorno.
+3. Crear la variable de repositorio `ENTORNOS_ACTIVOS` con los entornos listos, por ejemplo `dev`, y luego `dev qa prod`. Mientras un entorno no figure ahí, su imagen se publica pero no se despliega.
+4. Integrar el PR en la rama del entorno. El primer despliegue de todos falla con `denied`, porque GitHub crea el paquete como privado. Hazlo público en la configuración del paquete `gestion-vuelos` y usa **Re-run failed jobs** en esa ejecución.
+
+El botón **Run workflow** de Actions aparece cuando `deploy.yml` llega a la rama por defecto del repositorio.
