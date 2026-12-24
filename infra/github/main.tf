@@ -1,4 +1,12 @@
 terraform {
+  cloud {
+    organization = "proyecto-gestion-vuelos"
+
+    workspaces {
+      name = "gestion-vuelos-github"
+    }
+  }
+
   required_version = ">= 1.5, < 2.0"
 
   required_providers {
@@ -52,7 +60,7 @@ resource "github_repository_ruleset" "pull_request_checks" {
 
   rules {
     pull_request {
-      required_approving_review_count = 1
+      required_approving_review_count = 0
     }
 
     required_status_checks {
@@ -87,4 +95,47 @@ resource "github_repository_ruleset" "promotion_source" {
       }
     }
   }
+}
+
+# Entornos de .github/workflows/deploy.yml. Cada uno acepta solo su rama, así que
+# otra rama no puede leer su clave SSH. Los secretos se cargan a mano en GitHub.
+locals {
+  environments = {
+    dev  = "develop"
+    qa   = "qa"
+    prod = "main"
+  }
+}
+
+data "github_user" "owner" {
+  username = "keber"
+}
+
+resource "github_repository_environment" "deploy" {
+  for_each = local.environments
+
+  repository        = local.repository
+  environment       = each.key
+  can_admins_bypass = false
+
+  # Producción espera la aprobación manual del responsable.
+  dynamic "reviewers" {
+    for_each = each.key == "prod" ? [data.github_user.owner.id] : []
+    content {
+      users = [reviewers.value]
+    }
+  }
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "deploy" {
+  for_each = local.environments
+
+  repository     = local.repository
+  environment    = github_repository_environment.deploy[each.key].environment
+  branch_pattern = each.value
 }

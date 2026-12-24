@@ -22,3 +22,23 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Node.js
+node_modules/
+dist/
+coverage/
+.tanstack/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos SQLite locales
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+
+# Datos locales del backend
+backend/data/

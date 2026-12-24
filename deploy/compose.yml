@@ -1,0 +1,30 @@
+# Se instala en el servidor como /opt/gestion-vuelos/<entorno>/compose.yml.
+# Es igual en los tres entornos: lo que cambia está en el .env de cada carpeta.
+name: gestion-vuelos-${ENTORNO:?}
+
+services:
+  app:
+    image: ghcr.io/keber/gestion-vuelos:${IMAGE_TAG:?}
+    container_name: gestion-vuelos-${ENTORNO}
+    init: true
+    restart: unless-stopped
+    environment:
+      ENTORNO: ${ENTORNO}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - datos:/data
+    # Sin puertos publicados: nginx llega por la red Docker del sitio de EasyEngine.
+    networks: [sitio]
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+volumes:
+  datos:
+
+networks:
+  sitio:
+    external: true
+    name: ${SITIO:?}
