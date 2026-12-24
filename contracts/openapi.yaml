@@ -118,7 +118,9 @@ paths:
       description: |
         Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12, por confirmar).
 
-        Usuario inexistente, cuenta inactiva, cuenta bloqueada y contraseña errónea devuelven el mismo 401.
+        Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
+
+        El quinto intento fallido seguido bloquea la cuenta por 15 minutos (P-12, valores por confirmar) y ya responde 423. Mientras dure el bloqueo, también responde 423 con la contraseña correcta, sin extenderlo.
       security: []
       requestBody:
         required: true
@@ -160,6 +162,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               example: { code: invalid_credentials, message: Credenciales inválidas }
+        "423":
+          description: Cuenta bloqueada por intentos fallidos.
+          headers:
+            Retry-After:
+              description: Segundos que faltan para que termine el bloqueo.
+              required: true
+              schema: { type: integer, minimum: 1 }
+              example: 900
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { code: account_locked, message: Cuenta bloqueada por intentos fallidos. Inténtalo más tarde. }
 
   /auth/logout:
     post:
@@ -932,6 +946,7 @@ components:
           enum:
             - validation_error
             - invalid_credentials
+            - account_locked
             - unauthenticated
             - forbidden
             - not_found
