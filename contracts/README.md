@@ -1,0 +1,54 @@
+# Contrato de la API
+
+[`openapi.yaml`](openapi.yaml) define rutas, datos, errores y ejemplos para frontend, backend y QA. Se puede importar en Postman o abrir en [Swagger Editor](https://editor.swagger.io). Salvo `/health`, los endpoints todavía no están implementados.
+
+Desde la raíz del repositorio:
+
+```sh
+# Validar el contrato y sus ejemplos
+npx @redocly/cli@latest lint contracts/openapi.yaml
+
+# Levantar un mock en http://127.0.0.1:4010
+npx @stoplight/prism-cli@5 mock contracts/openapi.yaml
+```
+
+El mock valida la forma de las peticiones y responde con los ejemplos; no guarda datos ni aplica reglas como duplicados o transiciones. Las rutas no llevan `/api` y, salvo las públicas, piden cualquier token: `Authorization: Bearer x`. Para obtener un error concreto, agrega la cabecera `Prefer: code=409`.
+
+## Decisiones aplicadas
+
+| Tema | Decisión | Origen |
+| --- | --- | --- |
+| Rutas | En español: `/vuelos`, `/notificaciones` | P-01, P-02 |
+| Validaciones | 400; no se usa 422 | GV-59 |
+| Errores | `code`, `message` y `errors` por campo | GV-59 |
+| Registro | Siempre rol Consulta | P-04, GV-23 |
+| Identificador | `AND-104`, normalizado y único aunque cambie la fecha | P-06, GV-35 |
+| Rutas de vuelo | Con SCTB o SCLC en un extremo | P-08 |
+| Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
+| Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
+| Trazabilidad | Una confirmación por operación; el historial incluye la creación | GV-53, GV-59 |
+
+## Supuestos por confirmar
+
+1. **Cuenta bloqueada:** responde el mismo 401 que una contraseña errónea. El modelo v0.4 propone 423, pendiente de P-12, igual que la duración de la sesión y la política de contraseña.
+2. **Restaurar la semilla:** `POST /restauracion`, solo Administrador y deshabilitado en producción. El dashboard del curso pide un botón o endpoint; GV-59 solo menciona un comando.
+3. **Edición:** solo horarios y modelo de aeronave, según GV-49. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro.
+4. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
+5. **Notificaciones:** solo Administrador; la matriz de permisos de GV-23 no las menciona.
+6. **Llegadas y salidas:** filtro `direction`, para las vistas de SCTB que pide el dashboard.
+7. **Nombres de campos:** en inglés, como el modelo de datos y GV-23.
+
+## Diferencias con el esquema v0.4
+
+El backend debe resolverlas al implementar GV-26, GV-32 y GV-62:
+
+- `users` no tiene `full_name`.
+- `flights.flight_number` es obligatorio, pero no figura entre los campos aprobados en P-05.
+- `flights.operation_id` acepta formatos distintos de `AND-104`.
+- `flight_history` no admite un valor previo nulo ni registra la creación, no agrupa los cambios de una operación y no guarda el motivo de un segundo retraso.
+- `confirmations.change_type` no contempla la creación ni el paso a En Horario o Aterrizado.
+- Un vuelo en estado final todavía permite cambiar el modelo de aeronave.
+- Un modelo de aeronave se puede desactivar aunque tenga vuelos vigentes.
+- `audit_log` no tiene resultado ni motivo del rechazo.
+- La semilla usa aerolíneas QAA a QAD, aeródromos SCF1 a SCF6 y operaciones `OP-0001`, y ninguna coincide con el catálogo aprobado en GV-29. Tampoco incluye Antonov An-2.
+- Las respuestas 404 actuales del servidor no usan el formato de error del contrato.
