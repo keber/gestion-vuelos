@@ -116,11 +116,11 @@ paths:
       operationId: iniciarSesion
       summary: Iniciar sesión
       description: |
-        Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12, por confirmar).
+        Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12).
 
         Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
 
-        El quinto intento fallido seguido bloquea la cuenta por 15 minutos (P-12, valores por confirmar) y ya responde 423. Mientras dure el bloqueo, también responde 423 con la contraseña correcta, sin extenderlo.
+        El quinto intento fallido seguido bloquea la cuenta por 15 minutos (P-12) y ya responde 423. Mientras dure el bloqueo, también responde 423 con la contraseña correcta, sin extenderlo. Un acceso correcto reinicia el contador.
       security: []
       requestBody:
         required: true
@@ -1029,7 +1029,8 @@ components:
           format: password
           minLength: 10
           maxLength: 64
-          description: Con mayúscula, minúscula y dígito, y sin incluir el nombre de usuario (P-12, por confirmar).
+          pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
+          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario (P-12).
     Usuario:
       type: object
       required: [id, full_name, username, email, role]
