@@ -1,0 +1,47 @@
+# Convenciones del repositorio
+
+Estas convenciones se aplican a las contribuciones nuevas; no se reescribe el historial por incumplimientos anteriores.
+
+## Ramas
+
+- `main`: estable; recibe cambios mediante pull request (PR) desde `qa`.
+- `qa`: validación de calidad; recibe promociones mediante PR desde `develop`.
+- `develop`: integración del sprint; recibe los PR de trabajo.
+- `feature/GV-XX-descripcion-corta`: una rama por tarea Jira.
+- `fix/GV-XX-descripcion-corta`: corrección de un defecto vinculado a una tarea Jira.
+
+Flujo de promoción: `develop → qa → main`. GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
+
+## Commits
+
+La [Guía de contribución](../CONTRIBUTING.md) es la fuente de verdad de la convención de commits: tipos permitidos, alcance opcional, descripción y una clave Jira al final del título.
+
+Las claves GV adicionales, el identificador de la tarea del backlog (`T-XX`) y los identificadores RF/RN o DEF pueden indicarse en el cuerpo cuando aporten trazabilidad.
+
+El hook local opt-in y el job informativo de CI comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. Los avisos no impiden un commit ni un PR.
+
+## Pull requests
+
+Los cambios se integran con PR, enlazando Jira y proporcionando evidencia de las pruebas. Las promociones de ramas respetan el flujo definido arriba. La revisión entre pares sigue siendo recomendable aunque temporalmente no se exija un número mínimo de aprobaciones en GitHub.
+
+Checklist mínimo (refleja la Definition of Done):
+
+- [ ] Cumple los criterios de aceptación de la historia.
+- [ ] Casos de prueba diseñados y vinculados a su RF/RN.
+- [ ] Sin defectos críticos ni altos abiertos de la historia.
+- [ ] Flujo crítico automatizado, si corresponde.
+- [ ] Evidencias guardadas.
+
+Utiliza la [plantilla de PR](../.github/pull_request_template.md).
+
+## Versionamiento de escenarios y casos
+
+- Casos en `tests/casos/`, con identificador `CP-XXX`.
+- Cada caso indica su RF/RN y su tarea Jira (`GV-XX`) en el encabezado.
+- Los cambios en casos pasan por pull request, igual que el código.
+
+Consulta la [plantilla de reporte de defecto](qa/plantilla-defecto.md) y los [criterios de severidad y prioridad](qa/severidad-prioridad.md).
+
+## Control de cambios de alcance
+
+Toda funcionalidad nueva debe vincularse a un RF o RN del documento. Si no se puede, se registra como solicitud de cambio y decide el PO.

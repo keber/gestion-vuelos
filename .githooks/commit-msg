@@ -1,0 +1,9 @@
+#!/bin/sh
+# Advisory only; never prevent a commit for a convention.
+root=$(git rev-parse --show-toplevel 2>/dev/null)
+if [ -z "$root" ] || [ "$#" -ne 1 ] || [ ! -r "$1" ]; then
+    printf '%s\n' 'Aviso: no se pudo comprobar la convencion del commit.' >&2
+elif ! sh "$root/scripts/check-commit-message.sh" < "$1"; then
+    printf '%s\n' 'Aviso: usa tipo(alcance): descripcion [GV-XX] (alcance opcional; feat, fix, docs, test, refactor, chore, style).' >&2
+fi
+exit 0
