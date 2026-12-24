@@ -50,6 +50,8 @@ sudo ee site create dev.gestion-vuelos.keber.dev --type=html --ssl=le
 
 Copia [`deploy/nginx/user.conf`](../deploy/nginx/user.conf) a `/opt/easyengine/sites/dev.gestion-vuelos.keber.dev/config/nginx/custom/user.conf`, reemplaza `ENTORNO` por `dev` y ejecuta `sudo ee site reload dev.gestion-vuelos.keber.dev`. Hasta el primer despliegue es normal que responda 502.
 
+En dev y qa, nginx agrega al HTML una franja que indica el ambiente; el frontend no cambia. Para activarla, descomenta en el `user.conf` del servidor la línea `Accept-Encoding` y la línea `sub_filter` de ese ambiente, y recarga el sitio. En producción se dejan comentadas.
+
 ### 4. Archivos del servidor
 
 ```sh
