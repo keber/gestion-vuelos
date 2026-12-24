@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test, type TestContext } from "node:test";
+
+import bcrypt from "bcryptjs";
+
+import { crearApp } from "../src/app.ts";
+import { leerConfig } from "../src/config.ts";
+import { abrirBase, restaurarBase } from "../src/db/base.ts";
+
+const CLAVE = "Clave-De-Prueba-1";
+
+function carpetaTemporal(t: TestContext): string {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), "gv-"));
+  t.after(() => fs.rmSync(carpeta, { recursive: true, force: true }));
+  return carpeta;
+}
+
+const contarAerolineas = (db: ReturnType<typeof abrirBase>) =>
+  Number(db.prepare("SELECT count(*) AS n FROM airlines").get()?.["n"]);
+
+test("los datos se conservan al reabrir y la restauración vuelve a la semilla", (t) => {
+  const ruta = path.join(carpetaTemporal(t), "datos/base.sqlite");
+  let db = abrirBase(ruta);
+  const inicial = contarAerolineas(db);
+  assert.ok(inicial > 0);
+  db.exec("INSERT INTO airlines (code, name) VALUES ('ZZZ', 'Aerolínea de prueba')");
+  db.close();
+
+  db = abrirBase(ruta);
+  assert.equal(contarAerolineas(db), inicial + 1);
+  db.close();
+
+  restaurarBase(ruta);
+  db = abrirBase(ruta);
+  assert.equal(contarAerolineas(db), inicial);
+  assert.equal(db.prepare("PRAGMA foreign_keys").get()?.["foreign_keys"], 1);
+  db.close();
+});
+
+test("ADMIN_PASSWORD reemplaza la contraseña pública del administrador", (t) => {
+  const db = abrirBase(path.join(carpetaTemporal(t), "base.sqlite"), CLAVE);
+  t.after(() => db.close());
+  const hash = String(
+    db.prepare("SELECT password_hash FROM users WHERE username = 'admin.qa'").get()?.[
+      "password_hash"
+    ],
+  );
+  assert.ok(bcrypt.compareSync(CLAVE, hash));
+});
+
+test("una base con otra versión de esquema se rechaza", (t) => {
+  const ruta = path.join(carpetaTemporal(t), "base.sqlite");
+  const db = abrirBase(ruta);
+  db.exec("PRAGMA user_version = 3");
+  db.close();
+  assert.throws(() => abrirBase(ruta), /esquema 3/);
+});
+
+test("prod exige una contraseña de administrador válida", () => {
+  assert.throws(() => leerConfig({ ENTORNO: "prod" }), /obligatoria/);
+  assert.throws(() => leerConfig({ ENTORNO: "prod", ADMIN_PASSWORD: "corta" }), /AUT-01/);
+  assert.equal(leerConfig({ ENTORNO: "prod", ADMIN_PASSWORD: CLAVE }).entorno, "prod");
+  assert.throws(() => leerConfig({ ENTORNO: "produccion" }), /ENTORNO/);
+});
+
+test("sirve la API y el frontend desde el mismo origen", async (t) => {
+  const carpeta = carpetaTemporal(t);
+  const web = path.join(carpeta, "web");
+  fs.mkdirSync(path.join(web, "assets"), { recursive: true });
+  fs.writeFileSync(path.join(web, "index.html"), "<title>Gestión</title>");
+  fs.writeFileSync(path.join(web, "assets/app-abc.js"), "1");
+
+  const db = abrirBase(path.join(carpeta, "base.sqlite"));
+  const app = await crearApp({ entorno: "dev", version: "abc", carpetaWeb: web }, db);
+  t.after(async () => {
+    await app.close();
+    db.close();
+  });
+
+  const salud = await app.inject("/api/health");
+  assert.equal(salud.statusCode, 200);
+  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 4 });
+
+  for (const ruta of ["/", "/vuelo/3?x=1"]) {
+    const pagina = await app.inject(ruta);
+    assert.equal(pagina.statusCode, 200, ruta);
+    assert.match(pagina.body, /Gestión/);
+    assert.equal(pagina.headers["cache-control"], "no-cache");
+  }
+
+  const recurso = await app.inject("/assets/app-abc.js");
+  assert.match(String(recurso.headers["cache-control"]), /immutable/);
+
+  for (const ruta of ["/api/no-existe", "/api", "/assets/falta.js"]) {
+    const falta = await app.inject(ruta);
+    assert.equal(falta.statusCode, 404, ruta);
+    assert.equal(falta.json().statusCode, 404);
+  }
+});
