@@ -42,3 +42,6 @@ coverage/
 
 # Datos locales del backend
 backend/data/
+
+# Copia de trabajo del mock
+mocks/db.json

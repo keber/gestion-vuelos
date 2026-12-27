@@ -1,0 +1,16 @@
+{
+  "name": "gestion-vuelos-mock",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node reset.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "json-server": "0.17.4"
+  }
+}

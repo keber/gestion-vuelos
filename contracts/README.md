@@ -8,11 +8,11 @@ Desde la raíz del repositorio:
 # Validar el contrato y sus ejemplos
 npx @redocly/cli@latest lint contracts/openapi.yaml
 
-# Levantar un mock en http://127.0.0.1:4010
+# Opcional: responder con los ejemplos del contrato en http://127.0.0.1:4010
 npx @stoplight/prism-cli@5 mock contracts/openapi.yaml
 ```
 
-El mock valida la forma de las peticiones y responde con los ejemplos; no guarda datos ni aplica reglas como duplicados o transiciones. Las rutas no llevan `/api` y, salvo las públicas, piden cualquier token: `Authorization: Bearer x`. Para obtener un error concreto, agrega la cabecera `Prefer: code=409`.
+El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/README.md). Prism es una ayuda opcional para revisar el contrato: valida la forma de las peticiones y responde con los ejemplos; no guarda datos ni aplica reglas como duplicados o transiciones. Las rutas no llevan `/api` y, salvo las públicas, piden cualquier token: `Authorization: Bearer x`. Para obtener un error concreto, agrega la cabecera `Prefer: code=409`.
 
 ## Decisiones aplicadas
 

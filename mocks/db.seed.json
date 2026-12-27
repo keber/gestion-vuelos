@@ -1,0 +1,392 @@
+{
+  "aerodromos": [
+    {
+      "code": "SCTB",
+      "name": "Eulogio Sánchez (Tobalaba)",
+      "city": "Santiago",
+      "timezone": "America/Santiago",
+      "active": true
+    },
+    {
+      "code": "SCLC",
+      "name": "Municipal de Vitacura",
+      "city": "Santiago",
+      "timezone": "America/Santiago",
+      "active": true
+    },
+    {
+      "code": "SCSN",
+      "name": "Santo Domingo",
+      "city": "Santo Domingo",
+      "timezone": "America/Santiago",
+      "active": true
+    },
+    {
+      "code": "SCVM",
+      "name": "Viña del Mar (Rodelillo)",
+      "city": "Viña del Mar",
+      "timezone": "America/Santiago",
+      "active": true
+    },
+    {
+      "code": "SCF9",
+      "name": "Aeródromo sintético inactivo",
+      "city": "Prueba QA",
+      "timezone": "America/Santiago",
+      "active": false
+    }
+  ],
+  "aerolineas": [
+    {
+      "code": "AND",
+      "name": "Andes Air",
+      "active": true
+    },
+    {
+      "code": "PSU",
+      "name": "Pacífico Sur",
+      "active": true
+    },
+    {
+      "code": "CEX",
+      "name": "Cordillera Express",
+      "active": true
+    },
+    {
+      "code": "ACW",
+      "name": "Aconcagua Wings",
+      "active": true
+    }
+  ],
+  "modelos-aeronave": [
+    {
+      "id": 1,
+      "model": "Cessna 208B",
+      "active": true
+    },
+    {
+      "id": 2,
+      "model": "Beechcraft King Air",
+      "active": true
+    },
+    {
+      "id": 3,
+      "model": "Pilatus PC-12",
+      "active": true
+    },
+    {
+      "id": 4,
+      "model": "Piper PA-34",
+      "active": true
+    },
+    {
+      "id": 5,
+      "model": "Cessna 172S",
+      "active": true
+    },
+    {
+      "id": 6,
+      "model": "Cirrus SR22",
+      "active": true
+    },
+    {
+      "id": 7,
+      "model": "Antonov An-2",
+      "active": false
+    }
+  ],
+  "usuarios": [
+    {
+      "id": 1,
+      "full_name": "Administrador QA",
+      "username": "admin.qa",
+      "email": "admin.qa@simulador.test",
+      "role": "administrador"
+    },
+    {
+      "id": 2,
+      "full_name": "Consulta Uno",
+      "username": "consulta.uno",
+      "email": "consulta.uno@simulador.test",
+      "role": "consulta"
+    },
+    {
+      "id": 3,
+      "full_name": "Consulta Dos",
+      "username": "consulta.dos",
+      "email": "consulta.dos@simulador.test",
+      "role": "consulta"
+    }
+  ],
+  "vuelos": [
+    {
+      "operation_id": "AND-101",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "aircraft_type_id": 1,
+      "departure_utc": "2026-11-26T12:00:00Z",
+      "arrival_utc": "2026-11-26T12:25:00Z",
+      "status": "Aterrizado",
+      "updated_at_utc": "2026-11-26T12:25:00Z"
+    },
+    {
+      "operation_id": "PSU-204",
+      "airline_code": "PSU",
+      "origin_code": "SCTB",
+      "destination_code": "SCSN",
+      "aircraft_type_id": 2,
+      "departure_utc": "2026-11-26T14:30:00Z",
+      "arrival_utc": "2026-11-26T15:10:00Z",
+      "status": "En Horario",
+      "updated_at_utc": "2026-11-26T13:45:00Z"
+    },
+    {
+      "operation_id": "CEX-308",
+      "airline_code": "CEX",
+      "origin_code": "SCVM",
+      "destination_code": "SCTB",
+      "aircraft_type_id": 3,
+      "departure_utc": "2026-11-26T16:00:00Z",
+      "arrival_utc": "2026-11-26T16:40:00Z",
+      "status": "Retrasado",
+      "updated_at_utc": "2026-11-26T11:40:12Z"
+    },
+    {
+      "operation_id": "ACW-412",
+      "airline_code": "ACW",
+      "origin_code": "SCTB",
+      "destination_code": "SCLC",
+      "aircraft_type_id": 4,
+      "departure_utc": "2026-11-26T18:15:00Z",
+      "arrival_utc": "2026-11-26T18:35:00Z",
+      "status": "Programado",
+      "updated_at_utc": "2026-11-25T12:15:00Z"
+    },
+    {
+      "operation_id": "AND-109",
+      "airline_code": "AND",
+      "origin_code": "SCSN",
+      "destination_code": "SCTB",
+      "aircraft_type_id": 5,
+      "departure_utc": "2026-11-26T19:45:00Z",
+      "arrival_utc": "2026-11-26T20:25:00Z",
+      "status": "Cancelado",
+      "updated_at_utc": "2026-11-26T10:15:04Z"
+    },
+    {
+      "operation_id": "PSU-215",
+      "airline_code": "PSU",
+      "origin_code": "SCTB",
+      "destination_code": "SCVM",
+      "aircraft_type_id": 3,
+      "departure_utc": "2026-11-27T13:00:00Z",
+      "arrival_utc": "2026-11-27T13:40:00Z",
+      "status": "Programado",
+      "updated_at_utc": "2026-11-25T12:25:00Z"
+    },
+    {
+      "operation_id": "CEX-319",
+      "airline_code": "CEX",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "aircraft_type_id": 6,
+      "departure_utc": "2026-11-27T15:20:00Z",
+      "arrival_utc": "2026-11-27T15:40:00Z",
+      "status": "Programado",
+      "updated_at_utc": "2026-11-25T12:30:00Z"
+    }
+  ],
+  "historial": [
+    {
+      "operation_id": "AND-101",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:00:00Z",
+      "reason": null,
+      "confirmation_code": "C-0001",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "PSU-204",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:05:00Z",
+      "reason": null,
+      "confirmation_code": "C-0002",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "CEX-308",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:10:00Z",
+      "reason": null,
+      "confirmation_code": "C-0003",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "ACW-412",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:15:00Z",
+      "reason": null,
+      "confirmation_code": "C-0004",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "AND-109",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:20:00Z",
+      "reason": null,
+      "confirmation_code": "C-0005",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "PSU-215",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:25:00Z",
+      "reason": null,
+      "confirmation_code": "C-0006",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "CEX-319",
+      "action": "creacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-25T12:30:00Z",
+      "reason": null,
+      "confirmation_code": "C-0007",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": null,
+          "new_value": "Programado"
+        }
+      ]
+    },
+    {
+      "operation_id": "AND-109",
+      "action": "cancelacion",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-26T10:15:04Z",
+      "reason": "Mantenimiento preventivo aeronave",
+      "confirmation_code": "C-0008",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": "Programado",
+          "new_value": "Cancelado"
+        }
+      ]
+    },
+    {
+      "operation_id": "CEX-308",
+      "action": "retraso",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-26T11:40:12Z",
+      "reason": "Restricción visibilidad matinal en SCVM",
+      "confirmation_code": "C-0009",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": "Programado",
+          "new_value": "Retrasado"
+        },
+        {
+          "field": "departure_utc",
+          "previous_value": "2026-11-26T15:35:00Z",
+          "new_value": "2026-11-26T16:00:00Z"
+        },
+        {
+          "field": "arrival_utc",
+          "previous_value": "2026-11-26T16:15:00Z",
+          "new_value": "2026-11-26T16:40:00Z"
+        }
+      ]
+    },
+    {
+      "operation_id": "AND-101",
+      "action": "cambio_estado",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-26T11:45:00Z",
+      "reason": null,
+      "confirmation_code": "C-0010",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": "Programado",
+          "new_value": "En Horario"
+        }
+      ]
+    },
+    {
+      "operation_id": "AND-101",
+      "action": "cambio_estado",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-26T12:25:00Z",
+      "reason": null,
+      "confirmation_code": "C-0011",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": "En Horario",
+          "new_value": "Aterrizado"
+        }
+      ]
+    },
+    {
+      "operation_id": "PSU-204",
+      "action": "cambio_estado",
+      "author": "admin.qa",
+      "changed_at_utc": "2026-11-26T13:45:00Z",
+      "reason": null,
+      "confirmation_code": "C-0012",
+      "changes": [
+        {
+          "field": "status",
+          "previous_value": "Programado",
+          "new_value": "En Horario"
+        }
+      ]
+    }
+  ]
+}
