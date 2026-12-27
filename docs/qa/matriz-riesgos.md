@@ -3,7 +3,7 @@
 | Campo | Detalle |
 | --- | --- |
 | Versión | 0.1, borrador para aprobación del PO |
-| Fecha | 24 de diciembre de 2026 |
+| Fecha | 27 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
 | Relacionado | [Plan de pruebas](plan-de-pruebas.md) |

@@ -4,7 +4,7 @@
 | --- | --- |
 | Proyecto | Simulador de Gestión de Vuelos |
 | Versión | 0.2, borrador para aprobación del PO |
-| Fecha | 24 de diciembre de 2026 |
+| Fecha | 27 de diciembre de 2026 |
 | Hito | Sprint 1, fase "Estrategia y plan QA" del curso (semanas 3 y 4) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
 | Documento base | Bases Técnicas – Proyecto Tráfico Aéreo v1.0 |
@@ -104,9 +104,16 @@ Se aprueba si **todas las consultas válidas responden en 3 s o menos** y los er
 | [qa](https://qa.gestion-vuelos.keber.dev) | Ejecución formal, con la versión registrada desde `/api/health` |
 | [Producción](https://gestion-vuelos.keber.cl) | Solo humo, sin crear datos |
 
-Mientras un endpoint no exista, sus pruebas de API se preparan con el mock que se levanta desde el contrato con Prism ([instrucciones](../../contracts/README.md)). Ese mock valida la forma de las peticiones, pero no guarda datos ni aplica reglas: **un resultado contra el mock no cuenta como ejecución aprobada**.
+El mock oficial usa **JSON Server** y vive en [`mocks/`](../../mocks) ([GV-20](https://tpruebaqa.atlassian.net/browse/GV-20)). Sigue las rutas y los campos del [contrato](../../contracts/openapi.yaml), guarda los cambios y se reinicia con un comando.
 
-**Situación al 24 de diciembre:** la API solo implementa `/api/health` y el frontend usa datos de ejemplo.
+| Se prueba con | Qué |
+| --- | --- |
+| Mock | Preparar la colección de API y los scripts, y revisar pantallas, filtros y formato de las respuestas |
+| API real | Acceso y permisos (GV-26), duplicados y validaciones (GV-38), persistencia (GV-62), transiciones de estado y performance |
+
+El mock no valida ni aplica reglas. Por eso, **un resultado contra el mock no cuenta como ejecución aprobada** de un caso. Prism puede usarse como ayuda opcional para comparar respuestas con el contrato.
+
+**Situación al 27 de diciembre:** la API solo implementa `/api/health` y el frontend usa datos de ejemplo.
 
 ## 6. Datos de prueba
 
@@ -125,9 +132,9 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 **Brechas actuales:**
 
 - `backend/db/seed.sql` todavía usa códigos anteriores al catálogo aprobado. Se corrige con [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62).
-- El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos y no está en el repositorio. Además, usa un correo `@dgac.cl`, que debe cambiarse por uno ficticio.
+- El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos, y usa un correo `@dgac.cl`. El mock de GV-20 lo incorpora al repositorio con usuarios y autores ficticios. Los casos negativos siguen pendientes.
 
-**Reinicio:** en local, `npm --prefix backend run db:restaurar`. En `dev` y `qa` lo ejecuta quien administra el servidor ([guía](../despliegue.md#datos)).
+**Reinicio:** en local, `npm --prefix mocks run reset` para el mock y `npm --prefix backend run db:restaurar` para la API. En `dev` y `qa` lo ejecuta quien administra el servidor ([guía](../despliegue.md#datos)).
 
 ## 7. Criterios de entrada y salida
 
@@ -171,7 +178,7 @@ Los sprints siguen la modalidad de 10 semanas del curso, contadas desde el 30 de
 | 3 | 11/01 al 22/01 | **Suite automatizada** | Regresión, performance, ejecución integral y defectos |
 | 4 | 25/01 al 05/02 | **Informe final y defensa** | Informe de hasta 10 páginas, matriz de trazabilidad y presentación de 15 a 20 minutos |
 
-La matriz de riesgos se entrega después de la fecha prevista para el Sprint 0.
+La matriz de riesgos y este plan se entregan después de las fechas previstas para los Sprints 0 y 1.
 
 ## 11. Riesgos
 
@@ -181,16 +188,17 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 
 | N.º | Decisión | Propuesta |
 | --- | --- | --- |
-| 1 | Mock: GV-20 pide JSON Server o Mockoon | Usar Prism con el contrato hasta que cada endpoint exista, y luego la API con SQLite |
-| 2 | Herramienta de performance | k6, porque el script se versiona y se puede ejecutar en CI |
-| 3 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final |
-| 4 | Cronograma: el curso pide ClickUp | Confirmar con el instructor si acepta el de Jira, con los hitos de la sección 10 |
+| 1 | Herramienta de performance | k6, porque el script se versiona y se puede ejecutar en CI |
+| 2 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final |
+| 3 | Cronograma: el curso pide ClickUp | Confirmar con el instructor si acepta el de Jira, con los hitos de la sección 10 |
+
+**Ya decidido por el PO (27/12/2026):** el mock oficial es JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso.
 
 ## 13. Cambios respecto de la versión 0.1
 
 - Se incorporan las decisiones P-01 a P-12, que ya están cerradas.
 - Los riesgos pasan a un documento propio, con probabilidad, impacto y nivel.
-- Se reemplazan JSON Server y sus comandos, que no existen en el repositorio, por el contrato, Prism y la API con SQLite.
+- JSON Server se mantiene como mock, ahora en `mocks/` y con las rutas y los campos del contrato. El comando `mock:reset` pasa a ser el de la sección 6; `seed:validate`, la validación automática de los datos, todavía no existe. Las reglas de negocio ya no se agregan al mock: se prueban en la API con SQLite.
 - Se agregan entornos, responsabilidades, criterios de suspensión, casos mínimos y los hitos del curso.
 - API, seguridad básica y pruebas funcionales se ajustan a lo que ya está disponible.
 
