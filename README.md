@@ -57,6 +57,7 @@ Para conocer las reglas de colaboración y la convención de commits, consulta n
 ## Convenciones y QA
 
 - [Convenciones del repositorio](docs/convenciones.md): ramas, commits, pull requests y trazabilidad.
+- [Plan de pruebas](docs/qa/plan-de-pruebas.md) y [matriz de riesgos](docs/qa/matriz-riesgos.md).
 - [Plantilla de defecto](docs/qa/plantilla-defecto.md) y [criterios de severidad y prioridad](docs/qa/severidad-prioridad.md).
 
 El hook local de mensajes de commit es opcional. Desde la raíz del repositorio, comprueba primero si ya tienes un `core.hooksPath` configurado:

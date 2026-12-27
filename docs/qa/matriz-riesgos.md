@@ -1,0 +1,80 @@
+# Matriz de riesgos
+
+| Campo | Detalle |
+| --- | --- |
+| Versión | 0.1, borrador para aprobación del PO |
+| Fecha | 27 de diciembre de 2026 |
+| Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
+| Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
+| Relacionado | [Plan de pruebas](plan-de-pruebas.md) |
+
+Reúne los riesgos de producto y de proyecto que orientan qué se prueba primero. Los requisitos (RF-AER, RN-AER) son los de las Bases Técnicas v1.0 y las decisiones (P-XX), las de la hoja "Pendientes PO" del backlog.
+
+## Escala
+
+| Valor | Probabilidad | Impacto |
+| --- | --- | --- |
+| 1 | Baja: poco esperable con lo que existe hoy | Bajo: molestia o demora menor |
+| 2 | Media: puede ocurrir durante el proyecto | Medio: afecta una función o un entregable, con alternativa |
+| 3 | Alta: ya hay señales o es lo esperable | Alto: incumple una regla de negocio, un hito o el SLA |
+
+Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto** de 6 a 9. Un riesgo alto exige mitigación con responsable y casos de prioridad alta.
+
+Las valoraciones son una propuesta de QA y deben acordarse con el equipo.
+
+## Riesgos abiertos
+
+| ID | Tipo | Riesgo | Señal actual | P | I | Nivel |
+| --- | --- | --- | --- | --- | --- | --- |
+| R-04 | Proyecto | El desarrollo del simulador consume el tiempo de las pruebas | La API solo expone `/api/health` y las tareas de backend del Sprint 1 siguen por hacer | 3 | 3 | **9 Alto** |
+| R-08 | Proyecto | Frontend, API y base se integran tarde y aparecen diferencias al final | El frontend usa datos en memoria y el esquema v0.4 difiere del contrato | 3 | 3 | **9 Alto** |
+| R-09 | Producto | El historial queda incompleto y no permite reconstruir un cambio (RN-AER-04, RF-AER-10) | El esquema v0.4 no registra la creación ni agrupa los cambios de una operación | 3 | 3 | **9 Alto** |
+| R-06 | Producto | Se crean operaciones duplicadas (RN-AER-03) | La base acepta `AND-104` y `and-104` como vuelos distintos | 3 | 3 | **9 Alto** |
+| R-01 | Proyecto | El alcance deriva hacia un sistema de seguimiento tipo AirNav | Registrado en el reporte de brecha de alcance | 2 | 3 | **6 Alto** |
+| R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y hora de Chile (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
+| R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
+| R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla usa QAA, SCF1 y `OP-0001`, no AND, SCF9 y `AND-104` | 3 | 2 | **6 Alto** |
+| R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
+| R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | Un vuelo en estado final todavía permite cambiar el modelo de aeronave | 2 | 2 | 4 Medio |
+| R-13 | Proyecto | Se integra código con pruebas fallidas | La regla de `develop` solo exige la validación de Terraform | 2 | 2 | 4 Medio |
+| R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
+| R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
+| R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |
+
+## Respuesta
+
+| ID | Mitigación | Cómo se comprueba | Responsable |
+| --- | --- | --- | --- |
+| R-04 | Priorizar el flujo mínimo: acceso, programar y consultar. Mover lo demás si no cabe. Diseñar los casos con el contrato, sin esperar la API | Revisión de carga en cada planificación | Scrum Master |
+| R-08 | Usar `contracts/openapi.yaml` como única referencia y conectar frontend y API desde el primer endpoint | Pruebas de API contra el contrato y humo E2E en `dev` | Backend y Frontend |
+| R-09 | Alinear el esquema con el contrato en GV-62 | Crear, retrasar dos veces y cancelar: revisar autor, fecha UTC, valor previo, valor nuevo y motivo | Backend y QA Manual |
+| R-06 | Normalizar el identificador en la API y hacer que la restricción de la base no distinga mayúsculas | Repetir con mayúsculas, minúsculas, espacios, otra fecha y otra ruta: 409 y un solo registro | Backend y QA Automatizador |
+| R-01 | Alcance limitado a RF y RN. Lo nuevo pasa por control de cambios | Revisión del backlog en cada planificación | PO |
+| R-07 | Guardar siempre en UTC y mostrar la zona | Vuelos cercanos a medianoche en Chile, llegada al día siguiente y horario sin `Z` | Backend, Frontend y QA Manual |
+| R-10 | Autorizar en la API aunque la interfaz oculte los botones y quitar el selector de rol al conectar el acceso real | Tabla de decisión por rol: 401 sin sesión y 403 con Consulta, también por URL directa | Backend y QA Automatizador |
+| R-11 | Un solo set versionado con el catálogo de P-08, P-09 y P-11 | Validación automática de la semilla en CI | QA Manual y Backend |
+| R-05 | Ningún caso se aprueba sin su RF o RN | Revisión de la hoja Trazabilidad al cierre de cada sprint | QA Manual |
+| R-12 | Aplicar la matriz de P-03 en la API y en la base | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
+| R-13 | Exigir en `develop` las validaciones de frontend y backend | Un PR con una prueba fallida no se puede integrar | PO y QA Automatizador |
+| R-14 | Avisar antes de restaurar y exportar las evidencias fuera del entorno | Restaurar `dev` y comparar con la semilla | Backend |
+| R-15 | Una persona revisa cada caso o dato generado y lo registra en el PR | Revisión de casos negativos y coherencia de rutas | QA Manual |
+| R-16 | Medir en cuanto exista la consulta, sin esperar al Sprint 3 | k6 o JMeter con el escenario de P-01 | QA Automatizador y Backend |
+
+## Riesgos cerrados
+
+| ID | Riesgo | Motivo del cierre |
+| --- | --- | --- |
+| R-02 | Estados y transiciones sin definir | P-03 cerrada: 5 estados y 9 transiciones ([GV-47](https://tpruebaqa.atlassian.net/browse/GV-47)) |
+| R-03 | Carga de referencia sin definir | P-01 cerrada: 20 usuarios, 1.000 vuelos y 2 minutos ([GV-41](https://tpruebaqa.atlassian.net/browse/GV-41)) |
+
+Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1.
+
+## Seguimiento
+
+La matriz se revisa en cada planificación y revisión de sprint. Un riesgo que se concreta se registra como defecto si afecta al producto, o como bloqueo en Jira si afecta al proyecto.
+
+## Aprobación
+
+| Rol | Nombre | Fecha | Decisión |
+| --- | --- | --- | --- |
+| Product Owner | | | Pendiente |
