@@ -10,8 +10,8 @@ Simulador de gestión de vuelos del bootcamp Testing en Chile. Usa React en el f
 | `backend/` | API con Fastify y TypeScript, con persistencia en SQLite. Ver [su README](backend/README.md). |
 | `contracts/` | Contrato OpenAPI con rutas, datos de entrada y salida, errores y ejemplos que usan frontend, backend y QA. |
 | `mocks/` | Mock de la API con JSON Server, datos ficticios y reinicio. Ver [su README](mocks/README.md). |
-| `tests/api/` | Colecciones y casos que ejercitan la API HTTP. Pueden apuntar al mock o a la API según el entorno. |
-| `tests/e2e/` | Pruebas de flujos desde la interfaz, con sus datos de prueba y componentes de automatización. |
+| `qa/` | Especificaciones, casos, datos, automatización y resultados de QA. Ver [su README](qa/README.md). |
+| `tests/db/` | Verificación de las restricciones de la base de datos. |
 | `deploy/` | Archivos que se instalan en el servidor. Ver [Despliegue](docs/despliegue.md). |
 | `infra/github/` | Terraform para administrar ramas, rulesets y entornos de GitHub. |
 | `.github/workflows/` | GitHub Actions para CI, verificación del origen de las promociones y despliegue. |
@@ -57,6 +57,7 @@ Para conocer las reglas de colaboración y la convención de commits, consulta n
 ## Convenciones y QA
 
 - [Convenciones del repositorio](docs/convenciones.md): ramas, commits, pull requests y trazabilidad.
+- [Trabajo de QA](qa/README.md): carpetas, flujo y comandos.
 - [Plan de pruebas](docs/qa/plan-de-pruebas.md) y [matriz de riesgos](docs/qa/matriz-riesgos.md).
 - [Plantilla de defecto](docs/qa/plantilla-defecto.md) y [criterios de severidad y prioridad](docs/qa/severidad-prioridad.md).
 
