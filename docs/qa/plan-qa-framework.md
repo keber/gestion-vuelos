@@ -2,11 +2,11 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Estado | Propuesta, pendiente de aprobación del PO |
-| Fecha | 27 de diciembre de 2026 |
+| Estado | Aprobado por el PO el 28 de diciembre de 2026, con la fase 5 en el Sprint 3 |
+| Fecha | 28 de diciembre de 2026 |
 | Tarea | [GV-22](https://tpruebaqa.atlassian.net/browse/GV-22) |
 | Base | `@keber/qa-framework` 1.14.0 |
-| Relacionado | Plan de pruebas y matriz de riesgos, en el [PR 19](https://github.com/keber/gestion-vuelos/pull/19) |
+| Relacionado | [Plan de pruebas](plan-de-pruebas.md) y [matriz de riesgos](matriz-riesgos.md) |
 
 **Objetivo:** usar qa-framework en este proyecto con sus convenciones, Jira y Xray, GitHub Actions, Postman/Newman, JMeter y k6, a partir de los requisitos.
 
@@ -125,7 +125,7 @@ Cada fase es un PR a `develop`, salvo donde se indica. Las fechas siguen los spr
 | 2 | E2E de humo y checks obligatorios | GV-22 | Sprint 2 | Fase 1 |
 | 3 | Especificaciones y casos | GV-27, 33, 39, 45, 51 y 57 | Sprint 2 y 3 | Fase 1 |
 | 4 | API con Postman y Newman | GV-63, GV-64 | Sprint 2 | Fase 1; ejecución real con GV-26, GV-38 y GV-62 |
-| 5 | Cobertura, arquitectura, SonarCloud y Pages | Tarea nueva | Sprint 2 y 3 | Fase 2 |
+| 5 | Cobertura, arquitectura, SonarCloud y Pages | Tarea nueva | Sprint 3 | Fase 2 |
 | 6 | Jira y Xray | Tarea nueva | Desde el 8/01 | Fases 3 y 4 |
 | 7 | JMeter y k6 | GV-46, GV-76 | Sprint 3 y 4 | Consulta de vuelos (GV-44) |
 
@@ -133,7 +133,8 @@ Cada fase es un PR a `develop`, salvo donde se indica. Las fechas siguen los spr
 
 ### Fase 0. Acuerdos previos
 
-- [ ] Integrar el PR 19 y el mock de GV-20.
+- [x] Integrar el plan de pruebas, la matriz de riesgos y el mock de GV-20.
+- [x] Aprobar este plan.
 - [ ] Acordar el plan con Marta Navarro, asignada a GV-22, para no duplicar trabajo.
 - [ ] Crear en Jira las tareas de las fases 5 y 6.
 
@@ -156,7 +157,7 @@ paths:
 
 - [ ] Eliminar el archivo de instrucciones para Copilot, o limitarlo a `qa/**` si alguien del equipo lo usa.
 - [ ] Agregar a `.gitignore`: `qa/**/.auth/`, `qa/**/test-results/`, `qa/**/playwright-report/` y `qa/**/reportes/`.
-- [ ] Actualizar `README.md`, `docs/convenciones.md` y el plan de pruebas: los casos pasan de `tests/casos/` a `qa/03-test-cases/`, y se retiran `tests/api` y `tests/e2e`, que están vacías.
+- [ ] Actualizar `README.md`, `docs/convenciones.md` y el plan de pruebas: los casos pasan de `tests/casos/` a `qa/03-test-cases/`, y se retira `tests/e2e`, que está vacía. Los datos de `tests/api/datos/` ([PR 22](https://github.com/keber/gestion-vuelos/pull/22)) pasan a `qa/04-test-data/` cuando ese PR esté integrado.
 - [ ] Documentar el choque entre la carpeta y la rama `qa`: usar `git switch qa` y `origin/qa`.
 
 **Se acepta si:** no quedan `TC-`, `UI-OBSERVED`, metas de 50 a 85 ni referencias a Azure en los archivos incorporados; en una sesión nueva de Claude las reglas no aparecen al trabajar en `backend/` y sí en `qa/`; y CI sigue en verde.
@@ -255,7 +256,7 @@ La prueba gratuita de una app de Marketplace dura 30 días y es una por sitio. C
 - [ ] Crear un generador de 1.000 vuelos, con resultado repetible.
 - [ ] Crear `consulta-vuelos.jmx` con filtros combinados, parámetros externos y ejecución sin interfaz.
 - [ ] Ajustar el ejecutor de k6 para aceptar `127.0.0.1`. Hoy solo admite el host de QA y rechaza la prueba local. Producción sigue prohibida.
-- [ ] Cambiar en el plan de pruebas la decisión 1 de la sección 12: JMeter como herramienta formal y k6 en CI.
+- [ ] Agregar k6 al plan de pruebas como control corto en CI. JMeter ya figura como herramienta de performance.
 - [ ] Ejecutar JMeter en el Sprint 3 y repetir en el cierre.
 
 El control de k6 no reemplaza la medición formal: los equipos de GitHub Actions varían entre ejecuciones.
@@ -266,7 +267,7 @@ El control de k6 no reemplaza la medición formal: los equipos de GitHub Actions
 
 | Cuándo | Acción |
 | --- | --- |
-| Fase 0 | Aprobar este plan y el PR 19, y crear las dos tareas |
+| Fase 0 | Crear las dos tareas |
 | Fase 2 | Aplicar Terraform con los checks obligatorios |
 | Fase 5 | Crear el proyecto en SonarCloud, cargar `SONAR_TOKEN` y habilitar GitHub Pages |
 | Fase 6 | Activar Xray, cargar `XRAY_CLIENT_ID` y `XRAY_CLIENT_SECRET`, y decidir si se cancela |
