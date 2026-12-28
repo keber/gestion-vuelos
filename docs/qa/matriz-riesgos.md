@@ -2,7 +2,7 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Versión | 1.2, aprobada por el PO; puntajes por validar con el equipo |
+| Versión | 1.3, aprobada por el PO; puntajes por validar con el equipo |
 | Fecha | 28 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
