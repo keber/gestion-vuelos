@@ -1,5 +1,5 @@
 -- =====================================================================
--- schema.sql  v0.5  –  Simulador de Gestión de Vuelos (SQLite). Datos 100 % ficticios.
+-- schema.sql  v0.5  –  Simulador de Gestión de Vuelos (SQLite). Datos simulados con referencias reales: ver docs/datos-simulados.md.
 -- Implementa docs/modelo_de_datos/modelo_de_datos_v0.5.md, alineado con contracts/openapi.yaml.
 -- IMPORTANTE: SQLite activa las claves foráneas por conexión.
 -- La aplicación debe ejecutar  PRAGMA foreign_keys = ON;  al abrir la base.

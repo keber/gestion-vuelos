@@ -50,7 +50,7 @@ Este documento describe el modelo de datos del simulador sobre SQLite: entidades
 
 - **Aeronave:** cada vuelo puede indicar el modelo de aeronave (catálogo de aviación general, sin matrículas). Es opcional (P-11).
 
-- **Datos reales y ficticios:** solo son reales el nombre y el código OACI de los aeródromos SCTB, SCLC, SCSN y SCVM (P-10). SCF9, las aerolíneas, los vuelos, los horarios y los usuarios son ficticios.
+- **Datos reales y ficticios:** los datos son simulados, con algunas referencias reales: los aeródromos SCTB, SCLC, SCSN y SCVM (P-10) y los modelos de aeronave (P-11). SCF9, las aerolíneas, los vuelos, los horarios y los usuarios son inventados y no representan operaciones reales. La aclaración completa está en `docs/datos-simulados.md` (GV-20).
 
 - **Estados de vuelo:** el ciclo de vida sigue la matriz de transiciones de la sección 5. Los estados terminales bloquean cualquier modificación.
 
