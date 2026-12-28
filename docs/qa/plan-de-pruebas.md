@@ -18,6 +18,8 @@ Define qué se prueba en el simulador, cómo, con qué datos y con qué criterio
 
 **No se prueba:** seguimiento en tiempo real, mapas, integraciones con sistemas reales, ventas, tripulaciones, mantenimiento, matrículas de aeronaves ni funciones de IA en el producto (P-07).
 
+**Exclusión declarada por el PO (28/12/2026):** programar un vuelo con salida en el pasado. Ninguna fuente define si debe aceptarse o rechazarse, así que no se prueba y ninguno de los dos comportamientos se registra como defecto. Si se define una regla, se agrega el caso ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)).
+
 Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los nombres y códigos de los aeródromos son reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10).
 
 ## 2. Objetivos de calidad
@@ -36,7 +38,7 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 | --- | --- | --- | --- | --- | --- |
 | E1 | Registro, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
-| E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07 | Alta | 7 |
+| E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
 | E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
 | E5 | Modificación, retraso, cancelación y estados | RF-AER-07, 08; RN-AER-05, 07 | R-12 | Alta | 5 |
 | E6 | Confirmaciones, historial y auditoría | RF-AER-09, 10; RN-AER-04, 07 | R-09 | Alta | 3 |
@@ -193,6 +195,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Mock | JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso | 27/12/2026 |
 | Performance | JMeter | 28/12/2026 |
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
+| Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
 ## 13. Cambios respecto de la versión 0.1

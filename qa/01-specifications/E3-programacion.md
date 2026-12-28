@@ -5,7 +5,7 @@
 | Requisitos | RF-AER-05, RF-AER-06, RN-AER-01, RN-AER-02, RN-AER-03, RN-AER-06. También RN-AER-05, para el permiso de crear |
 | Decisiones | P-05, P-06, P-08, P-09, P-11 y GV-59 |
 | Historias | [GV-35](https://tpruebaqa.atlassian.net/browse/GV-35) (reglas), [GV-37](https://tpruebaqa.atlassian.net/browse/GV-37) (formulario), [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) (servicio), [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39) y [GV-40](https://tpruebaqa.atlassian.net/browse/GV-40) (pruebas) |
-| Riesgos | R-06 (duplicados, 9), R-07 (horarios, 6), R-10 (permisos, 6) y R-12 (estados, 4) |
+| Riesgos | R-06 (duplicados, 9), R-07 (horarios, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `POST /vuelos`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
 | Casos | CP-001 a CP-023 |
 
@@ -66,10 +66,10 @@ Esa ejecución fue sobre la maqueta sin backend, así que sirve como antecedente
 ## Pendientes para el PO
 
 1. **¿En qué zona se escriben los horarios en el formulario, UTC u hora de Chile?** GV-37 pide "soporte horario UTC" y la aprobación de esta regla sigue abierta en GV-36. Por eso, CP-013 a CP-015 crean el vuelo por API y comprueban cómo se muestra. Falta un caso para la conversión al escribir.
-2. **¿Se puede programar un vuelo con salida en el pasado?** Ninguna fuente lo define. No se diseñó un caso.
-3. **¿Cuáles son los textos exactos de los errores?** La tabla de mensajes de GV-36 no está aprobada. Los casos comprueban código, `code` y campo, no el texto.
-4. **Falta un riesgo en la matriz** para vuelos con catálogo o ruta inválidos (RN-AER-01, RN-AER-02 y P-08). Los casos usan la prioridad de la épica mientras se decide.
+2. **¿Cuáles son los textos exactos de los errores?** Hay una propuesta en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36), pendiente de acordar con el equipo. Mientras tanto, los casos comprueban código HTTP, `code` y campo, no el texto.
 
-## Fuera de esta épica
+## Fuera del alcance
+
+**Programar un vuelo con salida en el pasado.** Excluido por decisión del PO del 28/12/2026. Ninguna fuente define si debe aceptarse o rechazarse, así que no hay caso y ninguno de los dos comportamientos es un defecto. Los datos de prueba usan fechas futuras o las de la semilla.
 
 El registro de la creación en el historial, la confirmación y la auditoría se prueban en E6.
