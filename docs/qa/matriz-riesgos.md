@@ -2,8 +2,8 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Versión | 0.1, borrador para aprobación del PO |
-| Fecha | 27 de diciembre de 2026 |
+| Versión | 1.0, aprobada por el PO; puntajes por validar con el equipo |
+| Fecha | 28 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
 | Relacionado | [Plan de pruebas](plan-de-pruebas.md) |
@@ -20,7 +20,7 @@ Reúne los riesgos de producto y de proyecto que orientan qué se prueba primero
 
 Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto** de 6 a 9. Un riesgo alto exige mitigación con responsable y casos de prioridad alta.
 
-Las valoraciones son una propuesta de QA y deben acordarse con el equipo.
+**Pendiente:** validar con el equipo los puntajes de probabilidad e impacto, que son una propuesta inicial. Si cambian, se actualiza la prioridad de los casos en el plan.
 
 ## Riesgos abiertos
 
@@ -58,7 +58,7 @@ Las valoraciones son una propuesta de QA y deben acordarse con el equipo.
 | R-13 | Exigir en `develop` las validaciones de frontend y backend | Un PR con una prueba fallida no se puede integrar | PO y QA Automatizador |
 | R-14 | Avisar antes de restaurar y exportar las evidencias fuera del entorno | Restaurar `dev` y comparar con la semilla | Backend |
 | R-15 | Una persona revisa cada caso o dato generado y lo registra en el PR | Revisión de casos negativos y coherencia de rutas | QA Manual |
-| R-16 | Medir en cuanto exista la consulta, sin esperar al Sprint 3 | k6 o JMeter con el escenario de P-01 | QA Automatizador y Backend |
+| R-16 | Medir en cuanto exista la consulta, sin esperar al Sprint 3 | JMeter con el escenario de P-01 | QA Automatizador y Backend |
 
 ## Riesgos cerrados
 
@@ -77,4 +77,4 @@ La matriz se revisa en cada planificación y revisión de sprint. Un riesgo que 
 
 | Rol | Nombre | Fecha | Decisión |
 | --- | --- | --- | --- |
-| Product Owner | | | Pendiente |
+| Product Owner | Keber Flores | 28/12/2026 | Aprobada, con la validación de puntajes pendiente |
