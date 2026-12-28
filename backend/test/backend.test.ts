@@ -82,7 +82,7 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
 
   const salud = await app.inject("/api/health");
   assert.equal(salud.statusCode, 200);
-  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 4 });
+  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 5 });
 
   for (const ruta of ["/", "/vuelo/3?x=1"]) {
     const pagina = await app.inject(ruta);
