@@ -129,7 +129,7 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 | Aeronaves | Seis modelos activos y Antonov An-2 inactivo |
 | Vuelos | Los cinco estados y los cuatro aeródromos activos |
 
-**Casos negativos obligatorios:** aeródromo inexistente, aeródromo inactivo (SCF9), ruta no permitida (SCSN ↔ SCVM), origen igual a destino, identificador duplicado, identificador con otro prefijo, campo obligatorio vacío, llegada anterior a la salida, horario sin UTC, modelo inactivo y usuario Consulta que intenta modificar. Las peticiones y los errores esperados están en [`tests/api/datos/`](../../tests/api/datos/README.md).
+**Casos negativos obligatorios:** aeródromo inexistente, aeródromo inactivo (SCF9), ruta no permitida (SCSN ↔ SCVM), origen igual a destino, identificador duplicado, identificador con otro prefijo, campo obligatorio vacío, llegada anterior a la salida, horario sin UTC, modelo inactivo y usuario Consulta que intenta modificar. Las peticiones y los errores esperados están en [`qa/04-test-data/`](../../qa/04-test-data/README.md).
 
 **Brechas actuales:**
 
