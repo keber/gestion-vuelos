@@ -37,7 +37,6 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | El esquema v0.4 no impone la regla de rutas y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
 | R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | Un vuelo en estado final todavía permite cambiar el modelo de aeronave | 2 | 2 | 4 Medio |
-| R-13 | Proyecto | Se integra código con pruebas fallidas | La regla de `develop` solo exige la validación de Terraform | 2 | 2 | 4 Medio |
 | R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
 | R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
 | R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |
@@ -57,7 +56,6 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-17 | Validar catálogo, extremos y ruta en la API, y ofrecer en el formulario solo registros activos del catálogo aprobado | Las 10 rutas permitidas responden 201. Códigos inexistentes o inactivos, extremos iguales y SCSN ↔ SCVM responden 400 | Backend, Frontend y QA Manual |
 | R-05 | Ningún caso se aprueba sin su RF o RN | Revisión de la hoja Trazabilidad al cierre de cada sprint | QA Manual |
 | R-12 | Aplicar la matriz de P-03 en la API y en la base | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
-| R-13 | Exigir en `develop` las validaciones de frontend y backend | Un PR con una prueba fallida no se puede integrar | PO y QA Automatizador |
 | R-14 | Avisar antes de restaurar y exportar las evidencias fuera del entorno | Restaurar `dev` y comparar con la semilla | Backend |
 | R-15 | Una persona revisa cada caso o dato generado y lo registra en el PR | Revisión de casos negativos y coherencia de rutas | QA Manual |
 | R-16 | Medir en cuanto exista la consulta, sin esperar al Sprint 3 | JMeter con el escenario de P-01 | QA Automatizador y Backend |
@@ -68,6 +66,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | --- | --- | --- |
 | R-02 | Estados y transiciones sin definir | P-03 cerrada: 5 estados y 9 transiciones ([GV-47](https://tpruebaqa.atlassian.net/browse/GV-47)) |
 | R-03 | Carga de referencia sin definir | P-01 cerrada: 20 usuarios, 1.000 vuelos y 2 minutos ([GV-41](https://tpruebaqa.atlassian.net/browse/GV-41)) |
+| R-13 | Se integra código con pruebas fallidas | Desde el 28/12/2026, `develop`, `qa` y `main` exigen las validaciones de frontend, backend, Terraform y humo, sin excepciones por usuario ([PR #26](https://github.com/keber/gestion-vuelos/pull/26)). El [PR #27](https://github.com/keber/gestion-vuelos/pull/27), con una prueba fallida a propósito, quedó bloqueado. Se reabre si se retira una validación o si una suite nueva, como la de API ([GV-64](https://tpruebaqa.atlassian.net/browse/GV-64)), no queda como obligatoria |
 
 Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)); su puntaje es una propuesta.
 
