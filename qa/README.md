@@ -7,12 +7,13 @@ Trabajo de QA del simulador: especificaciones, casos, datos, automatización y r
 | Ruta | Contenido |
 | --- | --- |
 | [`00-standards/`](00-standards) | Reglas para [casos](00-standards/casos-de-prueba.md) y para [datos y escrituras](00-standards/datos-y-escrituras.md) |
-| `01-specifications/` | Una especificación por épica: E1 a E6 y E8 |
-| `03-test-cases/` | Un archivo por caso: `CP-001.md`, `CP-002.md`, … |
+| [`01-specifications/`](01-specifications) | Una especificación por épica: E1 a E6 y E8 |
+| [`03-test-cases/`](03-test-cases) | Un archivo por caso: `CP-001.md`, `CP-002.md`, … |
 | [`04-test-data/`](04-test-data) | Datos ficticios y generadores |
 | [`05-test-execution/`](05-test-execution) | Resúmenes de las ejecuciones formales |
 | `06-defects/` | Evidencia de defectos `DEF-XXX`. Su estado se lleva en Jira |
 | `07-automation/` | Playwright (`e2e/`), Postman y Newman (`api/`), JMeter y k6 (`load/`) |
+| `scripts/` | Validación de casos |
 
 La numeración es la del framework. Falta `02` porque el plan de pruebas vive en `docs/qa/`.
 
@@ -37,7 +38,8 @@ Los comandos leen las instrucciones de [`.github/skills/`](../.github/skills), q
 | --- | --- |
 | Estructura, estándares e instrucciones | Listo |
 | [Playwright](07-automation/e2e/README.md) y su ejecución en CI | Prueba de humo lista |
-| Casos `CP-XXX` y su validación | Pendiente |
+| Casos `CP-XXX` | E3 lista: 23 casos, a la espera de la API. Faltan las demás épicas |
+| Validación de casos en CI | Lista |
 | Colección Postman y Newman | Pendiente |
 | Xray | Pendiente |
 | JMeter y k6 | Pendiente |
