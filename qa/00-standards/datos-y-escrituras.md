@@ -2,7 +2,7 @@
 
 ## Datos
 
-- Solo datos ficticios. Los nombres y códigos de aeródromos son los únicos reales.
+- Solo datos simulados. Los aeródromos y los modelos de aeronave son referencias reales; todo lo operacional es inventado. Ver [qué significa "datos ficticios"](../../docs/datos-simulados.md).
 - Se usa el catálogo aprobado: aerolíneas AND, PSU, CEX y ACW; aeródromos SCTB, SCLC, SCSN y SCVM activos, y SCF9 inactivo.
 - Los correos usan el dominio `simulador.test`.
 - Contraseñas y tokens se leen de variables de entorno. Nunca se escriben en casos, colecciones, reportes ni capturas.

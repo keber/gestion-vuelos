@@ -18,7 +18,7 @@ Define qué se prueba en el simulador, cómo, con qué datos y con qué criterio
 
 **No se prueba:** seguimiento en tiempo real, mapas, integraciones con sistemas reales, ventas, tripulaciones, mantenimiento, matrículas de aeronaves ni funciones de IA en el producto (P-07).
 
-Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los nombres y códigos de los aeródromos son reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10).
+Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los aeródromos y los modelos de aeronave son referencias reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10 y P-11). Ver [qué significa "datos ficticios"](../datos-simulados.md).
 
 ## 2. Objetivos de calidad
 
