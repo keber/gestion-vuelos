@@ -97,6 +97,6 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
   for (const ruta of ["/api/no-existe", "/api", "/assets/falta.js"]) {
     const falta = await app.inject(ruta);
     assert.equal(falta.statusCode, 404, ruta);
-    assert.equal(falta.json().statusCode, 404);
+    assert.deepEqual(falta.json(), { code: "not_found", message: "Recurso no encontrado" });
   }
 });
