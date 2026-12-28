@@ -35,8 +35,8 @@ description: >
 - Tras una escritura, comprueba que el dato persista: recarga o consulta la API. Un mensaje de éxito no basta.
 - No pongas comprobaciones dentro de `if` ni valores alternativos que oculten un fallo.
 - Los datos siguen `qa/00-standards/datos-y-escrituras.md`.
-- Hay un perfil por rol, Administrador y Consulta. Las contraseñas vienen de variables de entorno.
-- Desactiva trazas, video y capturas en las pruebas de acceso, porque guardarían la contraseña.
+- Hay un perfil por rol: `iniciarComo("Administrador")` e `iniciarComo("Consulta")`. Las contraseñas vienen de variables de entorno.
+- Las trazas y los videos están desactivados porque guardarían la contraseña. No uses `fill()` para contraseñas: queda en el reporte. Usa `iniciarComo` o `PaginaIngreso.ingresar`.
 
 ## Defecto conocido
 

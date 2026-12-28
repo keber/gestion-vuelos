@@ -140,11 +140,11 @@ Cada fase es un PR a `develop`, salvo donde se indica. Las fechas siguen los spr
 
 ### Fase 1. Base adaptada
 
-- [ ] Generar los archivos con la versión 1.14.0 en una carpeta temporal y copiar solo lo que se usará. Registrar versión y origen en `qa/README.md`.
-- [ ] Configurar `qa-framework.config.json`: `CP-{NUM}`, `DEF-{NUM}`, español, roles, `https://qa.gestion-vuelos.keber.dev` y sin Azure ni meta de casos.
-- [ ] Adaptar los skills de análisis, especificación, casos, automatización, estabilización, mantenimiento y performance según la sección 2. La configuración no alcanza: los identificadores y prioridades están escritos en los skills.
-- [ ] Reemplazar el skill de API por uno de Postman/Newman, y el de Azure por uno de Jira y Xray.
-- [ ] Reducir `.claude/rules/qa-framework.md` de 21 KB a menos de 6 KB. Quitar *lanes*, Azure, PowerShell y la regla que obliga a leer pendientes al iniciar. Limitarlo así:
+- [x] Generar los archivos con la versión 1.14.0 en una carpeta temporal y copiar solo lo que se usará. Registrar versión y origen en `qa/README.md`.
+- [x] Configurar `qa-framework.config.json`: `CP-{NUM}`, `DEF-{NUM}`, español, roles, `https://qa.gestion-vuelos.keber.dev` y sin Azure ni meta de casos.
+- [x] Adaptar los skills de análisis, especificación, casos, automatización, estabilización, mantenimiento y performance según la sección 2. La configuración no alcanza: los identificadores y prioridades están escritos en los skills.
+- [x] Reemplazar el skill de API por uno de Postman/Newman, y el de Azure por uno de Jira y Xray.
+- [x] Reducir `.claude/rules/qa-framework.md` de 21 KB a menos de 6 KB. Quitar *lanes*, Azure, PowerShell y la regla que obliga a leer pendientes al iniciar. Limitarlo así:
 
 ```yaml
 ---
@@ -155,18 +155,18 @@ paths:
 ---
 ```
 
-- [ ] Eliminar el archivo de instrucciones para Copilot, o limitarlo a `qa/**` si alguien del equipo lo usa.
-- [ ] Agregar a `.gitignore`: `qa/**/.auth/`, `qa/**/test-results/`, `qa/**/playwright-report/` y `qa/**/reportes/`.
-- [ ] Actualizar `README.md`, `docs/convenciones.md` y el plan de pruebas: los casos pasan de `tests/casos/` a `qa/03-test-cases/`, y se retira `tests/e2e`, que está vacía. Los datos de `tests/api/datos/` ([PR 22](https://github.com/keber/gestion-vuelos/pull/22)) pasan a `qa/04-test-data/` cuando ese PR esté integrado.
-- [ ] Documentar el choque entre la carpeta y la rama `qa`: usar `git switch qa` y `origin/qa`.
+- [x] Eliminar el archivo de instrucciones para Copilot, o limitarlo a `qa/**` si alguien del equipo lo usa.
+- [x] Agregar a `.gitignore`: `qa/**/.auth/`, `qa/**/test-results/`, `qa/**/playwright-report/` y `qa/**/reportes/`.
+- [x] Actualizar `README.md`, `docs/convenciones.md` y el plan de pruebas: los casos pasan de `tests/casos/` a `qa/03-test-cases/`, y se retira `tests/e2e`, que está vacía. Los datos de `tests/api/datos/` ([PR 22](https://github.com/keber/gestion-vuelos/pull/22)) pasan a `qa/04-test-data/` cuando ese PR esté integrado.
+- [x] Documentar el choque entre la carpeta y la rama `qa`: usar `git switch qa` y `origin/qa`.
 
 **Se acepta si:** no quedan `TC-`, `UI-OBSERVED`, metas de 50 a 85 ni referencias a Azure en los archivos incorporados; en una sesión nueva de Claude las reglas no aparecen al trabajar en `backend/` y sí en `qa/`; y CI sigue en verde.
 
 ### Fase 2. E2E de humo y checks obligatorios
 
-- [ ] Playwright con Chromium, Page Objects y dos perfiles: Administrador y Consulta. Sin *lanes*.
-- [ ] Humo: `/api/health` responde `ok` y la pantalla de ingreso muestra usuario y contraseña.
-- [ ] Nuevo job `QA smoke` en `ci.yml`: construye la imagen Docker, la levanta con una base limpia, ejecuta el humo y sube los reportes HTML y JUnit.
+- [x] Playwright con Chromium, Page Objects y dos perfiles: Administrador y Consulta. Sin *lanes*.
+- [x] Humo: `/api/health` responde `ok` y la pantalla de ingreso muestra usuario y contraseña.
+- [x] Nuevo job `QA smoke` en `ci.yml`: construye la imagen Docker, la levanta con una base limpia, ejecuta el humo y sube los reportes HTML y JUnit.
 - [ ] Hacer obligatorios en Terraform `Frontend validation`, `Backend validation` y `QA smoke`. Hoy solo lo son `Terraform validation` y el origen de las promociones.
 
 El check nuevo se hace obligatorio **después** de verlo correr en GitHub: exigir un nombre que no existe bloquea la rama. Va en un segundo PR y el PO aplica Terraform.
