@@ -154,7 +154,7 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 ## 8. Defectos, evidencias y trazabilidad
 
 - Los defectos usan la [plantilla](plantilla-defecto.md) y la escala de [severidad y prioridad](severidad-prioridad.md). QA propone la severidad y la prioridad se acuerda con el PO.
-- Los casos se guardan en `tests/casos/` como `CP-XXX`, con su RF o RN y su tarea Jira.
+- Los casos se guardan en `qa/03-test-cases/` como `CP-XXX`, con su RF o RN y su tarea Jira. La cobertura depende del riesgo y los mínimos de la sección 3 son un piso, no un tope ([regla](../../qa/00-standards/casos-de-prueba.md)).
 - Cada ejecución registra fecha, entorno, versión, resultado y evidencia.
 - La hoja Trazabilidad del backlog enlaza requisito, caso y resultado, y se actualiza al cierre de cada sprint.
 
