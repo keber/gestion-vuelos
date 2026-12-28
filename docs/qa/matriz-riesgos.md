@@ -31,7 +31,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-09 | Producto | El historial queda incompleto y no permite reconstruir un cambio (RN-AER-04, RF-AER-10) | El esquema v0.4 no registra la creación ni agrupa los cambios de una operación | 3 | 3 | **9 Alto** |
 | R-06 | Producto | Se crean operaciones duplicadas (RN-AER-03) | La base acepta `AND-104` y `and-104` como vuelos distintos | 3 | 3 | **9 Alto** |
 | R-01 | Proyecto | El alcance deriva hacia un sistema de seguimiento tipo AirNav | Registrado en el reporte de brecha de alcance | 2 | 3 | **6 Alto** |
-| R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y hora de Chile (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
+| R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y la hora local del aeródromo (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
 | R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
 | R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla usa QAA, SCF1 y `OP-0001`, no AND, SCF9 y `AND-104` | 3 | 2 | **6 Alto** |
 | R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | El esquema v0.4 no impone la regla de rutas y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |

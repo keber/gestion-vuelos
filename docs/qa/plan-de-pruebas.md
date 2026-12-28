@@ -60,6 +60,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
 | Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso | GV-47 |
 | Consulta | Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
+| Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 
@@ -90,7 +91,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Criterio | Prueba |
 | --- | --- |
 | CA-01 | Administrador registra `AND-104` de SCLC a SCTB: 201 y queda guardado. Repetirlo: 409 |
-| CA-02 | Consulta filtra Llegadas SCTB por fecha, aerolínea o estado: resultados en 3 s o menos, con hora UTC y de Chile, sin botón de edición |
+| CA-02 | Consulta filtra Llegadas SCTB por fecha, aerolínea o estado: resultados en 3 s o menos, con hora UTC y hora local del aeródromo, sin botón de edición |
 | CA-03 | Administrador retrasa `AND-104` con motivo: confirmación visual e historial con autor, fecha UTC, estado previo y nuevo |
 
 ### Performance
@@ -195,6 +196,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Mock | JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso | 27/12/2026 |
 | Performance | JMeter | 28/12/2026 |
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
+| Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 

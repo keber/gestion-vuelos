@@ -7,7 +7,7 @@
 | Historias | [GV-35](https://tpruebaqa.atlassian.net/browse/GV-35) (reglas), [GV-37](https://tpruebaqa.atlassian.net/browse/GV-37) (formulario), [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) (servicio), [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39) y [GV-40](https://tpruebaqa.atlassian.net/browse/GV-40) (pruebas) |
 | Riesgos | R-06 (duplicados, 9), R-07 (horarios, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `POST /vuelos`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
-| Casos | CP-001 a CP-023 |
+| Casos | CP-001 a CP-025 |
 
 ## Reglas y condiciones
 
@@ -23,7 +23,7 @@
 | Rutas | SCTB o SCLC en un extremo: 10 combinaciones | SCSN ↔ SCVM | 400 | P-08 | CP-008, 016 |
 | Orden de horarios | Llegada posterior a la salida | Llegada igual o anterior | 400 | GV-38 | CP-017 |
 | Formato de horarios | `AAAA-MM-DDThh:mm:ssZ` | Sin zona, con otra zona, incompleto o fecha inexistente | 400 | RN-AER-06 | CP-019 |
-| Zona horaria | Se guarda en UTC y se muestra con la zona identificada | | | RN-AER-06 | CP-013, 014, 015 |
+| Zona horaria | Se escribe y se guarda en UTC. Se muestra en UTC y en hora local de cada aeródromo | | | RN-AER-06, CA-02, GV-36 | CP-013, 014, 015, 024, 025 |
 | Estado inicial | Programado | El cliente envía `status` | 400 | GV-59 | CP-001, 021 |
 
 **Todo rechazo** deja los vuelos, su historial y las confirmaciones como estaban (GV-59).
@@ -36,11 +36,34 @@
 
 El permiso se revisa antes que los datos: 401, 403, 400, 404 y 409 (contrato). Casos: CP-020.
 
-## Horarios de referencia
+## Horarios
 
-Chile usa UTC-3 en verano y UTC-4 en invierno.
+Decisión del PO del 28/12/2026, registrada en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36):
 
-| Caso | UTC | `America/Santiago` |
+- **Se escriben en UTC.** El formulario rotula los campos "Salida (UTC)" y "Llegada (UTC)" y muestra al lado la hora local.
+- **Se guardan y se envían en UTC.**
+- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "28/12/2026 18:00 UTC · 15:00 hora local (SCTB)".
+- La zona sale del campo `timezone` del aeródromo, nunca del equipo del usuario ni de un desfase fijo.
+
+No se usa "hora de Chile", porque el país tiene más de una:
+
+| Territorio | Invierno / verano | Zona |
+| --- | --- | --- |
+| Continental, con Juan Fernández | UTC-4 / UTC-3 | `America/Santiago` |
+| Magallanes | UTC-3 todo el año | `America/Punta_Arenas` |
+| Aysén | UTC-3 todo el año | `America/Coyhaique` |
+| Isla de Pascua | UTC-6 / UTC-5 | `Pacific/Easter` |
+
+Fuentes: [DS 98/2026](https://www.diariooficial.interior.gob.cl/publicaciones/2026/07/02/44489-B/01/2833942.pdf), [DS 93/2025](https://www.diariooficial.interior.gob.cl/publicaciones/2025/03/20/44104/01/2624263.pdf), [DS 1.142/1980](https://www.bcn.cl/leychile/navegar?idNorma=17012) y [base de zonas IANA](https://github.com/eggert/tz/blob/main/southamerica).
+
+**Límites declarados**
+
+- Los cuatro aeródromos activos usan `America/Santiago`. No se agregan destinos de otras zonas al catálogo; CP-025 crea uno ficticio solo para la prueba.
+- El filtro por fecha usa el día de `America/Santiago` (GV-41), aunque el aeródromo tenga otra zona.
+
+### Valores de referencia para `America/Santiago`
+
+| Caso | UTC | Hora local |
 | --- | --- | --- |
 | Verano | 2026-12-28 18:00 | 28/12/2026 15:00 |
 | Cambio de día | 2026-12-29 01:30 | 28/12/2026 22:30 |
@@ -54,19 +77,18 @@ Chile usa UTC-3 en verano y UTC-4 en invierno.
 
 ## Origen de los casos
 
-CP-001 a CP-015 parten de la matriz de Mariela Hurtado adjunta en GV-39 (`CP-01` a `CP-15`) y conservan su número. Se actualizaron los datos al catálogo aprobado y los requisitos vinculados. CP-016 a CP-023 son nuevos.
+CP-001 a CP-015 parten de la matriz de Mariela Hurtado adjunta en GV-39 (`CP-01` a `CP-15`) y conservan su número. Se actualizaron los datos al catálogo aprobado y los requisitos vinculados. CP-016 a CP-025 son nuevos.
 
 ## Situación al 28 de diciembre de 2026
 
 - **API:** `POST /vuelos` no existe. Todos los casos quedan en `PENDING-CODE`.
-- **Formulario:** es el de la maqueta y todavía no cumple estas reglas. No pide la llegada, exige aeronave, no valida formato ni prefijo del identificador, acepta duplicados y usa catálogos distintos de los aprobados. Mariela Hurtado ya lo informó en [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39), con ejecución y capturas.
+- **Formulario:** es el de la maqueta y todavía no cumple estas reglas. No pide la llegada, exige aeronave, no valida formato ni prefijo del identificador, acepta duplicados y usa catálogos distintos de los aprobados. Tampoco cumple la regla de horarios: interpreta lo escrito en la zona del equipo y muestra una sola hora, sin zona. Mariela Hurtado ya lo informó en [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39), con ejecución y capturas.
 
 Esa ejecución fue sobre la maqueta sin backend, así que sirve como antecedente y no como ejecución formal.
 
-## Pendientes para el PO
+## Pendiente
 
-1. **¿En qué zona se escriben los horarios en el formulario, UTC u hora de Chile?** GV-37 pide "soporte horario UTC" y la aprobación de esta regla sigue abierta en GV-36. Por eso, CP-013 a CP-015 crean el vuelo por API y comprueban cómo se muestra. Falta un caso para la conversión al escribir.
-2. **¿Cuáles son los textos exactos de los errores?** Hay una propuesta en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36), pendiente de acordar con el equipo. Mientras tanto, los casos comprueban código HTTP, `code` y campo, no el texto.
+**Textos exactos de los errores.** Hay una propuesta en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36), por acordar con el equipo. Mientras tanto, los casos comprueban código HTTP, `code` y campo, no el texto.
 
 ## Fuera del alcance
 
