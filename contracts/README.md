@@ -21,7 +21,7 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Rutas | En español: `/vuelos`, `/notificaciones` | P-01, P-02 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 | Errores | `code`, `message` y `errors` por campo | GV-59 |
-| Registro | Siempre rol Consulta | P-04, GV-23 |
+| Usuarios | Solo los crea un Administrador, que elige el rol y define la contraseña. Sin autorregistro | P-04, GV-23 |
 | Contraseña, bloqueo y sesión | Valores en `/usuarios` y `/auth/login`. Cuenta bloqueada: 423 con `Retry-After`; los demás fallos de acceso, 401 | P-12, GV-79 |
 | Identificador | `AND-104`, normalizado y único aunque cambie la fecha | P-06, GV-35 |
 | Rutas de vuelo | Con SCTB o SCLC en un extremo | P-08 |

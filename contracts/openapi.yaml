@@ -71,22 +71,22 @@ paths:
   /usuarios:
     post:
       tags: [Acceso]
-      operationId: registrarUsuario
-      summary: Registrarse
+      operationId: crearUsuario
+      summary: Crear un usuario
       description: |
-        Registro público (RF-AER-01, P-04). La cuenta siempre queda con el rol Consulta; enviar `role` se rechaza con 400.
-        Los administradores vienen en los datos semilla. El registro no inicia sesión.
-      security: []
+        Solo Administrador (RF-AER-01, RN-AER-05, P-04). No existe el autorregistro. El Administrador elige el rol y define la contraseña.
+        El primer administrador viene en los datos semilla.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/RegistroUsuario" }
+            schema: { $ref: "#/components/schemas/NuevoUsuario" }
             example:
               full_name: Gerardo de la Fuente
               username: gerardo.delafuente
               email: gerardo@simulador.test
               password: Clave-Ficticia-26
+              role: consulta
       responses:
         "201":
           description: Usuario creado.
@@ -100,6 +100,8 @@ paths:
                 email: gerardo@simulador.test
                 role: consulta
         "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
         "409":
           description: El nombre de usuario o el correo ya existen, sin distinguir mayúsculas.
           content:
@@ -117,6 +119,8 @@ paths:
       summary: Iniciar sesión
       description: |
         Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12).
+
+        `username` admite espacios en los extremos y no distingue mayúsculas. La contraseña se compara tal como llega.
 
         Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
 
@@ -1016,10 +1020,10 @@ components:
       enum: [creacion, modificacion, retraso, cancelacion, cambio_estado]
       description: "`cambio_estado` corresponde a pasar a En Horario o Aterrizado."
 
-    RegistroUsuario:
+    NuevoUsuario:
       type: object
       additionalProperties: false
-      required: [full_name, username, email, password]
+      required: [full_name, username, email, password, role]
       properties:
         full_name: { type: string, minLength: 2, maxLength: 100 }
         username: { type: string, minLength: 3, maxLength: 30, pattern: "^[A-Za-z0-9._-]+$" }
@@ -1031,6 +1035,7 @@ components:
           maxLength: 64
           pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
           description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario (P-12).
+        role: { type: string, enum: [consulta, administrador] }
     Usuario:
       type: object
       required: [id, full_name, username, email, role]
