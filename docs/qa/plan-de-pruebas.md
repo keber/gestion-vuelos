@@ -3,8 +3,8 @@
 | Campo | Detalle |
 | --- | --- |
 | Proyecto | Simulador de Gestión de Vuelos |
-| Versión | 0.2, borrador para aprobación del PO |
-| Fecha | 27 de diciembre de 2026 |
+| Versión | 1.0, aprobada por el PO |
+| Fecha | 28 de diciembre de 2026 |
 | Hito | Sprint 1, fase "Estrategia y plan QA" del curso (semanas 3 y 4) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
 | Documento base | Bases Técnicas – Proyecto Tráfico Aéreo v1.0 |
@@ -73,11 +73,13 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Seguridad básica | 401, 403, bloqueo, sesión y datos sensibles ausentes en las respuestas | Postman y Playwright | Sprint 2 |
 | Exploratoria y UX | Filtros, estados y claridad de los mensajes | Manual, en sesiones con objetivo | Sprint 2 |
 | Regresión | Flujos críticos en cada PR | Playwright y Newman en CI | Sprint 3 |
-| Performance | Consulta en 3 s o menos | k6 o JMeter | Sprint 3; primera medición antes si existe el endpoint |
+| Performance | Consulta en 3 s o menos | JMeter | Sprint 3; primera medición antes si existe el endpoint |
 
 **Técnicas:** partición de equivalencias y valores límite para campos y fechas, tabla de decisión para permisos y matriz de transiciones para estados.
 
 **Flujo crítico a automatizar:** registro → acceso → programar → filtrar → retrasar → cancelar → revisar historial. Cada paso comprueba el código HTTP o el texto esperado, no solo que la pantalla abra.
+
+**Navegadores:** Chromium en cada PR. Firefox se agrega solo en la regresión final.
 
 **Uso de IA:** se puede usar para proponer casos, datos y scripts. Una persona los revisa antes de integrarlos y lo indica en el PR.
 
@@ -168,7 +170,7 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 
 ## 10. Calendario y entregables
 
-Los sprints siguen la modalidad de 10 semanas del curso, contadas desde el 30 de noviembre de 2026.
+El cronograma se lleva en Jira. Los sprints siguen la modalidad de 10 semanas del curso, contadas desde el 30 de noviembre de 2026.
 
 | Sprint | Fechas | Hito del curso | Entregables de QA |
 | --- | --- | --- | --- |
@@ -184,15 +186,14 @@ La matriz de riesgos y este plan se entregan después de las fechas previstas pa
 
 Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md). Los de nivel 9 son: poco tiempo para probar (R-04), integración tardía (R-08), historial incompleto (R-09) y operaciones duplicadas (R-06).
 
-## 12. Decisiones para aprobar este plan
+## 12. Decisiones del PO
 
-| N.º | Decisión | Propuesta |
+| Tema | Decisión | Fecha |
 | --- | --- | --- |
-| 1 | Herramienta de performance | k6, porque el script se versiona y se puede ejecutar en CI |
-| 2 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final |
-| 3 | Cronograma: el curso pide ClickUp | Confirmar con el instructor si acepta el de Jira, con los hitos de la sección 10 |
-
-**Ya decidido por el PO (27/12/2026):** el mock oficial es JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso.
+| Mock | JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso | 27/12/2026 |
+| Performance | JMeter | 28/12/2026 |
+| Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
+| Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
 ## 13. Cambios respecto de la versión 0.1
 
@@ -206,6 +207,4 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 
 | Rol | Nombre | Fecha | Decisión |
 | --- | --- | --- | --- |
-| Product Owner | | | Pendiente |
-
-Al aprobarse, la versión pasa a 1.0.
+| Product Owner | Keber Flores | 28/12/2026 | Aprobado |
