@@ -195,7 +195,7 @@ CREATE TABLE confirmations (
                         AND substr(code,3) NOT GLOB '*[^0-9]*'),
   flight_id      INTEGER NOT NULL REFERENCES flights(id)        ON DELETE RESTRICT,
   history_id     INTEGER NOT NULL REFERENCES flight_history(id) ON DELETE RESTRICT,
-  change_type    TEXT NOT NULL CHECK (change_type IN ('modificacion','retraso','cancelacion')),
+  change_type    TEXT NOT NULL CHECK (change_type IN ('creacion','modificacion','retraso','cancelacion')),
   created_by     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   created_at_utc TEXT NOT NULL CHECK (created_at_utc GLOB
                    '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z')
@@ -306,10 +306,20 @@ CREATE TRIGGER trg_history_no_delete BEFORE DELETE ON flight_history
 BEGIN SELECT RAISE(ABORT,'RN-AER-07: el historial no se elimina'); END;
 
 -- ---------------------------------------------------------------------
--- 8. Disparadores: historial automático (RF-AER-10, RN-AER-04)
--- Las confirmaciones y notificaciones (RF-AER-09) las crea la API a partir del
--- historial, como en la v0.1.
+-- 8. Disparadores: historial automático (RF-AER-10, RN-AER-04, P-02)
+-- El historial incluye el evento inicial: al crear un vuelo en estado Programado
+-- se registra 'sin estado' -> 'Programado'. Las confirmaciones y notificaciones
+-- (RF-AER-09) las crea la API a partir del historial, como en la v0.1.
+-- Un alta con otro estado solo se admite para datos semilla o de prueba y no
+-- genera el evento inicial automático.
 -- ---------------------------------------------------------------------
+CREATE TRIGGER trg_flights_hist_creation AFTER INSERT ON flights
+WHEN NEW.status = 'Programado'
+BEGIN
+  INSERT INTO flight_history (flight_id, field, previous_value, new_value, reason, author_id, changed_at_utc)
+  VALUES (NEW.id, 'status', 'sin estado', 'Programado', 'Alta del vuelo', NEW.created_by, NEW.created_at_utc);
+END;
+
 CREATE TRIGGER trg_flights_hist_status AFTER UPDATE OF status ON flights
 WHEN OLD.status <> NEW.status
 BEGIN

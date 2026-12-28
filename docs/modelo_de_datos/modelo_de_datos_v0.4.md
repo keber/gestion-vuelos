@@ -192,9 +192,9 @@ Historial inmutable de cambios de estado, horarios y aeronave.
 | **id**             | INTEGER  | Entero positivo autoincremental                          | —         | Sí          | Sí        | Clave primaria. RF-AER-10.                             |
 | **flight_id**      | INTEGER  | Referencia a flights.id                                  | —         | Sí          | No        | ON DELETE RESTRICT. RN-AER-07.                         |
 | **field** [Modificado v0.4] | TEXT     | Lista: status, departure_utc, arrival_utc, aircraft_type | 6–13      | Sí          | No        | RF-AER-10.                                             |
-| **previous_value** [Modificado v0.4] | TEXT     | Valor anterior como texto                                | 1–40      | Sí          | No        | RN-AER-04.                                             |
+| **previous_value** [Modificado v0.4] | TEXT     | Valor anterior como texto                                | 1–40      | Sí          | No        | En el evento inicial del alta vale "sin estado". RN-AER-04. |
 | **new_value** [Modificado v0.4] | TEXT     | Valor nuevo como texto                                   | 1–40      | Sí          | No        | RN-AER-04.                                             |
-| **reason** [Nuevo v0.4] | TEXT     | Texto libre sin espacios en los extremos                 | 5–200     | Condicional | No        | Obligatorio cuando el cambio de estado es a Retrasado. |
+| **reason** [Nuevo v0.4] | TEXT     | Texto libre sin espacios en los extremos                 | 5–200     | Condicional | No        | Obligatorio cuando el cambio de estado es a Retrasado. El evento inicial del alta lleva "Alta del vuelo". |
 | **author_id**      | INTEGER  | Referencia a users.id                                    | —         | Sí          | No        | RN-AER-04.                                             |
 | **changed_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                     | 20        | Sí          | No        | RN-AER-04.                                             |
 
@@ -208,7 +208,7 @@ Confirmación auditable de cada cambio.
 | **code** [Modificado v0.4] | TEXT     | C- y al menos 4 dígitos: ^C-\[0-9\]{4,6}\$, p. ej. C-0001 | 6–8       | Sí         | Sí        | RF-AER-09.                                    |
 | **flight_id**      | INTEGER  | Referencia a flights.id                                   | —         | Sí         | No        | RF-AER-09.                                    |
 | **history_id**     | INTEGER  | Referencia a flight_history.id                            | —         | Sí         | No        | No hay confirmación sin historial. RF-AER-09. |
-| **change_type** [Modificado v0.4] | TEXT     | Lista: modificacion, retraso, cancelacion                 | 7–12      | Sí         | No        | RF-AER-09.                                    |
+| **change_type** [Modificado v0.4] | TEXT     | Lista: creacion, modificacion, retraso, cancelacion                 | 7–12      | Sí         | No        | RF-AER-09.                                    |
 | **created_by**     | INTEGER  | Referencia a users.id                                     | —         | Sí         | No        |                                               |
 | **created_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                      | 20        | Sí         | No        |                                               |
 
@@ -333,7 +333,7 @@ stateDiagram-v2
 
 ### 5.2 Reglas operacionales
 
-- **Estado inicial:** todo vuelo recién programado (POST /vuelos) nace en estado Programado. Se aplica como valor por defecto en la base; la API rechazaría un alta con otro estado (supuesto).
+- **Estado inicial:** todo vuelo recién programado (POST /vuelos) nace en estado Programado. Se aplica como valor por defecto en la base y el alta registra el evento inicial Programado en el historial (P-02); la API rechazaría un alta con otro estado (supuesto).
 
 - **Estados terminales:** Cancelado y Aterrizado cierran el ciclo operativo. En SQLite y en la API mock bloquean cambios de horario y de estado y responden 409 Conflict.
 
@@ -354,7 +354,7 @@ stateDiagram-v2
 
 SQLite no devuelve códigos HTTP: los disparadores abortan con un mensaje y la capa de API lo traduce a 409 o 422. El detalle está en schema.sql.
 
-*Prueba: schema.sql, seed.sql y verificar_modelo.py v0.4 se ejecutaron en SQLite 3.45 y dieron 46 de 46 verificaciones correctas (sección 9.2). Las 20 combinaciones de estado dieron el resultado de la matriz (9 aceptadas, 11 rechazadas).*
+*Prueba: schema.sql, seed.sql y verificar_modelo.py v0.4 se ejecutaron en SQLite 3.45 y dieron 47 de 47 verificaciones correctas (sección 9.2). Las 20 combinaciones de estado dieron el resultado de la matriz (9 aceptadas, 11 rechazadas).*
 
 ## 6. Reglas de negocio y cómo se hacen cumplir
 
@@ -393,10 +393,10 @@ Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la AP
 | **Paso**                                 | **Lee**                                                                                  | **Escribe**                             |
 |------------------------------------------|------------------------------------------------------------------------------------------|-----------------------------------------|
 | **Validar token y rol administrador**    | sessions, users (rol)                                                                    | —                                       |
-| **Insertar vuelo con estado Programado** | airports, airlines, aircraft_types (claves foráneas y disparadores de catálogos activos) | flights (estado por defecto Programado) |
-| **Registrar auditoría y responder**      | —                                                                                        | audit_log                               |
+| **Insertar vuelo con estado Programado** | airports, airlines, aircraft_types (claves foráneas y disparadores de catálogos activos) | flights (estado por defecto Programado); flight_history (evento inicial, por disparador) |
+| **Crear confirmación y notificación, registrar auditoría y responder** | —                                                                                        | confirmations (tipo creacion), notifications, audit_log |
 
-*El alta no genera historial: el historial nace con el primer cambio de estado, horario o aeronave (como en la v0.3). El 409 corresponde a operation_id duplicado; las demás restricciones violadas devuelven 422.*
+*Según P-02, el historial incluye el evento inicial: el disparador registra "sin estado" a Programado, con el autor y la fecha del alta y el motivo "Alta del vuelo". La API crea la confirmación del alta. El 409 corresponde a operation_id duplicado; las demás restricciones violadas devuelven 422.*
 
 ### 7.3 Cambio de estado de un vuelo según la matriz de transiciones
 
@@ -414,7 +414,7 @@ Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la AP
 
 - **Horarios en UTC:** texto ISO 8601 con Z; permite comparar y ordenar con texto y se valida por formato.
 
-- **Historial automático:** el historial se genera con disparadores al cambiar estado, salida, llegada o aeronave; las confirmaciones y notificaciones las crea la API. La aplicación solo informa el autor, la fecha y, si corresponde, el motivo en el mismo UPDATE.
+- **Historial automático:** el historial se genera con disparadores al crear el vuelo (evento inicial Programado, P-02) y al cambiar estado, salida, llegada o aeronave; las confirmaciones y notificaciones las crea la API. La aplicación solo informa el autor, la fecha y, si corresponde, el motivo en el mismo UPDATE.
 
 - **Claves foráneas:** en SQLite las claves foráneas se activan por conexión. La aplicación debe ejecutar PRAGMA foreign_keys = ON al abrir la base, y una prueba de API debe comprobarlo.
 
@@ -471,7 +471,7 @@ Se ejecutó db/verificar_modelo.py sobre SQLite 3.45 con la semilla de la v0.3 c
 
 ### 9.2 Verificaciones de la v0.4
 
-db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a DB-39 sobre schema.sql y seed.sql v0.4: **46 de 46 correctas** en SQLite 3.45. Se ajustaron algunos casos de la v0.1 al modelo nuevo (por ejemplo, DB-P2 ahora informa el motivo del retraso y DB-15 a DB-17 usan un hash bcrypt válido, para probar la regla que cada caso declara).
+db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a DB-40 sobre schema.sql y seed.sql v0.4: **47 de 47 correctas** en SQLite 3.45. Se ajustaron algunos casos de la v0.1 al modelo nuevo (por ejemplo, DB-P2 ahora informa el motivo del retraso y DB-15 a DB-17 usan un hash bcrypt válido, para probar la regla que cada caso declara).
 
 | **ID**    | **Verificación**                                                                                       | **Requisito**                   |
 |-----------|--------------------------------------------------------------------------------------------------------|---------------------------------|
@@ -488,12 +488,15 @@ db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a D
 | **DB-37** | failed_attempts fuera del rango 0 a 5 se rechaza                                                       | AUT-02                          |
 | **DB-38** | token_hash duplicado se rechaza                                                                        | AUT-03                          |
 | **DB-39** | Un hash de contraseña que no es bcrypt (SHA-256) se rechaza                                            | AUT-01                          |
+| **DB-40** | El alta registra el evento inicial Programado en el historial, con autor y fecha del alta | P-02, RF-AER-10 |
 
 *DB-38 se acompaña de DB-38a (creación de una sesión válida). Los casos de autenticación AU-01 a AU-15 dependen de la API y siguen pendientes (sección 4.3).*
 
 ## 10. Supuestos y pendientes
 
-- **P-03 (cerrado):** estados y transiciones según la matriz entregada: 5 estados y 9 transiciones válidas. Falta que el PO la apruebe junto con este documento.
+- **P-03 (cerrado por el PO):** estados y transiciones según la matriz entregada: 5 estados y 9 transiciones válidas.
+
+- **P-02 (cerrado por el PO):** canal dual, confirmación visual y bitácora persistente en SQLite, ante cada creación, modificación, retraso o cancelación, con motivo y destinatario ficticio. El historial incluye el evento inicial Programado.
 
 - **P-12 (nuevo):** formatos, longitudes y parámetros de autenticación propuestos por QA (contraseña de 10 a 64, 5 intentos, 15 minutos de bloqueo, sesión de 30 minutos con tope de 8 horas).
 
@@ -501,15 +504,13 @@ db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a D
 
 - **P-06:** formato del identificador de operación; hoy solo se exige 3 a 20 caracteres alfanuméricos con guion, único.
 
-- **P-02:** canal de notificación simulada; se usa "bitacora" como valor provisional.
-
 - **P-11:** si la aeronave es obligatoria en cada vuelo y si se registran matrículas; hoy es opcional y solo se guarda el modelo.
 
 - **P-08:** regla de rutas con SCTB y SCLC (por ejemplo, si todo vuelo debe tocar uno de los dos); el modelo no la impone todavía y el validador de la semilla solo avisa.
 
 - **P-09:** lista de destinos ficticios (SCF1 a SCF5) y sus zonas horarias, propuesta por QA.
 
-- **P-04:** si el rol Consulta se autorregistra o lo crea un administrador; el modelo admite ambos y la política de contraseña aplica igual en los dos casos.
+- **P-04 (cerrado por el PO):** el rol Consulta se crea por autorregistro; los administradores se precargan en seed.sql. La política de contraseña aplica a ambos.
 
 - **Supuestos:** la llegada es posterior a la salida; no se programa con catálogos inactivos; no se desactivan catálogos con vuelos vigentes; el nuevo horario de un retraso es posterior al vigente. Deben confirmarse con el PO.
 

@@ -46,17 +46,23 @@ INSERT INTO flights (id,operation_id,flight_number,airline_id,origin_id,destinat
 INSERT INTO flights (id,operation_id,flight_number,airline_id,origin_id,destination_id,departure_utc,arrival_utc,status,created_by,created_at_utc,updated_by,updated_at_utc) VALUES (13,'OP-0013','QAA113',1,5,1,'2026-12-07T08:05:00Z','2026-12-07T11:35:00Z','Programado',1,'2026-11-20T15:00:00Z',1,'2026-11-20T15:00:00Z');
 INSERT INTO flights (id,operation_id,flight_number,airline_id,origin_id,destination_id,departure_utc,arrival_utc,status,created_by,created_at_utc,updated_by,updated_at_utc) VALUES (14,'OP-0014','QAB114',2,1,7,'2026-12-07T14:30:00Z','2026-12-07T20:15:00Z','Programado',1,'2026-11-20T15:00:00Z',1,'2026-11-20T15:00:00Z');
 
-INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (1,4,'status','Programado','Retrasado','Condiciones meteorológicas en el origen',1,'2026-11-25T13:00:00Z');
-INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,author_id,changed_at_utc) VALUES (2,6,'status','Programado','Cancelado',1,'2026-11-26T09:30:00Z');
-INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (3,8,'status','Programado','Retrasado','Congestión en la pista de salida',1,'2026-11-27T16:45:00Z');
-INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,author_id,changed_at_utc) VALUES (4,10,'status','Programado','Cancelado',1,'2026-11-28T11:10:00Z');
+-- Historial. Los vuelos creados en Programado registran su evento inicial con un disparador (ids 1 a 10).
+-- Los vuelos 4, 6, 8 y 10 se cargan ya con su estado final, por eso su evento inicial y su cambio de estado se escriben a mano.
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (11,4,'status','sin estado','Programado','Alta del vuelo',1,'2026-11-20T15:00:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (12,6,'status','sin estado','Programado','Alta del vuelo',1,'2026-11-20T15:00:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (13,8,'status','sin estado','Programado','Alta del vuelo',1,'2026-11-20T15:00:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (14,10,'status','sin estado','Programado','Alta del vuelo',1,'2026-11-20T15:00:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (15,4,'status','Programado','Retrasado','Condiciones meteorológicas en el origen',1,'2026-11-25T13:00:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,author_id,changed_at_utc) VALUES (16,6,'status','Programado','Cancelado',1,'2026-11-26T09:30:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,reason,author_id,changed_at_utc) VALUES (17,8,'status','Programado','Retrasado','Congestión en la pista de salida',1,'2026-11-27T16:45:00Z');
+INSERT INTO flight_history (id,flight_id,field,previous_value,new_value,author_id,changed_at_utc) VALUES (18,10,'status','Programado','Cancelado',1,'2026-11-28T11:10:00Z');
 
 -- Confirmaciones y notificaciones simuladas (canal provisional, pendiente P-02)
-INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (1,'C-0001',4,1,'retraso',1,'2026-11-25T13:00:00Z');
+INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (1,'C-0001',4,15,'retraso',1,'2026-11-25T13:00:00Z');
 INSERT INTO notifications (id,confirmation_id,channel,recipient,status,created_at_utc) VALUES (1,1,'bitacora','operaciones@simulador.test','simulada','2026-11-25T13:00:00Z');
-INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (2,'C-0002',6,2,'cancelacion',1,'2026-11-26T09:30:00Z');
+INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (2,'C-0002',6,16,'cancelacion',1,'2026-11-26T09:30:00Z');
 INSERT INTO notifications (id,confirmation_id,channel,recipient,status,created_at_utc) VALUES (2,2,'bitacora','operaciones@simulador.test','simulada','2026-11-26T09:30:00Z');
-INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (3,'C-0003',8,3,'retraso',1,'2026-11-27T16:45:00Z');
+INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (3,'C-0003',8,17,'retraso',1,'2026-11-27T16:45:00Z');
 INSERT INTO notifications (id,confirmation_id,channel,recipient,status,created_at_utc) VALUES (3,3,'bitacora','operaciones@simulador.test','simulada','2026-11-27T16:45:00Z');
-INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (4,'C-0004',10,4,'cancelacion',1,'2026-11-28T11:10:00Z');
+INSERT INTO confirmations (id,code,flight_id,history_id,change_type,created_by,created_at_utc) VALUES (4,'C-0004',10,18,'cancelacion',1,'2026-11-28T11:10:00Z');
 INSERT INTO notifications (id,confirmation_id,channel,recipient,status,created_at_utc) VALUES (4,4,'bitacora','operaciones@simulador.test','simulada','2026-11-28T11:10:00Z');

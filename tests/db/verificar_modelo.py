@@ -42,15 +42,15 @@ def retraso():
     con.execute("UPDATE flights SET status='Retrasado', status_reason='Condiciones meteorologicas', departure_utc='2026-12-10T10:45:00Z', arrival_utc='2026-12-10T11:45:00Z', "
                 "updated_by=1, updated_at_utc='2026-11-30T12:00:00Z' WHERE operation_id='OP-9100'")
     n = con.execute("SELECT count(*) FROM flight_history h JOIN flights f ON f.id=h.flight_id WHERE f.operation_id='OP-9100'").fetchone()[0]
-    assert n == 3, f'se esperaban 3 registros de historial y hay {n}'
-    return '3 registros de historial (estado, salida y llegada)'
+    assert n == 4, f'se esperaban 4 registros de historial y hay {n}'
+    return '4 registros de historial (evento inicial, estado, salida y llegada)'
 expect_ok('DB-P2', 'RF-AER-08, RF-AER-10, RN-AER-04', 'El retraso genera historial automático con autor y fecha', retraso)
 def cancelar():
     con.execute("UPDATE flights SET status='Cancelado', updated_by=1, updated_at_utc='2026-11-30T13:00:00Z' WHERE operation_id='OP-9100'")
     f = con.execute("SELECT status FROM flights WHERE operation_id='OP-9100'").fetchone()[0]
     h = con.execute("SELECT count(*) FROM flight_history h JOIN flights f ON f.id=h.flight_id WHERE f.operation_id='OP-9100'").fetchone()[0]
-    assert f == 'Cancelado' and h == 4
-    return 'vuelo y historial conservados (4 registros)'
+    assert f == 'Cancelado' and h == 5
+    return 'vuelo y historial conservados (5 registros)'
 expect_ok('DB-P3', 'RN-AER-07', 'La cancelación conserva el registro y su historial', cancelar)
 expect_ok('DB-P4', 'Supuesto catálogos', 'Se desactiva un aeropuerto sin vuelos vigentes',
           lambda: (con.execute("INSERT INTO airports (code,name,city,timezone,node_type) VALUES ('SCF7','Aeropuerto Prueba','Prueba','America/Santiago','ficticio')"),
@@ -152,7 +152,7 @@ for cid, est in (('DB-31','Cancelado'),('DB-32','Aterrizado')):
 def motivo_historial():
     con.execute(INSS, ('OP-D033','QAA905','Programado'))
     con.execute("UPDATE flights SET status='Retrasado', status_reason='Niebla en pista', departure_utc='2026-12-12T11:00:00Z', arrival_utc='2026-12-12T12:00:00Z', updated_by=1, updated_at_utc='2026-11-30T18:00:00Z' WHERE operation_id='OP-D033'")
-    r = con.execute("SELECT reason FROM flight_history h JOIN flights f ON f.id=h.flight_id WHERE f.operation_id='OP-D033' AND field='status'").fetchone()[0]
+    r = con.execute("SELECT reason FROM flight_history h JOIN flights f ON f.id=h.flight_id WHERE f.operation_id='OP-D033' AND field='status' AND new_value='Retrasado'").fetchone()[0]
     assert r == 'Niebla en pista', r
     return 'motivo guardado en el historial'
 expect_ok('DB-33','RF-AER-10','Un retraso válido guarda el motivo en flight_history.reason',motivo_historial)
@@ -167,6 +167,15 @@ def estado_inicial():
     assert con.execute("SELECT status FROM flights WHERE operation_id='OP-D035'").fetchone()[0] == 'Programado'
     return 'estado por defecto Programado'
 expect_ok('DB-35','Estado inicial','Un alta sin indicar estado queda en Programado',estado_inicial)
+def historial_inicial():
+    con.execute(INS, flight(op='OP-D040'))
+    h = con.execute("SELECT field,previous_value,new_value,reason,author_id,changed_at_utc FROM flight_history h JOIN flights f ON f.id=h.flight_id "
+                    "WHERE f.operation_id='OP-D040'").fetchall()
+    c = con.execute("SELECT created_by,created_at_utc FROM flights WHERE operation_id='OP-D040'").fetchone()
+    assert len(h) == 1 and h[0][:4] == ('status','sin estado','Programado','Alta del vuelo'), h
+    assert (h[0][4], h[0][5]) == c, 'autor y fecha del evento inicial deben ser los del alta'
+    return 'evento inicial Programado con autor y fecha del alta'
+expect_ok('DB-40','P-02, RF-AER-10','El alta registra el evento inicial Programado en el historial',historial_inicial)
 expect_fail('DB-36','Diccionario de datos','Usuario de 2 caracteres',
             "INSERT INTO users (username,email,password_hash,role) VALUES ('ab','w@simulador.test',?,'consulta')",(HASH,),'CHECK')
 expect_fail('DB-37','AUT-02','failed_attempts fuera del rango 0 a 5',"UPDATE users SET failed_attempts=6 WHERE id=2",(),'CHECK')

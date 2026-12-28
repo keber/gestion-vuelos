@@ -45,8 +45,8 @@ El modelo de datos se alineará con el contrato en un solo cambio, con GV-62:
 - `users` no tiene `full_name`.
 - `flights.flight_number` se elimina: el identificador único es `operation_id` (P-06).
 - `flights.operation_id` acepta formatos distintos de `AND-104`.
-- `flight_history` no admite un valor previo nulo ni registra la creación, no agrupa los cambios de una operación y no guarda el motivo de un segundo retraso.
-- `confirmations.change_type` no contempla la creación ni el paso a En Horario o Aterrizado.
+- `flight_history` registra la creación con el valor previo `sin estado` y no admite nulo, como pide el contrato; no agrupa los cambios de una operación y no guarda el motivo de un segundo retraso.
+- `confirmations.change_type` no contempla el paso a En Horario o Aterrizado.
 - Un vuelo en estado final todavía permite cambiar el modelo de aeronave.
 - Un modelo de aeronave se puede desactivar aunque tenga vuelos vigentes.
 - `audit_log` no tiene resultado ni motivo del rechazo.
