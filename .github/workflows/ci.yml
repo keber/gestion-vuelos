@@ -78,6 +78,47 @@ jobs:
       - name: Build the image
         run: docker build ..
 
+  qa-smoke:
+    name: QA smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: qa/07-automation/e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa/07-automation/e2e/package-lock.json
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Build and start the app with a clean database
+        run: |
+          docker build --build-arg "VERSION=$GITHUB_SHA" -t gestion-vuelos:qa ../../..
+          docker run -d --name app -p 127.0.0.1:3000:3000 gestion-vuelos:qa
+          curl -sS --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            -o /dev/null http://127.0.0.1:3000/api/health
+      - run: npm run test:humo
+        env:
+          VERSION_ESPERADA: ${{ github.sha }}
+      - name: Show the app logs
+        if: failure()
+        run: docker logs app
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: qa-smoke
+          path: qa/07-automation/e2e/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
+
   commit-conventions:
     name: Commit conventions (informational)
     if: github.base_ref == 'develop' && github.head_ref != 'qa' && github.head_ref != 'main' && github.head_ref != 'develop'
