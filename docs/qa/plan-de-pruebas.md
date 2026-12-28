@@ -129,12 +129,12 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 | Aeronaves | Seis modelos activos y Antonov An-2 inactivo |
 | Vuelos | Los cinco estados y los cuatro aeródromos activos |
 
-**Casos negativos obligatorios:** aeródromo inexistente, aeródromo inactivo (SCF9), ruta no permitida (SCSN ↔ SCVM), origen igual a destino, identificador duplicado, identificador con otro prefijo, campo obligatorio vacío, llegada anterior a la salida, horario sin UTC, modelo inactivo y usuario Consulta que intenta modificar.
+**Casos negativos obligatorios:** aeródromo inexistente, aeródromo inactivo (SCF9), ruta no permitida (SCSN ↔ SCVM), origen igual a destino, identificador duplicado, identificador con otro prefijo, campo obligatorio vacío, llegada anterior a la salida, horario sin UTC, modelo inactivo y usuario Consulta que intenta modificar. Las peticiones y los errores esperados están en [`tests/api/datos/`](../../tests/api/datos/README.md).
 
 **Brechas actuales:**
 
 - `backend/db/seed.sql` todavía usa códigos anteriores al catálogo aprobado. Se corrige con [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62).
-- El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos, y usa un correo `@dgac.cl`. El mock de GV-20 lo incorpora al repositorio con usuarios y autores ficticios. Los casos negativos siguen pendientes.
+- El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos, y usa un correo `@dgac.cl`. El mock de GV-20 lo incorpora al repositorio con usuarios y autores ficticios.
 
 **Reinicio:** en local, `npm --prefix mocks run reset` para el mock y `npm --prefix backend run db:restaurar` para la API. En `dev` y `qa` lo ejecuta quien administra el servidor ([guía](../despliegue.md#datos)).
 
