@@ -2,7 +2,7 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Versión | 1.1, aprobada por el PO; puntajes por validar con el equipo |
+| Versión | 1.2, aprobada por el PO; puntajes por validar con el equipo |
 | Fecha | 28 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
@@ -35,6 +35,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
 | R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla usa QAA, SCF1 y `OP-0001`, no AND, SCF9 y `AND-104` | 3 | 2 | **6 Alto** |
 | R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | El esquema v0.4 no impone la regla de rutas y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
+| R-18 | Producto | Se exponen contraseñas o tokens, o alguien usa una cuenta o sesión que no le corresponde (P-12) | El acceso del frontend es simulado y la API todavía no tiene bloqueo ni vencimiento de sesión | 2 | 3 | **6 Alto** |
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
 | R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | Un vuelo en estado final todavía permite cambiar el modelo de aeronave | 2 | 2 | 4 Medio |
 | R-13 | Proyecto | Se integra código con pruebas fallidas | La regla de `develop` solo exige la validación de Terraform | 2 | 2 | 4 Medio |
@@ -55,6 +56,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-10 | Autorizar en la API aunque la interfaz oculte los botones y quitar el selector de rol al conectar el acceso real | Tabla de decisión por rol: 401 sin sesión y 403 con Consulta, también por URL directa | Backend y QA Automatizador |
 | R-11 | Un solo set versionado con el catálogo de P-08, P-09 y P-11 | Validación automática de la semilla en CI | QA Manual y Backend |
 | R-17 | Validar catálogo, extremos y ruta en la API, y ofrecer en el formulario solo registros activos del catálogo aprobado | Las 10 rutas permitidas responden 201. Códigos inexistentes o inactivos, extremos iguales y SCSN ↔ SCVM responden 400 | Backend, Frontend y QA Manual |
+| R-18 | Aplicar la política P-12 en la API: hash bcrypt, bloqueo, vencimiento y revocación. No registrar contraseñas ni tokens | 423 al quinto fallo, 401 con sesión vencida o cerrada, mismo 401 para toda credencial inválida y búsqueda de datos sensibles en respuestas y registros | Backend y QA Automatizador |
 | R-05 | Ningún caso se aprueba sin su RF o RN | Revisión de la hoja Trazabilidad al cierre de cada sprint | QA Manual |
 | R-12 | Aplicar la matriz de P-03 en la API y en la base | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
 | R-13 | Exigir en `develop` las validaciones de frontend y backend | Un PR con una prueba fallida no se puede integrar | PO y QA Automatizador |
@@ -69,7 +71,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-02 | Estados y transiciones sin definir | P-03 cerrada: 5 estados y 9 transiciones ([GV-47](https://tpruebaqa.atlassian.net/browse/GV-47)) |
 | R-03 | Carga de referencia sin definir | P-01 cerrada: 20 usuarios, 1.000 vuelos y 2 minutos ([GV-41](https://tpruebaqa.atlassian.net/browse/GV-41)) |
 
-Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)); su puntaje es una propuesta.
+Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)), y R-18, al diseñar los de E1 ([GV-27](https://tpruebaqa.atlassian.net/browse/GV-27)). Sus puntajes son una propuesta.
 
 ## Seguimiento
 
