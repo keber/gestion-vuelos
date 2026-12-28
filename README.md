@@ -46,6 +46,31 @@ Cuando se implemente **programar un vuelo**, se propone agrupar el código por f
 
 El mock vive en `mocks/` y simula el contrato HTTP para que frontend y QA puedan avanzar en paralelo.
 
+## Autenticación y autorización
+
+El backend incorpora un módulo de autenticación y autorización
+ubicado en `backend/src/auth/`, desarrollado con Fastify,
+TypeScript y SQLite.
+
+El módulo contempla:
+
+- Inicio y cierre de sesión mediante tokens Bearer.
+- Almacenamiento seguro de contraseñas mediante bcrypt.
+- Almacenamiento de tokens mediante hash SHA-256.
+- Bloqueo temporal por intentos fallidos de autenticación.
+- Expiración de sesiones por inactividad y duración máxima.
+- Control de acceso mediante los roles Administrador y Consulta.
+- Creación de usuarios restringida a administradores.
+- Validación de solicitudes y manejo de errores HTTP.
+
+La integración definitiva de la creación de usuarios está
+pendiente de la actualización del contrato API (GV-27)
+y del esquema SQLite (GV-62).
+
+Consulta el [README del backend](backend/README.md)
+para conocer los detalles técnicos y las pruebas automatizadas.
+
+
 ## Contribuir al proyecto
 
 Para conocer las reglas de colaboración y la convención de commits, consulta nuestra [Guía de contribución](CONTRIBUTING.md).
