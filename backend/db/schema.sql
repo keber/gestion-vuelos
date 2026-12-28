@@ -11,7 +11,7 @@
 -- Los formatos de tipo expresión regular se validan con GLOB (aproximación).
 -- =====================================================================
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 4;
+PRAGMA user_version = 5;
 
 -- ---------------------------------------------------------------------
 -- 1. Usuarios, intentos de acceso y sesiones
