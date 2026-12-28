@@ -94,6 +94,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: qa/07-automation/e2e/package-lock.json
+      - name: Validate the test cases
+        working-directory: qa/scripts
+        run: |
+          node --test
+          node validar-casos.mjs
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
