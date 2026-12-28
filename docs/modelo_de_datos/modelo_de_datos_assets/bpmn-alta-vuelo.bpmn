@@ -77,7 +77,7 @@
     <bpmn:endEvent id="N_e400" name="400 Datos inválidos">
       <bpmn:incoming>Flow_8</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:endEvent id="N_e409" name="409 operation_id duplicado / 422 otra restricción">
+    <bpmn:endEvent id="N_e409" name="409 operation_id duplicado / 400 otra restricción">
       <bpmn:incoming>Flow_11</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:endEvent id="N_e201" name="201 Vuelo creado">

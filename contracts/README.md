@@ -38,17 +38,6 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 5. **Llegadas y salidas:** filtro `direction`, para las vistas de SCTB que pide el dashboard.
 6. **Nombres de campos:** en inglés, como el modelo de datos y GV-23.
 
-## Diferencias con el esquema v0.4
+## Relación con el modelo de datos
 
-El modelo de datos se alineará con el contrato en un solo cambio, con GV-62:
-
-- `users` no tiene `full_name`.
-- `flights.flight_number` se elimina: el identificador único es `operation_id` (P-06).
-- `flights.operation_id` acepta formatos distintos de `AND-104`.
-- `flight_history` registra la creación con el valor previo `sin estado` y no admite nulo, como pide el contrato; no agrupa los cambios de una operación y no guarda el motivo de un segundo retraso.
-- `confirmations.change_type` no contempla el paso a En Horario o Aterrizado.
-- Un vuelo en estado final todavía permite cambiar el modelo de aeronave.
-- Un modelo de aeronave se puede desactivar aunque tenga vuelos vigentes.
-- `audit_log` no tiene resultado ni motivo del rechazo.
-- La semilla usa aerolíneas QAA a QAD, aeródromos SCF1 a SCF6 y operaciones `OP-0001`, y ninguna coincide con el catálogo aprobado en GV-29. Tampoco incluye Antonov An-2.
-- Las respuestas 404 actuales del servidor no usan el formato de error del contrato.
+El [modelo de datos v0.5](../docs/modelo_de_datos/modelo_de_datos_v0.5.md) sigue este contrato (GV-62). La base hace cumplir el formato y el prefijo del identificador, las rutas, los catálogos activos, las transiciones y los retrasos. La API sigue siendo responsable de responder con los códigos y mensajes de este documento.
