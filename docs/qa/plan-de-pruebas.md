@@ -136,7 +136,7 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 
 **Brechas actuales:**
 
-- `backend/db/seed.sql` todavía usa códigos anteriores al catálogo aprobado. Se corrige con [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62).
+- La semilla de la API ya sigue el catálogo aprobado, pero el frontend todavía usa catálogos de ejemplo. Se corrige al conectarlo con la API.
 - El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos, y usa un correo `@dgac.cl`. El mock de GV-20 lo incorpora al repositorio con usuarios y autores ficticios.
 
 **Reinicio:** en local, `npm --prefix mocks run reset` para el mock y `npm --prefix backend run db:restaurar` para la API. En `dev` y `qa` lo ejecuta quien administra el servidor ([guía](../despliegue.md#datos)).
@@ -187,7 +187,7 @@ La matriz de riesgos y este plan se entregan después de las fechas previstas pa
 
 ## 11. Riesgos
 
-Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md). Los de nivel 9 son: poco tiempo para probar (R-04), integración tardía (R-08), historial incompleto (R-09) y operaciones duplicadas (R-06).
+Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md). Los de nivel 9 son: poco tiempo para probar (R-04) e integración tardía (R-08).
 
 ## 12. Decisiones del PO
 
