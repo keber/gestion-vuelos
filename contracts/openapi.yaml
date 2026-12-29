@@ -76,6 +76,7 @@ paths:
       description: |
         Solo Administrador (RF-AER-01, RN-AER-05, P-04). No existe el autorregistro. El Administrador elige el rol y define la contraseña.
         El primer administrador viene en los datos semilla.
+        Cada creación queda en la auditoría como `user_create`, con quién la hizo y el `id` de la cuenta nueva.
       requestBody:
         required: true
         content:
@@ -826,7 +827,7 @@ paths:
       operationId: consultarAuditoria
       summary: Consultar la auditoría
       description: |
-        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
         Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
@@ -1209,7 +1210,7 @@ components:
       required: [id, action, username, entity, entity_id, result, reason, created_at_utc]
       properties:
         id: { type: integer }
-        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail` o `flight_create`." }
+        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail`, `user_create` o `flight_create`." }
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }
         entity_id: { type: string, nullable: true }

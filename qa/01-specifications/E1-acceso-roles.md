@@ -7,7 +7,7 @@
 | Historias | [GV-23](https://tpruebaqa.atlassian.net/browse/GV-23) (reglas y permisos), [GV-79](https://tpruebaqa.atlassian.net/browse/GV-79) (P-12), [GV-25](https://tpruebaqa.atlassian.net/browse/GV-25) (pantallas), [GV-26](https://tpruebaqa.atlassian.net/browse/GV-26) (servicios), [GV-27](https://tpruebaqa.atlassian.net/browse/GV-27) y [GV-28](https://tpruebaqa.atlassian.net/browse/GV-28) (pruebas) |
 | Riesgos | R-10 (permisos, 6) y R-18 (credenciales y sesiones, 6) |
 | Contrato | `POST /usuarios`, `POST /auth/login`, `POST /auth/logout` y `GET /auth/sesion`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
-| Casos | CP-026 a CP-048 |
+| Casos | CP-026 a CP-049 |
 
 ## Creación de usuarios
 
@@ -21,6 +21,7 @@
 | Unicidad | Usuario y correo nuevos | Repetidos, aunque cambien las mayúsculas | 409 | GV-23 | CP-041 |
 | Formatos | Nombre de 2 a 100. Usuario de 3 a 30: letras, dígitos, punto, guion y guion bajo. Correo válido | Otra longitud o formato | 400 | GV-23, P-12 | CP-043 |
 | Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito. Los símbolos son opcionales | No cumple o contiene el nombre de usuario | 400 | P-12 | CP-042 |
+| Auditoría | Cada creación queda como `user_create`, con autor, cuenta creada, fecha y resultado. También los intentos de Consulta, como rechazo | | | GV-53, PO 29/12/2026 | CP-049 |
 
 El primer administrador viene en los datos iniciales. Quien crea la cuenta define la contraseña y la entrega por fuera del sistema.
 
@@ -78,7 +79,7 @@ Al menos una vez, en la ejecución formal, se comprueba el bloqueo con su espera
 
 ## Origen de los casos
 
-CP-026 a CP-041 parten de la matriz de Mariela Hurtado adjunta en GV-27 (`CA-01` a `CA-16`), en el mismo orden. Cambió el prefijo porque `CA-01` a `CA-03` ya identifican los criterios de aceptación del curso. CP-042 a CP-048 son nuevos.
+CP-026 a CP-041 parten de la matriz de Mariela Hurtado adjunta en GV-27 (`CA-01` a `CA-16`), en el mismo orden. Cambió el prefijo porque `CA-01` a `CA-03` ya identifican los criterios de aceptación del curso. CP-042 a CP-049 son nuevos.
 
 La duda que bloqueaba CA-14 a CA-16 está resuelta. Se adaptaron a la creación por un Administrador.
 
@@ -86,7 +87,3 @@ La duda que bloqueaba CA-14 a CA-16 está resuelta. Se adaptaron a la creación 
 
 - **API:** no existen la creación de usuarios, el acceso ni los permisos. Todos los casos quedan en `PENDING-CODE`.
 - **Frontend:** el acceso es simulado, con usuarios de demostración. No hay formulario para crear usuarios. El selector del encabezado permite que un usuario Consulta pase a Administrador, y al recargar se pierde la sesión.
-
-## Pendiente para el PO
-
-**¿Debe quedar en la auditoría la creación de un usuario?** GV-53 pide auditar los cambios de vuelo y los accesos fallidos, sin mencionarla. No se diseñó un caso.

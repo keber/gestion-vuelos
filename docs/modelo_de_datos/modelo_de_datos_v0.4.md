@@ -509,7 +509,7 @@ db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a D
 
 - **P-09:** lista de destinos ficticios (SCF1 a SCF5) y sus zonas horarias, propuesta por QA.
 
-- **P-04:** si el rol Consulta se autorregistra o lo crea un administrador; el modelo admite ambos y la política de contraseña aplica igual en los dos casos. **Decidido el 28/12/2026:** solo un administrador crea usuarios (GV-23).
+- **P-04:** si el rol Consulta se autorregistra o lo crea un administrador; el modelo admite ambos y la política de contraseña aplica igual en los dos casos.
 
 - **Supuestos:** la llegada es posterior a la salida; no se programa con catálogos inactivos; no se desactivan catálogos con vuelos vigentes; el nuevo horario de un retraso es posterior al vigente. Deben confirmarse con el PO.
 
