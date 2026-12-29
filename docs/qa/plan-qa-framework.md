@@ -167,7 +167,7 @@ paths:
 - [x] Playwright con Chromium, Page Objects y dos perfiles: Administrador y Consulta. Sin *lanes*.
 - [x] Humo: `/api/health` responde `ok` y la pantalla de ingreso muestra usuario y contraseña.
 - [x] Nuevo job `QA smoke` en `ci.yml`: construye la imagen Docker, la levanta con una base limpia, ejecuta el humo y sube los reportes HTML y JUnit.
-- [ ] Hacer obligatorios en Terraform `Frontend validation`, `Backend validation` y `QA smoke`. Hoy solo lo son `Terraform validation` y el origen de las promociones.
+- [x] Hacer obligatorios en Terraform `Frontend validation`, `Backend validation` y `QA smoke`.
 
 El check nuevo se hace obligatorio **después** de verlo correr en GitHub: exigir un nombre que no existe bloquea la rama. Va en un segundo PR y el PO aplica Terraform.
 
@@ -179,7 +179,7 @@ El check nuevo se hace obligatorio **después** de verlo correr en GitHub: exigi
 
 - [ ] Redactar una especificación por épica desde los requisitos.
 - [ ] Diseñar los casos con la regla de la sección 3, empezando por E1, E3 y E4. Meta del Sprint 2: al menos 20, entre positivos y negativos. Los 32 mínimos y los que exija el riesgo se completan en el Sprint 3.
-- [ ] Crear `validar-casos.mjs`, con pruebas propias, y agregarlo a CI.
+- [x] Crear `validar-casos.mjs`, con pruebas propias, y agregarlo a CI.
 - [ ] Generar la matriz RF/RN → caso → resultado desde los archivos, para no mantenerla a mano.
 
 Una persona revisa cada caso propuesto con IA y lo indica en el PR.

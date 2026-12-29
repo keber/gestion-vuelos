@@ -27,7 +27,7 @@ No hay una cantidad objetivo por módulo. El nivel del riesgo en la [matriz](../
 - **Une dos casos** si fallarían por la misma causa. Usa varios datos si hace falta.
 - **Los mínimos del plan son un piso, no un tope:** E1 7, E2 3, E3 7, E4 5, E5 5, E6 3 y E8 2, en total 32. Si el riesgo pide más, se agregan.
 
-La prioridad del caso es la del riesgo más alto que cubre: Alta, Media o Baja. No es la prioridad P1 a P4, que se usa solo en [defectos](../../docs/qa/severidad-prioridad.md).
+La prioridad del caso es la del riesgo más alto que cubre: Alta, Media o Baja. Si no hay un riesgo relacionado, usa la de su épica en el plan de pruebas. No es la prioridad P1 a P4, que se usa solo en [defectos](../../docs/qa/severidad-prioridad.md).
 
 ## Identificadores
 
@@ -83,6 +83,14 @@ xray:
 | 1 | Programar el vuelo con el identificador AND-101 | 409 con `code: duplicate_operation` y error en `operation_id` |
 | 2 | Consultar AND-101 | Conserva sus datos y su historial originales |
 ```
+
+## Validación
+
+```sh
+node qa/scripts/validar-casos.mjs
+```
+
+Revisa campos, identificadores, requisitos y que la prioridad corresponda al riesgo. También muestra la cobertura pendiente. CI ejecuta lo mismo: un error de formato impide integrar; la cobertura pendiente solo se informa.
 
 ## Antes de pedir revisión
 
