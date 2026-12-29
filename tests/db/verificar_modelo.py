@@ -222,7 +222,7 @@ def historial_inicial():
     return 'evento inicial con valor previo nulo y autor y fecha del alta'
 expect_ok('DB-40','P-02, GV-53, RF-AER-10','El alta registra el evento inicial Programado en el historial',historial_inicial)
 
-# ---- v0.5: alineación con el contrato (DB-42 a DB-64)
+# ---- v0.5: alineación con el contrato (DB-42 a DB-65)
 for n, op in enumerate(('and-950','AND-95','AND-9500','AND950','AN1-950',' AND-950')):
     expect_fail(f'DB-42{"abcdef"[n]}','P-06, GV-35',f'Identificador con formato inválido: "{op}"',INS,flight(op=op),'CHECK|prefijo')
 expect_fail('DB-43','P-06, GV-35','El prefijo no coincide con la aerolínea',INS,flight(op='PSU-950',al=1),'prefijo')
@@ -293,10 +293,11 @@ expect_fail('DB-60','Estado inicial','Alta con un estado distinto de Programado'
             "INSERT INTO flights (operation_id,airline_id,origin_id,destination_id,departure_utc,arrival_utc,status,created_by,updated_by) "
             "VALUES ('AND-980',1,1,2,'2026-12-10T10:00:00Z','2026-12-10T11:00:00Z','Cancelado',1,1)",(),'Programado')
 expect_fail('DB-61','P-06','Cambiar la aerolínea sin que coincida el prefijo',"UPDATE flights SET airline_id=2 WHERE operation_id='ACW-412'",(),'prefijo')
-expect_fail('DB-62','P-08, GV-29','Cambiar la ruta de SCTB-SCVM a SCSN-SCVM',"UPDATE flights SET origin_id=3 WHERE operation_id='PSU-215'",(),'SCTB o SCLC')
+expect_fail('DB-62','GV-49','Cambiar el destino por otro permitido, de SCTB-SCVM a SCTB-SCSN',"UPDATE flights SET destination_id=3 WHERE operation_id='PSU-215'",(),'la ruta no cambia')
 expect_fail('DB-63','RN-AER-01','Cambiar a un modelo de aeronave inactivo',
             "UPDATE flights SET aircraft_type_id=7, revision=revision+1 WHERE operation_id='ACW-412'",(),'inactivo')
 expect_fail('DB-64','RN-AER-01','Desactivar una aerolínea con vuelos vigentes',"UPDATE airlines SET active=0 WHERE code='ACW'",(),'vuelos vigentes')
+expect_fail('DB-65','GV-49','Cambiar el origen por otro permitido, de SCTB-SCVM a SCLC-SCVM',"UPDATE flights SET origin_id=2 WHERE operation_id='PSU-215'",(),'la ruta no cambia')
 expect_fail('DB-36','Diccionario de datos','Usuario de 2 caracteres',
             "INSERT INTO users (full_name,username,email,password_hash,role) VALUES ('Persona de Prueba','ab','w@simulador.test',?,'consulta')",(HASH,),'CHECK')
 expect_fail('DB-37','AUT-02','failed_attempts fuera del rango 0 a 5',"UPDATE users SET failed_attempts=6 WHERE id=2",(),'CHECK')

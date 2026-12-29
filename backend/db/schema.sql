@@ -254,10 +254,10 @@ WHEN NOT EXISTS (SELECT 1 FROM airports
                  WHERE id IN (NEW.origin_id, NEW.destination_id) AND node_type IN ('referencia','enlace'))
 BEGIN SELECT RAISE(ABORT,'P-08: la ruta debe incluir SCTB o SCLC'); END;
 
+-- El contrato solo permite editar horarios y modelo de aeronave.
 CREATE TRIGGER trg_flights_ruta_upd BEFORE UPDATE OF origin_id, destination_id ON flights
-WHEN NOT EXISTS (SELECT 1 FROM airports
-                 WHERE id IN (NEW.origin_id, NEW.destination_id) AND node_type IN ('referencia','enlace'))
-BEGIN SELECT RAISE(ABORT,'P-08: la ruta debe incluir SCTB o SCLC'); END;
+WHEN NEW.origin_id <> OLD.origin_id OR NEW.destination_id <> OLD.destination_id
+BEGIN SELECT RAISE(ABORT,'GV-49: la ruta no cambia; se cancela el vuelo y se programa otro'); END;
 
 CREATE TRIGGER trg_flights_catalogs_activos BEFORE INSERT ON flights
 BEGIN

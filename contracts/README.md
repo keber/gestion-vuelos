@@ -25,6 +25,7 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Contraseña, bloqueo y sesión | Valores en `/usuarios` y `/auth/login`. Cuenta bloqueada: 423 con `Retry-After`; los demás fallos de acceso, 401 | P-12, GV-79 |
 | Identificador | `AND-104`, normalizado y único aunque cambie la fecha | P-06, GV-35 |
 | Rutas de vuelo | Con SCTB o SCLC en un extremo | P-08 |
+| Edición de vuelos | Solo horarios y modelo de aeronave. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro. Confirmado por el PO el 29/12/2026 | GV-49, GV-62 |
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
 | Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
 | Trazabilidad | Una confirmación por operación; el historial incluye la creación | GV-53, GV-59 |
@@ -32,12 +33,11 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 ## Supuestos por confirmar
 
 1. **Restaurar la semilla:** `POST /restauracion`, solo Administrador y deshabilitado en producción. El dashboard del curso pide un botón o endpoint; GV-59 solo menciona un comando.
-2. **Edición:** solo horarios y modelo de aeronave, según GV-49. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro.
-3. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
-4. **Notificaciones:** solo Administrador; la matriz de permisos de GV-23 no las menciona.
-5. **Llegadas y salidas:** filtro `direction`, para las vistas de SCTB que pide el dashboard.
-6. **Nombres de campos:** en inglés, como el modelo de datos y GV-23.
+2. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
+3. **Notificaciones:** solo Administrador; la matriz de permisos de GV-23 no las menciona.
+4. **Llegadas y salidas:** filtro `direction`, para las vistas de SCTB que pide el dashboard.
+5. **Nombres de campos:** en inglés, como el modelo de datos y GV-23.
 
 ## Relación con el modelo de datos
 
-El [modelo de datos v0.5](../docs/modelo_de_datos/modelo_de_datos_v0.5.md) sigue este contrato (GV-62). La base hace cumplir el formato y el prefijo del identificador, las rutas, los catálogos activos, las transiciones y los retrasos. La API sigue siendo responsable de responder con los códigos y mensajes de este documento.
+El [modelo de datos v0.5](../docs/modelo_de_datos/modelo_de_datos_v0.5.md) sigue este contrato (GV-62). La base hace cumplir el formato y el prefijo del identificador, las rutas y que no cambien, los catálogos activos, las transiciones y los retrasos. La API sigue siendo responsable de responder con los códigos y mensajes de este documento.

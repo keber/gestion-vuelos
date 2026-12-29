@@ -15,7 +15,7 @@ Simulador de Gestión de Vuelos – Plataforma QA \| SQLite
 | **Ajuste** | **Qué cambia** | **Origen** |
 |---|---|---|
 | **Identificador** | Se elimina `flight_number`. `operation_id` exige el formato `AND-104`, su prefijo debe coincidir con la aerolínea y no cambia | P-06, GV-35 |
-| **Rutas** | La base rechaza una ruta sin SCTB ni SCLC | P-08, GV-29 |
+| **Rutas** | La base rechaza una ruta sin SCTB ni SCLC, y no permite cambiar la ruta de un vuelo ya programado | P-08, GV-29, GV-49 |
 | **Historial** | Cada operación tiene un número de revisión que agrupa sus cambios. En la creación, el valor previo es nulo y no hay motivo | GV-53 |
 | **Retrasos** | Un segundo retraso exige su propio motivo y lo guarda. Ya no se puede reutilizar un motivo antiguo | GV-47 |
 | **Estados terminales** | También bloquean el cambio de aeronave, aerolínea y ruta | GV-47 |
@@ -527,7 +527,8 @@ Un segundo retraso usa la misma sentencia. Una modificación simple no envía `s
 | **RN-AER-01** | Vuelo vinculado a aerolínea, origen y destino registrados y activos | Claves foráneas no nulas; disparadores que rechazan catálogos inactivos y desactivar uno con vuelos vigentes | DB-03, 04, 08, 09, 18, 55, 63, 64 |
 | **RN-AER-02**        | Origen distinto de destino                                                  | CHECK (origin_id \<\> destination_id)                                                          | DB-01                      |
 | **RN-AER-03, P-06** | Identificador de operación único, con formato y prefijo válidos | UNIQUE y CHECK en operation_id; disparadores de prefijo y de cambio | DB-02, 42, 43, 44, 61 |
-| **P-08** | Un extremo de la ruta es SCTB o SCLC | Disparadores sobre airports.node_type | DB-45, 46, 62 |
+| **P-08** | Un extremo de la ruta es SCTB o SCLC | Disparador sobre airports.node_type | DB-45, 46 |
+| **GV-49** | La ruta de un vuelo no cambia: se cancela y se programa otro | Disparador sobre origin_id y destination_id | DB-62, 65 |
 | **RN-AER-04** | Cada cambio registra autor, fecha, valor previo y nuevo | Disparadores generan el historial; otro exige avanzar la revisión; el historial no se modifica | DB-P2, DB-11, 13, 40, 53, 54 |
 | **GV-53** | Una confirmación por operación | UNIQUE en history_id y disparador que exige el primer cambio de la operación | DB-19, 56, 57 |
 | **RN-AER-05**        | Solo el administrador crea o modifica vuelos                                | Rol restringido por CHECK; el permiso se aplica en la API (SQLite no tiene roles)              | DB-15, AU-11               |
@@ -637,7 +638,7 @@ Se ejecutó db/verificar_modelo.py sobre SQLite 3.45 con la semilla de la v0.3 c
 
 ### 9.2 Verificaciones de la v0.4 y la v0.5
 
-`python tests/db/verificar_modelo.py` ejecuta DB-P1 a DB-P6 y DB-01 a DB-64 sobre el esquema y la semilla v0.5: **80 de 80 correctas**. También corre en CI. Los casos de la v0.4 conservan su número y su intención, con datos del catálogo aprobado. DB-11 ahora comprueba la revisión en lugar de la fecha.
+`python tests/db/verificar_modelo.py` ejecuta DB-P1 a DB-P6 y DB-01 a DB-65 sobre el esquema y la semilla v0.5: **81 de 81 correctas**. También corre en CI. Los casos de la v0.4 conservan su número y su intención, con datos del catálogo aprobado. DB-11 ahora comprueba la revisión en lugar de la fecha.
 
 | **ID**    | **Verificación**                                                                                       | **Requisito**                   |
 |-----------|--------------------------------------------------------------------------------------------------------|---------------------------------|
@@ -680,9 +681,10 @@ Se ejecutó db/verificar_modelo.py sobre SQLite 3.45 con la semilla de la v0.3 c
 | **DB-59** | Usuario sin nombre completo | GV-23 |
 | **DB-60** | Alta con un estado distinto de Programado | Estado inicial |
 | **DB-61** | Cambiar la aerolínea sin que coincida el prefijo | P-06 |
-| **DB-62** | Cambiar la ruta de SCTB-SCVM a SCSN-SCVM | P-08, GV-29 |
+| **DB-62** | Cambiar el destino por otro permitido, de SCTB-SCVM a SCTB-SCSN | GV-49 |
 | **DB-63** | Cambiar a un modelo de aeronave inactivo | RN-AER-01 |
 | **DB-64** | Desactivar una aerolínea con vuelos vigentes | RN-AER-01 |
+| **DB-65** | Cambiar el origen por otro permitido, de SCTB-SCVM a SCLC-SCVM | GV-49 |
 
 *DB-38 se acompaña de DB-38a (creación de una sesión válida). Los casos de autenticación AU-01 a AU-15 dependen de la API y siguen pendientes (sección 4.3).*
 
