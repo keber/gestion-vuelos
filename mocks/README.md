@@ -32,7 +32,7 @@ Para usar otro puerto: `PORT=3005 npm --prefix mocks start`.
 | Vuelos | Los 7 del set adjunto en [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21), del 26 y 27 de noviembre de 2026, con los cinco estados |
 | Usuarios | 1 administrador y 2 de consulta, sin contraseñas |
 
-Los códigos y nombres de los aeródromos son reales; el resto es ficticio. El set original no trae historial completo: se agregaron las creaciones y los cambios de estado que faltaban, y se reemplazó el autor `@dgac.cl` por `admin.qa`.
+Los aeródromos activos y los modelos de aeronave son referencias reales; los vuelos, aerolíneas, usuarios y registros son inventados. Ver [qué significa "datos ficticios"](../docs/datos-simulados.md). El set original no trae historial completo: se agregaron las creaciones y los cambios de estado que faltaban, y se reemplazó el autor `@dgac.cl` por `admin.qa`.
 
 ## Qué cubre
 

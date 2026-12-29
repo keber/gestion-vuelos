@@ -18,6 +18,10 @@ Simulador de gestión de vuelos del bootcamp Testing en Chile. Usa React en el f
 
 Los archivos `.gitkeep` permiten versionar carpetas vacías. Pueden retirarse cuando se agregue el primer archivo de cada carpeta.
 
+## Datos del simulador
+
+Los datos son simulados. Usan aeródromos y modelos de aeronave reales como referencia, pero **no representan operaciones reales**. Ver [qué significa "datos ficticios"](docs/datos-simulados.md).
+
 ## Mock de la API
 
 Requiere Node.js 22.18 o superior. Desde la raíz del repositorio:
