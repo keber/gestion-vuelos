@@ -42,7 +42,7 @@ Decisión del PO del 28/12/2026, registrada en [GV-36](https://tpruebaqa.atlassi
 
 - **Se escriben en UTC.** El formulario rotula los campos "Salida (UTC)" y "Llegada (UTC)" y muestra al lado la hora local.
 - **Se guardan y se envían en UTC.**
-- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "28/12/2026 18:00 UTC · 15:00 hora local (SCTB)".
+- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "15/03/2027 18:00 UTC · 15:00 hora local (SCTB)".
 - La zona sale del campo `timezone` del aeródromo, nunca del equipo del usuario ni de un desfase fijo.
 
 No se usa "hora de Chile", porque el país tiene más de una:
@@ -65,8 +65,8 @@ Fuentes: [DS 98/2026](https://www.diariooficial.interior.gob.cl/publicaciones/20
 
 | Caso | UTC | Hora local |
 | --- | --- | --- |
-| Verano | 2026-12-28 18:00 | 28/12/2026 15:00 |
-| Cambio de día | 2026-12-29 01:30 | 28/12/2026 22:30 |
+| Verano | 2027-03-15 18:00 | 15/03/2027 15:00 |
+| Cambio de día | 2027-03-16 01:30 | 15/03/2027 22:30 |
 | Invierno | 2027-07-12 19:00 | 12/07/2027 15:00 |
 
 ## Datos
@@ -92,6 +92,6 @@ Esa ejecución fue sobre la maqueta sin backend, así que sirve como antecedente
 
 ## Fuera del alcance
 
-**Programar un vuelo con salida en el pasado.** Excluido por decisión del PO del 28/12/2026. Ninguna fuente define si debe aceptarse o rechazarse, así que no hay caso y ninguno de los dos comportamientos es un defecto. Los datos de prueba usan fechas futuras o las de la semilla.
+**Programar un vuelo con salida en el pasado.** Excluido por decisión del PO del 28/12/2026. Ninguna fuente define si debe aceptarse o rechazarse, así que no hay caso y ninguno de los dos comportamientos es un defecto. Los datos de prueba usan fechas de marzo y julio de 2027, posteriores a la presentación del proyecto, o las de la semilla.
 
 El registro de la creación en el historial, la confirmación y la auditoría se prueban en E6.
