@@ -5,7 +5,7 @@
 | Requisitos | RF-AER-05, RF-AER-06, RN-AER-01, RN-AER-02, RN-AER-03, RN-AER-06. También RN-AER-05, para el permiso de crear |
 | Decisiones | P-05, P-06, P-08, P-09, P-11 y GV-59 |
 | Historias | [GV-35](https://tpruebaqa.atlassian.net/browse/GV-35) (reglas), [GV-37](https://tpruebaqa.atlassian.net/browse/GV-37) (formulario), [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) (servicio), [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39) y [GV-40](https://tpruebaqa.atlassian.net/browse/GV-40) (pruebas) |
-| Riesgos | R-06 (duplicados, 9), R-07 (horarios, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
+| Riesgos | R-06 (duplicados, 6), R-07 (horarios, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `POST /vuelos`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
 | Casos | CP-001 a CP-025 |
 

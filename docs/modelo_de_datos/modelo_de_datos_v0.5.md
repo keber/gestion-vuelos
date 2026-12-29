@@ -1,16 +1,33 @@
-# Modelo de Datos v0.4
+# Modelo de Datos v0.5
 
 Simulador de Gestión de Vuelos – Plataforma QA \| SQLite
 
 | **Campo**               | **Detalle**                                                                                                                                                                             |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Versión**             | 0.4 – borrador para aprobación del PO (incorpora diccionario de datos completo, política de autenticación y bloqueo, estados de vuelo según la matriz de transiciones y diagramas BPMN) |
-| **Fecha**               | 17 de diciembre de 2026                                                                                                                                                                 |
+| **Versión** | 0.5: alinea la v0.4 con el [contrato de la API](../../contracts/openapi.yaml) y con las decisiones del PO. Falta la revisión de Mariela Hurtado |
+| **Fecha** | 28 de diciembre de 2026 |
 | **Documento base**      | Bases Técnicas – Proyecto Tráfico Aéreo v1.0 (sección 4: persistencia en JSON, CSV o SQLite)                                                                                            |
-| **Archivos del modelo** | db/schema.sql y db/seed.sql (versión 0.4, con los cambios de este documento) y db/verificar_modelo.py (versión 0.4) en el repositorio gestion-vuelos-qa                                 |
-| **Diagramas BPMN**      | bpmn_01_autenticacion.bpmn, bpmn_02_alta_vuelo.bpmn y bpmn_03_cambio_estado.bpmn (abren en bpmn.io o Camunda Modeler)                                                                   |
+| **Archivos del modelo** | [`backend/db/schema.sql`](../../backend/db/schema.sql), [`backend/db/seed.sql`](../../backend/db/seed.sql) y [`tests/db/verificar_modelo.py`](../../tests/db/verificar_modelo.py) |
+| **Diagramas BPMN** | Imágenes en la sección 7. Del alta de vuelo también está el [archivo editable](modelo_de_datos_assets/bpmn-alta-vuelo.bpmn) |
 
-## Cambios respecto de la v0.3
+## Cambios respecto de la v0.4
+
+| **Ajuste** | **Qué cambia** | **Origen** |
+|---|---|---|
+| **Identificador** | Se elimina `flight_number`. `operation_id` exige el formato `AND-104`, su prefijo debe coincidir con la aerolínea y no cambia | P-06, GV-35 |
+| **Rutas** | La base rechaza una ruta sin SCTB ni SCLC, y no permite cambiar la ruta de un vuelo ya programado | P-08, GV-29, GV-49 |
+| **Historial** | Cada operación tiene un número de revisión que agrupa sus cambios. En la creación, el valor previo es nulo y no hay motivo | GV-53 |
+| **Retrasos** | Un segundo retraso exige su propio motivo y lo guarda. Ya no se puede reutilizar un motivo antiguo | GV-47 |
+| **Estados terminales** | También bloquean el cambio de aeronave, aerolínea y ruta | GV-47 |
+| **Confirmaciones** | Una por operación. Se agrega el tipo `cambio_estado`, para En Horario y Aterrizado | GV-47, GV-53 |
+| **Usuarios** | Se agrega `full_name`. Solo un administrador crea usuarios | GV-23 |
+| **Acceso** | Sin lista de contraseñas comunes ni desbloqueo manual | GV-79 |
+| **Auditoría** | Se agregan resultado y motivo del rechazo | GV-53 |
+| **Catálogos** | No se desactiva un modelo de aeronave con vuelos vigentes. El tipo de nodo `ficticio` pasa a `destino` | RN-AER-01, GV-29 |
+| **Validaciones** | 400 en lugar de 422 | GV-59 |
+| **Semilla** | Catálogo aprobado y los mismos vuelos, usuarios e historial del mock | GV-21, GV-29 |
+
+## Cambios de la v0.4 respecto de la v0.3
 
 | **Ajuste**                  | **Qué cambia**                                                                                                                                                                | **Sección** |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------|
@@ -19,9 +36,7 @@ Simulador de Gestión de Vuelos – Plataforma QA \| SQLite
 | **Estados de vuelo**        | Pasan de 3 a 5 estados (Programado, En Horario, Retrasado, Cancelado, Aterrizado) y de 3 a 9 transiciones válidas. Cancelado y Aterrizado son terminales. P-03 queda cerrado. | 5           |
 | **Diagramas técnicos**      | Diagrama ER actualizado y tres diagramas BPMN de flujo de datos: inicio de sesión, alta de vuelo y cambio de estado.                                                          | 2 y 7       |
 
-*Convención de colores de este documento: filas y tablas en verde = nuevas en v0.4; en naranja = modificadas; sin color = sin cambios.*
-
-> En esta versión Markdown, los colores de las filas se representan con las etiquetas [Nuevo v0.4] y [Modificado v0.4]. Los colores de los diagramas originales se conservan en sus imágenes.
+*Las etiquetas [Nuevo] y [Modificado] indican la última versión en que cambió cada fila.*
 
 ## 1. Propósito y decisiones
 
@@ -33,9 +48,9 @@ Este documento describe el modelo de datos del simulador sobre SQLite: entidades
 
 - **Alcance:** el modelo sirve al simulador de pruebas; no busca ser un modelo operacional de aviación.
 
-- **Aeronave:** cada vuelo puede indicar el modelo de aeronave (catálogo de aviación general, sin matrículas). Su obligatoriedad queda pendiente (P-11).
+- **Aeronave:** cada vuelo puede indicar el modelo de aeronave (catálogo de aviación general, sin matrículas). Es opcional (P-11).
 
-- **Datos reales y ficticios:** acordado con el stakeholder, solo la identidad (nombre y código OACI) de dos aeródromos es real: SCTB (Eulogio Sánchez – Tobalaba, principal de referencia) y SCLC (Municipal de Vitacura, enlace regional). Vuelos, aerolíneas, horarios, tráfico y cualquier dato operativo son ficticios, y los destinos nacionales también (SCF1 a SCF5).
+- **Datos reales y ficticios:** los datos son simulados, con algunas referencias reales: los aeródromos SCTB, SCLC, SCSN y SCVM (P-10) y los modelos de aeronave (P-11). SCF9, las aerolíneas, los vuelos, los horarios y los usuarios son inventados y no representan operaciones reales. La aclaración completa está en `docs/datos-simulados.md` (GV-20).
 
 - **Estados de vuelo:** el ciclo de vida sigue la matriz de transiciones de la sección 5. Los estados terminales bloquean cualquier modificación.
 
@@ -43,9 +58,143 @@ Este documento describe el modelo de datos del simulador sobre SQLite: entidades
 
 ## 2. Diagrama entidad-relación
 
-Cada línea une la tabla que tiene la clave foránea (pata de gallo) con la tabla referenciada (barra). Azul = sin cambios; verde = tabla nueva; naranja = tabla con columnas nuevas o modificadas.
+Generado desde `schema.sql` v0.5. PK = clave primaria, FK = clave foránea, UK = único.
 
-![Diagrama entidad-relación](modelo_de_datos_assets/entidad-relacion.png)
+```mermaid
+erDiagram
+  users ||--o{ login_attempts : "user_id"
+  users ||--o{ sessions : "user_id"
+  flight_statuses ||--o{ flight_status_transitions : "from_status, to_status"
+  users ||--o{ flights : "created_by, updated_by"
+  flight_statuses ||--o{ flights : "status"
+  aircraft_types ||--o{ flights : "aircraft_type_id"
+  airports ||--o{ flights : "destination_id, origin_id"
+  airlines ||--o{ flights : "airline_id"
+  users ||--o{ flight_history : "author_id"
+  flights ||--o{ flight_history : "flight_id"
+  users ||--o{ confirmations : "created_by"
+  flight_history ||--o| confirmations : "history_id"
+  flights ||--o{ confirmations : "flight_id"
+  confirmations ||--o{ notifications : "confirmation_id"
+  users ||--o{ audit_log : "user_id"
+  users {
+    INTEGER id PK
+    TEXT full_name
+    TEXT username UK
+    TEXT email UK
+    TEXT password_hash
+    TEXT role
+    INTEGER active
+    INTEGER failed_attempts
+    TEXT locked_until_utc "opcional"
+    TEXT last_login_utc "opcional"
+    TEXT password_changed_utc
+    TEXT created_at_utc
+  }
+  login_attempts {
+    INTEGER id PK
+    TEXT username_attempted
+    INTEGER user_id FK "opcional"
+    INTEGER success
+    TEXT reason
+    TEXT source_ip "opcional"
+    TEXT attempted_at_utc
+  }
+  sessions {
+    INTEGER id PK
+    INTEGER user_id FK
+    TEXT token_hash UK
+    TEXT created_at_utc
+    TEXT last_seen_utc
+    TEXT expires_at_utc
+    TEXT revoked_at_utc "opcional"
+  }
+  airports {
+    INTEGER id PK
+    TEXT code UK
+    TEXT name
+    TEXT city
+    TEXT timezone
+    TEXT node_type
+    INTEGER active
+  }
+  airlines {
+    INTEGER id PK
+    TEXT code UK
+    TEXT name
+    INTEGER active
+  }
+  aircraft_types {
+    INTEGER id PK
+    TEXT model UK
+    INTEGER active
+  }
+  flight_statuses {
+    TEXT code PK
+    INTEGER is_terminal
+  }
+  flight_status_transitions {
+    TEXT from_status PK, FK
+    TEXT to_status PK, FK
+    INTEGER requires_reason
+  }
+  flights {
+    INTEGER id PK
+    TEXT operation_id UK
+    INTEGER airline_id FK
+    INTEGER origin_id FK
+    INTEGER destination_id FK
+    INTEGER aircraft_type_id FK "opcional"
+    TEXT departure_utc
+    TEXT arrival_utc
+    TEXT status FK
+    TEXT status_reason "opcional"
+    INTEGER revision
+    INTEGER created_by FK
+    INTEGER updated_by FK
+    TEXT created_at_utc
+    TEXT updated_at_utc
+  }
+  flight_history {
+    INTEGER id PK
+    INTEGER flight_id FK
+    INTEGER revision
+    TEXT field
+    TEXT previous_value "opcional"
+    TEXT new_value "opcional"
+    TEXT reason "opcional"
+    INTEGER author_id FK
+    TEXT changed_at_utc
+  }
+  confirmations {
+    INTEGER id PK
+    TEXT code UK
+    INTEGER flight_id FK
+    INTEGER history_id FK, UK
+    TEXT change_type
+    INTEGER created_by FK
+    TEXT created_at_utc
+  }
+  notifications {
+    INTEGER id PK
+    INTEGER confirmation_id FK
+    TEXT channel
+    TEXT recipient
+    TEXT status
+    TEXT created_at_utc
+  }
+  audit_log {
+    INTEGER id PK
+    INTEGER user_id FK "opcional"
+    TEXT action
+    TEXT entity
+    TEXT entity_id "opcional"
+    TEXT result
+    TEXT reason "opcional"
+    TEXT detail "opcional"
+    TEXT created_at_utc
+  }
+```
 
 ## 3. Diccionario de datos
 
@@ -55,7 +204,7 @@ Cada columna indica su tipo SQLite, el formato esperado, la longitud en caracter
 
 - **Fechas:** todas en UTC con formato AAAA-MM-DDThh:mm:ssZ (20 caracteres), validadas con CHECK ... GLOB.
 
-- **Longitudes y formatos:** la v0.3 solo exigía "no vacío". Las longitudes mínima y máxima y las expresiones de formato de esta sección son una propuesta de QA que se implementa con CHECK (length(...) BETWEEN ...) y debe aprobarse con el PO (P-12).
+- **Longitudes y formatos:** la v0.3 solo exigía "no vacío". Las longitudes mínima y máxima y las expresiones de formato de esta sección se implementan con CHECK y coinciden con las del contrato.
 
 - **Obligatoriedad:** "Sí" = NOT NULL; "No" = admite nulo; "Condicional" = se exige según una regla de negocio (sección 5).
 
@@ -68,6 +217,7 @@ Usuarios del simulador, su rol y el estado de bloqueo de la cuenta.
 | **Columna**              | **Tipo** | **Formato**                                                       | **Long.** | **Oblig.** | **Único** | **Reglas y requisito**                                                                |
 |--------------------------|----------|-------------------------------------------------------------------|-----------|------------|-----------|---------------------------------------------------------------------------------------|
 | **id**                   | INTEGER  | Entero positivo autoincremental                                   | —         | Sí         | Sí        | Clave primaria.                                                                       |
+| **full_name** [Nuevo v0.5] | TEXT | Texto libre sin espacios en los extremos | 2–100 | Sí | No | Nombre visible de la persona. GV-23. |
 | **username** [Modificado v0.4] | TEXT     | Letras, dígitos, punto, guion y guion bajo: ^\[A-Za-z0-9.\_-\]+\$ | 3–30      | Sí         | Sí        | Único sin distinguir mayúsculas (COLLATE NOCASE). RF-AER-01.                          |
 | **email** [Modificado v0.4] | TEXT     | Correo con una @ y dominio con punto; se guarda en minúsculas     | 6–254     | Sí         | Sí        | Único sin distinguir mayúsculas. RF-AER-01.                                           |
 | **password_hash** [Modificado v0.4] | TEXT     | Hash bcrypt con prefijo \$2b\$ y costo 12                         | 60        | Sí         | No        | Nunca la contraseña en claro. La semilla pasa de SHA-256 sin sal a bcrypt. RF-AER-02. |
@@ -114,12 +264,12 @@ Catálogo de aeródromos. Incluye la zona horaria para mostrar el horario local.
 | **Columna**   | **Tipo** | **Formato**                                                                        | **Long.** | **Oblig.** | **Único** | **Reglas y requisito**                                                 |
 |---------------|----------|------------------------------------------------------------------------------------|-----------|------------|-----------|------------------------------------------------------------------------|
 | **id**        | INTEGER  | Entero positivo autoincremental                                                    | —         | Sí         | Sí        | Clave primaria.                                                        |
-| **code** [Modificado v0.4] | TEXT     | Código OACI: ^\[A-Z\]{3}\[A-Z0-9\]\$ (los ficticios llevan un dígito, p. ej. SCF1) | 4         | Sí         | Sí        | RN-AER-01.                                                             |
+| **code** [Modificado v0.4] | TEXT     | Código OACI: ^\[A-Z\]{3}\[A-Z0-9\]\$ (los ficticios llevan un dígito, p. ej. SCF9) | 4         | Sí         | Sí        | RN-AER-01.                                                             |
 | **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos                                           | 3–80      | Sí         | No        | No vacío. RN-AER-01.                                                   |
 | **city** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos                                           | 2–60      | Sí         | No        | No vacío. RN-AER-01.                                                   |
 | **timezone** [Modificado v0.4] | TEXT     | Nombre IANA, p. ej. America/Santiago                                               | 3–40      | Sí         | No        | RN-AER-06.                                                             |
-| **node_type** [Modificado v0.4] | TEXT     | Lista: referencia, enlace, ficticio                                                | 6–10      | Sí         | Parcial   | Índice único parcial: un solo aeródromo de referencia y uno de enlace. |
-| **active**    | INTEGER  | 0 o 1                                                                              | 1         | Sí         | No        | Por defecto 1. No se desactiva con vuelos vigentes (supuesto).         |
+| **node_type** [Modificado v0.5] | TEXT | Lista: referencia, enlace, destino | 6–10 | Sí | Parcial | SCTB = referencia y SCLC = enlace, uno solo de cada tipo. Por defecto, destino. Con este dato se valida la ruta (P-08). |
+| **active**    | INTEGER  | 0 o 1                                                                              | 1         | Sí         | No        | Por defecto 1. No se desactiva con vuelos vigentes.         |
 
 ### airlines
 
@@ -130,7 +280,7 @@ Catálogo ficticio de aerolíneas.
 | **id**      | INTEGER  | Entero positivo autoincremental          | —         | Sí         | Sí        | Clave primaria.                                                |
 | **code** [Modificado v0.4] | TEXT     | Tres letras mayúsculas: ^\[A-Z\]{3}\$    | 3         | Sí         | Sí        | RN-AER-01.                                                     |
 | **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos | 3–60      | Sí         | No        | No vacío.                                                      |
-| **active**  | INTEGER  | 0 o 1                                    | 1         | Sí         | No        | Por defecto 1. No se desactiva con vuelos vigentes (supuesto). |
+| **active**  | INTEGER  | 0 o 1                                    | 1         | Sí         | No        | Por defecto 1. No se desactiva con vuelos vigentes. |
 
 ### aircraft_types
 
@@ -140,7 +290,7 @@ Catálogo de modelos de aeronave (sin matrículas).
 |-------------|----------|---------------------------------|-----------|------------|-----------|----------------------------------|
 | **id**      | INTEGER  | Entero positivo autoincremental | —         | Sí         | Sí        | Clave primaria.                  |
 | **model** [Modificado v0.4] | TEXT     | Texto libre, p. ej. Cessna 208B | 3–40      | Sí         | Sí        | Único sin distinguir mayúsculas. |
-| **active**  | INTEGER  | 0 o 1                           | 1         | Sí         | No        | Por defecto 1.                   |
+| **active** [Modificado v0.5] | INTEGER | 0 o 1 | 1 | Sí | No | Por defecto 1. No se desactiva con vuelos vigentes. |
 
 ### flight_statuses
 
@@ -168,16 +318,16 @@ Vuelo simulado. Horarios en UTC como texto ISO 8601.
 | **Columna**          | **Tipo** | **Formato**                                                          | **Long.** | **Oblig.**  | **Único** | **Reglas y requisito**                                                 |
 |----------------------|----------|----------------------------------------------------------------------|-----------|-------------|-----------|------------------------------------------------------------------------|
 | **id**               | INTEGER  | Entero positivo autoincremental                                      | —         | Sí          | Sí        | Clave primaria.                                                        |
-| **operation_id** [Modificado v0.4] | TEXT     | Letras, dígitos y guion: ^\[A-Za-z0-9-\]+\$ (provisional)            | 3–20      | Sí          | Sí        | El formato definitivo sigue abierto (P-06). RN-AER-03, RF-AER-06.      |
-| **flight_number** [Modificado v0.4] | TEXT     | 2 o 3 letras/dígitos y 1 a 4 dígitos: ^\[A-Z0-9\]{2,3}\[0-9\]{1,4}\$ | 3–7       | Sí          | No        | Se repite entre días. RF-AER-05.                                       |
+| **operation_id** [Modificado v0.5] | TEXT | Código de la aerolínea, guion y tres dígitos: ^\[A-Z\]{3}-\[0-9\]{3}\$ | 7 | Sí | Sí | La API quita espacios y pasa a mayúsculas. El prefijo coincide con la aerolínea y no cambia. P-06, RN-AER-03, RF-AER-06. |
 | **airline_id**       | INTEGER  | Referencia a airlines.id                                             | —         | Sí          | No        | RN-AER-01. No admite aerolíneas inactivas.                             |
 | **origin_id**        | INTEGER  | Referencia a airports.id                                             | —         | Sí          | No        | Distinto de destination_id. RN-AER-01, RN-AER-02.                      |
 | **destination_id**   | INTEGER  | Referencia a airports.id                                             | —         | Sí          | No        | RN-AER-01, RN-AER-02.                                                  |
 | **aircraft_type_id** | INTEGER  | Referencia a aircraft_types.id                                       | —         | No          | No        | Opcional (P-11). No admite modelos inactivos.                          |
 | **departure_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | RN-AER-06.                                                             |
-| **arrival_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | Posterior a departure_utc (supuesto). RN-AER-06.                       |
+| **arrival_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | Posterior a departure_utc. RN-AER-06.                       |
 | **status** [Modificado v0.4] | TEXT     | Referencia a flight_statuses.code                                    | 3–20      | Sí          | No        | Por defecto Programado. Solo cambia por la matriz. RF-AER-08.          |
-| **status_reason** [Nuevo v0.4] | TEXT     | Texto libre sin espacios en los extremos                             | 5–200     | Condicional | No        | Obligatorio al pasar a Retrasado. Lo copia el disparador al historial. |
+| **status_reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Motivo de la operación en curso. Obligatorio en cada retraso y opcional en otro cambio de estado. El disparador lo copia al historial y lo deja en nulo. |
+| **revision** [Nuevo v0.5] | INTEGER | Entero desde 1 | — | Sí | No | Número de la última operación. Cada cambio lo aumenta en 1. RN-AER-04, GV-53. |
 | **created_by**       | INTEGER  | Referencia a users.id                                                | —         | Sí          | No        | RN-AER-04.                                                             |
 | **updated_by**       | INTEGER  | Referencia a users.id                                                | —         | Sí          | No        | Se informa en cada UPDATE. RN-AER-04.                                  |
 | **created_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | RN-AER-04.                                                             |
@@ -191,10 +341,11 @@ Historial inmutable de cambios de estado, horarios y aeronave.
 |--------------------|----------|----------------------------------------------------------|-----------|-------------|-----------|--------------------------------------------------------|
 | **id**             | INTEGER  | Entero positivo autoincremental                          | —         | Sí          | Sí        | Clave primaria. RF-AER-10.                             |
 | **flight_id**      | INTEGER  | Referencia a flights.id                                  | —         | Sí          | No        | ON DELETE RESTRICT. RN-AER-07.                         |
+| **revision** [Nuevo v0.5] | INTEGER | Entero desde 1 | — | Sí | Junto con flight_id y field | Operación que hizo el cambio. Las filas con la misma revisión forman un solo evento. GV-53. |
 | **field** [Modificado v0.4] | TEXT     | Lista: status, departure_utc, arrival_utc, aircraft_type | 6–13      | Sí          | No        | RF-AER-10.                                             |
-| **previous_value** [Modificado v0.4] | TEXT     | Valor anterior como texto                                | 1–40      | Sí          | No        | RN-AER-04.                                             |
-| **new_value** [Modificado v0.4] | TEXT     | Valor nuevo como texto                                   | 1–40      | Sí          | No        | RN-AER-04.                                             |
-| **reason** [Nuevo v0.4] | TEXT     | Texto libre sin espacios en los extremos                 | 5–200     | Condicional | No        | Obligatorio cuando el cambio de estado es a Retrasado. |
+| **previous_value** [Modificado v0.5] | TEXT | Valor anterior como texto | 1–40 | Condicional | No | Nulo en la creación o si el vuelo no tenía modelo. RN-AER-04. |
+| **new_value** [Modificado v0.5] | TEXT | Valor nuevo como texto | 1–40 | Condicional | No | Nulo solo si se quitó el modelo. RN-AER-04. |
+| **reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Obligatorio en cada retraso. Se repite en todas las filas de la operación. |
 | **author_id**      | INTEGER  | Referencia a users.id                                    | —         | Sí          | No        | RN-AER-04.                                             |
 | **changed_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                     | 20        | Sí          | No        | RN-AER-04.                                             |
 
@@ -207,8 +358,8 @@ Confirmación auditable de cada cambio.
 | **id**             | INTEGER  | Entero positivo autoincremental                           | —         | Sí         | Sí        | Clave primaria.                               |
 | **code** [Modificado v0.4] | TEXT     | C- y al menos 4 dígitos: ^C-\[0-9\]{4,6}\$, p. ej. C-0001 | 6–8       | Sí         | Sí        | RF-AER-09.                                    |
 | **flight_id**      | INTEGER  | Referencia a flights.id                                   | —         | Sí         | No        | RF-AER-09.                                    |
-| **history_id**     | INTEGER  | Referencia a flight_history.id                            | —         | Sí         | No        | No hay confirmación sin historial. RF-AER-09. |
-| **change_type** [Modificado v0.4] | TEXT     | Lista: modificacion, retraso, cancelacion                 | 7–12      | Sí         | No        | RF-AER-09.                                    |
+| **history_id** [Modificado v0.5] | INTEGER | Referencia a flight_history.id | — | Sí | Sí | Primer cambio de la operación, del mismo vuelo. No hay confirmación sin historial ni dos por operación. RF-AER-09, GV-53. |
+| **change_type** [Modificado v0.5] | TEXT | Lista: creacion, modificacion, retraso, cancelacion, cambio_estado | 7–13 | Sí | No | `cambio_estado` corresponde a En Horario o Aterrizado. RF-AER-09. |
 | **created_by**     | INTEGER  | Referencia a users.id                                     | —         | Sí         | No        |                                               |
 | **created_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                      | 20        | Sí         | No        |                                               |
 
@@ -220,7 +371,7 @@ Notificaciones simuladas asociadas a una confirmación.
 |---------------------|----------|----------------------------------------------------|-----------|------------|-----------|-----------------------------------|
 | **id**              | INTEGER  | Entero positivo autoincremental                    | —         | Sí         | Sí        | Clave primaria.                   |
 | **confirmation_id** | INTEGER  | Referencia a confirmations.id                      | —         | Sí         | No        | RF-AER-09.                        |
-| **channel** [Modificado v0.4] | TEXT     | Texto en minúsculas, p. ej. bitacora (provisional) | 3–20      | Sí         | No        | Canal pendiente (P-02).           |
+| **channel** [Modificado v0.5] | TEXT | Texto en minúsculas; hoy, bitacora | 3–20 | Sí | No | Notificación simulada, sin envío real (P-02). |
 | **recipient** [Modificado v0.4] | TEXT     | Correo ficticio del destinatario                   | 5–254     | Sí         | No        | Destinatario simulado. RF-AER-09. |
 | **status** [Modificado v0.4] | TEXT     | Lista: simulada, fallida                           | 7–8       | Sí         | No        |                                   |
 | **created_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                               | 20        | Sí         | No        |                                   |
@@ -233,26 +384,28 @@ Registro de auditoría de acciones críticas, incluidas las de acceso.
 |--------------------|----------|------------------------------------------------------------------------|-----------|------------|-----------|--------------------------------------------------------------------------------------------|
 | **id**             | INTEGER  | Entero positivo autoincremental                                        | —         | Sí         | Sí        | Clave primaria. Sec. 7.                                                                    |
 | **user_id**        | INTEGER  | Referencia a users.id                                                  | —         | No         | No        | Nulo en acciones sin sesión (p. ej. intento con usuario inexistente).                      |
-| **action** [Modificado v0.4] | TEXT     | Minúsculas con guion bajo, p. ej. login_ok, login_fail, account_locked | 3–40      | Sí         | No        | Acciones de acceso nuevas: login_ok, login_fail, account_locked, account_unlocked, logout. |
+| **action** [Modificado v0.4] | TEXT     | Minúsculas con guion bajo, p. ej. login_ok, login_fail, account_locked | 3–40      | Sí         | No        | Acciones de acceso nuevas: login_ok, login_fail, account_locked y logout. |
 | **entity** [Modificado v0.4] | TEXT     | Nombre de tabla o recurso                                              | 3–40      | Sí         | No        |                                                                                            |
 | **entity_id** [Modificado v0.4] | TEXT     | Id del registro afectado, como texto                                   | 1–40      | No         | No        |                                                                                            |
+| **result** [Nuevo v0.5] | TEXT | Lista: exito, rechazo | 5–7 | Sí | No | GV-53. |
+| **reason** [Nuevo v0.5] | TEXT | Texto libre | 3–200 | No | No | Motivo del rechazo. Nulo si la acción tuvo éxito. GV-53. |
 | **detail** [Modificado v0.4] | TEXT     | Texto libre                                                            | 0–500     | No         | No        | No debe incluir contraseñas, hashes ni tokens.                                             |
 | **created_at_utc** | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                   | 20        | Sí         | No        | Por defecto la fecha actual en UTC.                                                        |
 
 ## 4. Política de autenticación y bloqueo
 
-Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo para pruebas") y el rol. No definía cuántos intentos fallidos se toleran, qué pasa con una cuenta bloqueada ni cuánto dura una sesión. Esta sección lo define. **Todos los valores son una propuesta de QA y deben confirmarse con el PO (P-12).**
+Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo para pruebas") y el rol. No definía cuántos intentos fallidos se toleran, qué pasa con una cuenta bloqueada ni cuánto dura una sesión. Esta sección lo define, con los valores aprobados en P-12.
 
-### 4.1 Parámetros propuestos
+### 4.1 Parámetros
 
-| **Tema**                | **Regla propuesta**                                                                                                                                                                                                                                                                                                                | **Dónde se aplica**                                                |
+| **Tema**                | **Regla**                                                                                                                                                                                                                                                                                                                         | **Dónde se aplica**                                                |
 |-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
-| **AUT-01 Contraseña**   | Longitud de 10 a 64 caracteres, con al menos una mayúscula, una minúscula y un dígito. No puede contener el nombre de usuario ni estar en una lista corta de contraseñas comunes. Se guarda con bcrypt (costo 12); la sal va incluida en el hash. La contraseña y el hash nunca se devuelven ni se escriben en logs.               | API (validación) y base (longitud del hash); la semilla usa bcrypt |
-| **AUT-02 Bloqueo**      | 5 intentos fallidos consecutivos bloquean la cuenta por 15 minutos. El contador (failed_attempts) se reinicia con un acceso exitoso. Con la cuenta bloqueada se rechaza el acceso aunque la contraseña sea correcta, y ese intento no extiende el bloqueo. El bloqueo vence solo (locked_until_utc) o lo levanta un administrador. | users.failed_attempts, users.locked_until_utc, login_attempts      |
+| **AUT-01 Contraseña**   | Longitud de 10 a 64 caracteres, con al menos una mayúscula, una minúscula y un dígito. No puede contener el nombre de usuario. Se guarda con bcrypt (costo 12); la sal va incluida en el hash. La contraseña y el hash nunca se devuelven ni se escriben en logs.               | API (validación) y base (longitud del hash); la semilla usa bcrypt |
+| **AUT-02 Bloqueo**      | 5 intentos fallidos consecutivos bloquean la cuenta por 15 minutos. El contador (failed_attempts) se reinicia con un acceso exitoso. Con la cuenta bloqueada se rechaza el acceso aunque la contraseña sea correcta, y ese intento no extiende el bloqueo. El bloqueo vence solo (locked_until_utc); no hay desbloqueo manual en el MVP. | users.failed_attempts, users.locked_until_utc, login_attempts      |
 | **AUT-03 Sesión**       | Token aleatorio de 256 bits. En la base solo se guarda su SHA-256. Vence a los 30 minutos sin actividad y, en todo caso, a las 8 horas de creado. Cerrar sesión, desactivar al usuario o cambiar su contraseña revoca las sesiones.                                                                                                | sessions                                                           |
 | **AUT-04 Autorización** | Rol consulta: solo lectura. Rol administrador: crea y modifica vuelos (RN-AER-05). Sin sesión válida responde 401; con sesión pero sin permiso, 403.                                                                                                                                                                               | API; el rol se restringe con CHECK en users                        |
 | **AUT-05 Mensajes**     | Usuario inexistente, usuario inactivo y contraseña errónea devuelven el mismo 401 "Credenciales inválidas". Una cuenta bloqueada devuelve 423 con Retry-After. Los usuarios inexistentes no tienen contador, pero sí quedan registrados en login_attempts.                                                                         | API                                                                |
-| **AUT-06 Auditoría**    | Se registran en audit_log: login_ok, login_fail, account_locked, account_unlocked y logout. El detalle no incluye contraseñas, hashes ni tokens.                                                                                                                                                                                   | audit_log, login_attempts                                          |
+| **AUT-06 Auditoría**    | Se registran en audit_log: login_ok, login_fail, account_locked y logout. El detalle no incluye contraseñas, hashes ni tokens.                                                                                                                                                                                   | audit_log, login_attempts                                          |
 
 *Riesgo aceptado: el 423 revela que la cuenta existe. En un simulador de pruebas es útil para verificar el bloqueo; en un sistema real se evaluaría otra respuesta.*
 
@@ -260,14 +413,13 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 
 | **Código** | **Significado**    | **Casos de este modelo**                                                                          |
 |------------|--------------------|---------------------------------------------------------------------------------------------------|
-| **400**    | Solicitud inválida | Formato de campo incorrecto, longitud fuera de rango, campo obligatorio ausente                   |
+| **400** | Solicitud inválida | Formato, longitud o campo obligatorio; retraso sin motivo o sin nueva salida posterior; llegada anterior a la salida; ruta, prefijo o catálogo no válidos |
 | **401**    | No autenticado     | Credenciales inválidas, token ausente, expirado o revocado                                        |
 | **403**    | Sin permiso        | Rol consulta intenta crear o modificar un vuelo (RN-AER-05)                                       |
 | **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal |
-| **422**    | Regla de negocio   | Retrasado sin motivo o sin nuevo horario válido; llegada anterior a la salida                     |
 | **423**    | Cuenta bloqueada   | Acceso durante el bloqueo temporal (incluye Retry-After)                                          |
 
-*Los códigos 400, 422 y 423 son una propuesta; el 409 sí viene de la matriz de transiciones entregada. Se ajustarán al contrato de la API.*
+*Los códigos siguen el [contrato de la API](../../contracts/openapi.yaml).*
 
 ### 4.3 Casos de prueba propuestos
 
@@ -284,12 +436,11 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 | **AU-09** | Token usado tras 30 minutos sin actividad                       | 401                                                                     |
 | **AU-10** | Token usado después de cerrar sesión                            | 401                                                                     |
 | **AU-11** | Rol consulta intenta crear un vuelo                             | 403                                                                     |
-| **AU-12** | Contraseña que no cumple la política al crear o cambiar usuario | 400 o 422; no se guarda                                                 |
+| **AU-12** | Contraseña que no cumple la política al crear o cambiar usuario | 400; no se guarda                                                    |
 | **AU-13** | Hash almacenado en la semilla                                   | Empieza con \$2b\$, 60 caracteres; no es SHA-256                        |
-| **AU-14** | Administrador levanta un bloqueo                                | Contador en 0, locked_until_utc nulo, account_unlocked en audit_log     |
 | **AU-15** | Respuestas y registros tras un acceso                           | No contienen contraseña, hash ni token                                  |
 
-*Estos casos son propuestas: aún no se ejecutan.*
+*Estos casos son propuestas: aún no se ejecutan. AU-14 (desbloqueo manual) quedó fuera del MVP (GV-79).*
 
 ## 5. Estados y transiciones de vuelo
 
@@ -333,11 +484,11 @@ stateDiagram-v2
 
 ### 5.2 Reglas operacionales
 
-- **Estado inicial:** todo vuelo recién programado (POST /vuelos) nace en estado Programado. Se aplica como valor por defecto en la base; la API rechazaría un alta con otro estado (supuesto).
+- **Estado inicial:** todo vuelo recién programado (POST /vuelos) nace en estado Programado. Se aplica como valor por defecto en la base y el alta registra el evento inicial Programado en el historial (P-02); la base y la API rechazan un alta con otro estado.
 
-- **Estados terminales:** Cancelado y Aterrizado cierran el ciclo operativo. En SQLite y en la API mock bloquean cambios de horario y de estado y responden 409 Conflict.
+- **Estados terminales:** Cancelado y Aterrizado cierran el ciclo operativo. En SQLite y en la API mock bloquean todo cambio de estado, horario, aeronave, aerolínea o ruta, y responden 409 Conflict (GV-47).
 
-- **Retrasado (CA-03 y RN-AER-07):** pasar a Retrasado exige indicar un motivo y un nuevo horario válido. Se interpreta como: motivo de 5 a 200 caracteres, formato UTC, llegada posterior a salida y salida posterior a la vigente (supuesto, a confirmar con el texto de CA-03).
+- **Retrasado (CA-03 y RN-AER-07):** pasar a Retrasado exige indicar un motivo y un nuevo horario válido. Se interpreta como: motivo de 5 a 200 caracteres, formato UTC, llegada posterior a salida y salida posterior a la vigente. Un vuelo ya Retrasado admite otro retraso, con un motivo y un horario nuevos (GV-47).
 
 - **Cancelado (RN-AER-07):** conserva el registro y toda su traza histórica en auditoría; no se borra nada.
 
@@ -347,34 +498,50 @@ stateDiagram-v2
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
 | **flight_statuses.is_terminal**    | Marca Cancelado y Aterrizado como terminales.                                                                                         |
 | **flight_status_transitions**      | Las 9 transiciones válidas. La columna requires_reason vale 1 en Programado→Retrasado y En Horario→Retrasado.                         |
-| **Disparador de bloqueo terminal** | Antes de actualizar status, departure_utc o arrival_utc, rechaza el cambio si el estado actual es terminal (la API lo traduce a 409). |
+| **Disparador de bloqueo terminal** | Rechaza el cambio de estado, horario, aeronave, aerolínea o ruta si el estado actual es terminal (la API lo traduce a 409). |
 | **Disparador de transición**       | Rechaza un cambio de estado que no figure en flight_status_transitions (409).                                                         |
-| **Disparador de Retrasado**        | Si la transición exige motivo, rechaza el cambio sin status_reason o sin una salida posterior a la vigente (422).                     |
-| **flight_history.reason**          | El disparador de historial copia status_reason al registro de historial.                                                              |
+| **Disparadores de retraso** | Rechazan un primer o segundo retraso sin motivo nuevo o sin una salida posterior a la vigente (400). |
+| **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. |
+| **flight_history.reason** | El disparador de historial copia `status_reason` en cada fila de la operación y luego lo deja en nulo. |
 
-SQLite no devuelve códigos HTTP: los disparadores abortan con un mensaje y la capa de API lo traduce a 409 o 422. El detalle está en schema.sql.
+SQLite no devuelve códigos HTTP: los disparadores abortan con un mensaje y la capa de API lo traduce a 400 o 409. El detalle está en schema.sql.
 
-*Prueba: schema.sql, seed.sql y verificar_modelo.py v0.4 se ejecutaron en SQLite 3.45 y dieron 46 de 46 verificaciones correctas (sección 9.2). Las 20 combinaciones de estado dieron el resultado de la matriz (9 aceptadas, 11 rechazadas).*
+La API aplica cada operación en una transacción. El cambio va en un solo `UPDATE`; la confirmación, la notificación y la auditoría se agregan después:
+
+```sql
+UPDATE flights
+   SET status = 'Retrasado', status_reason = 'Visibilidad reducida en el origen',
+       departure_utc = '2026-12-28T13:30:00Z', arrival_utc = '2026-12-28T14:30:00Z',
+       revision = revision + 1, updated_by = 1, updated_at_utc = '2026-12-28T12:00:00Z'
+ WHERE operation_id = 'AND-104';
+```
+
+Un segundo retraso usa la misma sentencia. Una modificación simple no envía `status_reason`. La base no exige que `updated_at_utc` sea distinta de la anterior, porque dos operaciones pueden ocurrir en el mismo segundo; las separa la revisión.
+
+*Las 20 combinaciones de estado dan el resultado de la matriz: 9 aceptadas y 11 rechazadas (sección 9.2).*
 
 ## 6. Reglas de negocio y cómo se hacen cumplir
 
 | **Regla**            | **Descripción**                                                             | **Mecanismo en la base**                                                                       | **Verificaciones**         |
 |----------------------|-----------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|----------------------------|
-| **RN-AER-01**        | Vuelo vinculado a aerolínea, origen y destino registrados                   | Claves foráneas no nulas; disparador que rechaza catálogos inactivos (supuesto)                | DB-03, 04, 08, 09          |
+| **RN-AER-01** | Vuelo vinculado a aerolínea, origen y destino registrados y activos | Claves foráneas no nulas; disparadores que rechazan catálogos inactivos y desactivar uno con vuelos vigentes | DB-03, 04, 08, 09, 18, 55, 63, 64 |
 | **RN-AER-02**        | Origen distinto de destino                                                  | CHECK (origin_id \<\> destination_id)                                                          | DB-01                      |
-| **RN-AER-03**        | Identificador de operación único                                            | UNIQUE en operation_id                                                                         | DB-02                      |
-| **RN-AER-04**        | Cada cambio registra autor, fecha, valor previo y nuevo                     | Disparadores generan el historial; otro exige nuevo autor y fecha; el historial no se modifica | DB-P2, DB-11, DB-13        |
+| **RN-AER-03, P-06** | Identificador de operación único, con formato y prefijo válidos | UNIQUE y CHECK en operation_id; disparadores de prefijo y de cambio | DB-02, 42, 43, 44, 61 |
+| **P-08** | Un extremo de la ruta es SCTB o SCLC | Disparador sobre airports.node_type | DB-45, 46 |
+| **GV-49** | La ruta de un vuelo no cambia: se cancela y se programa otro | Disparador sobre origin_id y destination_id | DB-62, 65 |
+| **RN-AER-04** | Cada cambio registra autor, fecha, valor previo y nuevo | Disparadores generan el historial; otro exige avanzar la revisión; el historial no se modifica | DB-P2, DB-11, 13, 40, 53, 54 |
+| **GV-53** | Una confirmación por operación | UNIQUE en history_id y disparador que exige el primer cambio de la operación | DB-19, 56, 57 |
 | **RN-AER-05**        | Solo el administrador crea o modifica vuelos                                | Rol restringido por CHECK; el permiso se aplica en la API (SQLite no tiene roles)              | DB-15, AU-11               |
 | **RN-AER-06**        | Horarios en UTC con zona identificada                                       | CHECK de formato UTC; zona horaria en airports                                                 | DB-07                      |
 | **RN-AER-07**        | La cancelación conserva registro e historial                                | Disparadores impiden borrar vuelos e historial; ON DELETE RESTRICT                             | DB-P3, DB-12, DB-14, DB-34 |
-| **RF-AER-08**        | Solo transiciones de estado válidas (matriz de la sección 5)                | Tabla de transiciones, estados terminales y disparadores                                       | DB-10, DB-27 a DB-33       |
+| **RF-AER-08**        | Solo transiciones de estado válidas (matriz de la sección 5)                | Tabla de transiciones, estados terminales y disparadores                                       | DB-10, DB-27 a DB-33, DB-47 a DB-51       |
 | **AUT-01 a AUT-06**  | Contraseña, bloqueo, sesión, autorización, mensajes y auditoría (sección 4) | Columnas de bloqueo en users, login_attempts, sessions y audit_log; hash bcrypt                | AU-01 a AU-15              |
 | **Aeronave**         | El vuelo puede indicar el modelo de aeronave, tomado de un catálogo         | Clave foránea opcional; el disparador rechaza modelos inactivos; el cambio genera historial    | DB-24, 25, 26, P5, P6      |
-| **Alcance de nodos** | Dos aeródromos de referencia (SCTB y SCLC) y destinos ficticios             | Formato OACI por CHECK; índices únicos por tipo de nodo                                        | DB-21, 22, 23              |
+| **Alcance de nodos** | Un aeródromo de referencia (SCTB), uno de enlace (SCLC) y destinos | Formato OACI por CHECK; índice único parcial por tipo de nodo | DB-21, 22, 23 |
 
 ## 7. Diagramas técnicos y flujo de datos (BPMN)
 
-Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la API del simulador), compuertas exclusivas para cada decisión y eventos de fin con la respuesta HTTP. Los cilindros son las tablas de SQLite; la línea punteada con flecha indica el sentido del dato (de la tabla hacia el paso = lectura; del paso hacia la tabla = escritura). Los archivos .bpmn tienen las mismas posiciones y se pueden editar en bpmn.io o Camunda Modeler.
+Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la API del simulador), compuertas exclusivas para cada decisión y eventos de fin con la respuesta HTTP. Los cilindros son las tablas de SQLite; la línea punteada con flecha indica el sentido del dato (de la tabla hacia el paso = lectura; del paso hacia la tabla = escritura). Del alta de vuelo está el archivo [.bpmn](modelo_de_datos_assets/bpmn-alta-vuelo.bpmn), que se edita en bpmn.io o Camunda Modeler; faltan los de los otros dos.
 
 ### 7.1 Inicio de sesión, bloqueo y creación de sesión
 
@@ -393,10 +560,10 @@ Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la AP
 | **Paso**                                 | **Lee**                                                                                  | **Escribe**                             |
 |------------------------------------------|------------------------------------------------------------------------------------------|-----------------------------------------|
 | **Validar token y rol administrador**    | sessions, users (rol)                                                                    | —                                       |
-| **Insertar vuelo con estado Programado** | airports, airlines, aircraft_types (claves foráneas y disparadores de catálogos activos) | flights (estado por defecto Programado) |
-| **Registrar auditoría y responder**      | —                                                                                        | audit_log                               |
+| **Insertar vuelo con estado Programado** | airports, airlines, aircraft_types (claves foráneas y disparadores de catálogos activos) | flights (estado por defecto Programado); flight_history (evento inicial, por disparador) |
+| **Crear confirmación y notificación, registrar auditoría y responder** | —                                                                                        | confirmations (tipo creacion), notifications, audit_log |
 
-*El alta no genera historial: el historial nace con el primer cambio de estado, horario o aeronave (como en la v0.3). El 409 corresponde a operation_id duplicado; las demás restricciones violadas devuelven 422.*
+*El historial incluye el evento inicial (P-02): el disparador registra el valor previo nulo y el nuevo Programado, con el autor y la fecha del alta. La API crea la confirmación del alta. El 409 corresponde a operation_id duplicado; las demás restricciones violadas devuelven 400.*
 
 ### 7.3 Cambio de estado de un vuelo según la matriz de transiciones
 
@@ -408,13 +575,13 @@ Los tres diagramas siguen BPMN 2.0: un pool con dos carriles (el cliente y la AP
 | **Actualizar vuelo (disparadores)**                                    | flights (estado actual)            | flights; flight_history (con motivo)    |
 | **Crear confirmación y notificación, registrar auditoría y responder** | flight_history                     | confirmations, notifications, audit_log |
 
-*Los 409 de la compuerta "terminal o fuera de la matriz" y del rechazo de la base son el mismo resultado visto desde dos capas: la API lo detecta primero y los disparadores lo garantizan aunque la API falle. Si las transiciones a En Horario y Aterrizado generan confirmación y notificación sigue pendiente (P-13).*
+*Los 409 de la compuerta "terminal o fuera de la matriz" y del rechazo de la base son el mismo resultado visto desde dos capas: la API lo detecta primero y los disparadores lo garantizan aunque la API falle. Las transiciones a En Horario y Aterrizado también generan confirmación y notificación, con el tipo `cambio_estado` (GV-47).*
 
 ## 8. Decisiones de diseño
 
 - **Horarios en UTC:** texto ISO 8601 con Z; permite comparar y ordenar con texto y se valida por formato.
 
-- **Historial automático:** el historial se genera con disparadores al cambiar estado, salida, llegada o aeronave; las confirmaciones y notificaciones las crea la API. La aplicación solo informa el autor, la fecha y, si corresponde, el motivo en el mismo UPDATE.
+- **Historial automático:** el historial se genera con disparadores al crear el vuelo (evento inicial Programado, P-02) y al cambiar estado, salida, llegada o aeronave; las confirmaciones y notificaciones las crea la API. La aplicación informa la revisión, el autor, la fecha y, si corresponde, el motivo en el mismo UPDATE.
 
 - **Claves foráneas:** en SQLite las claves foráneas se activan por conexión. La aplicación debe ejecutar PRAGMA foreign_keys = ON al abrir la base, y una prueba de API debe comprobarlo.
 
@@ -469,9 +636,9 @@ Se ejecutó db/verificar_modelo.py sobre SQLite 3.45 con la semilla de la v0.3 c
 
 *Estas verificaciones prueban el modelo, no la aplicación. No reemplazan las pruebas funcionales ni de API, que siguen el plan de pruebas.*
 
-### 9.2 Verificaciones de la v0.4
+### 9.2 Verificaciones de la v0.4 y la v0.5
 
-db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a DB-39 sobre schema.sql y seed.sql v0.4: **46 de 46 correctas** en SQLite 3.45. Se ajustaron algunos casos de la v0.1 al modelo nuevo (por ejemplo, DB-P2 ahora informa el motivo del retraso y DB-15 a DB-17 usan un hash bcrypt válido, para probar la regla que cada caso declara).
+`python tests/db/verificar_modelo.py` ejecuta DB-P1 a DB-P6 y DB-01 a DB-65 sobre el esquema y la semilla v0.5: **81 de 81 correctas**. También corre en CI. Los casos de la v0.4 conservan su número y su intención, con datos del catálogo aprobado. DB-11 ahora comprueba la revisión en lugar de la fecha.
 
 | **ID**    | **Verificación**                                                                                       | **Requisito**                   |
 |-----------|--------------------------------------------------------------------------------------------------------|---------------------------------|
@@ -488,45 +655,61 @@ db/verificar_modelo.py v0.4 ejecuta las verificaciones DB-P1 a DB-P6 y DB-01 a D
 | **DB-37** | failed_attempts fuera del rango 0 a 5 se rechaza                                                       | AUT-02                          |
 | **DB-38** | token_hash duplicado se rechaza                                                                        | AUT-03                          |
 | **DB-39** | Un hash de contraseña que no es bcrypt (SHA-256) se rechaza                                            | AUT-01                          |
+| **DB-40** | El alta registra el evento inicial Programado, con valor previo nulo y autor y fecha del alta | P-02, GV-53, RF-AER-10 |
+| **DB-41** | La semilla coincide con mocks/db.seed.json | P-08, P-09, P-11, R-11 |
+| **DB-42a a DB-42f** | Identificador en minúsculas, corto, largo, sin guion, con otro prefijo o con espacios se rechaza | P-06, GV-35 |
+| **DB-43** | El prefijo no coincide con la aerolínea | P-06, GV-35 |
+| **DB-44** | Cambiar el identificador de un vuelo | P-06 |
+| **DB-45** | Ruta SCSN a SCVM, sin SCTB ni SCLC | P-08, GV-29 |
+| **DB-46** | Las 10 rutas aprobadas se aceptan | P-08, GV-29 |
+| **DB-47** | Un segundo retraso guarda su motivo y sus horarios | GV-47 |
+| **DB-48** | Segundo retraso con salida anterior a la vigente | GV-47 |
+| **DB-49** | Volver a Retrasado sin un motivo nuevo | CA-03, GV-47 |
+| **DB-50** | El motivo opcional de una cancelación queda en el historial | GV-53 |
+| **DB-51** | Cambiar la aeronave de un vuelo Cancelado | GV-47 |
+| **DB-52** | Motivo en una modificación que no es retraso ni cambio de estado | GV-53 |
+| **DB-53** | Dos operaciones en el mismo segundo son eventos distintos | GV-53 |
+| **DB-54** | Avanzar la revisión sin cambiar nada | GV-53 |
+| **DB-55** | Desactivar un modelo con vuelos vigentes | RN-AER-01 |
+| **DB-56** | Cada operación admite su confirmación, también En Horario y Aterrizado | GV-53, P-13 |
+| **DB-57a** | Dos confirmaciones de una misma operación | GV-53 |
+| **DB-57b** | Una confirmación por campo en lugar de una por operación | GV-53 |
+| **DB-57c** | Confirmación con el historial de otro vuelo | GV-53 |
+| **DB-58a** | La auditoría guarda resultado y motivo del rechazo | GV-53 |
+| **DB-58b** | Auditoría sin resultado | GV-53 |
+| **DB-58c** | Auditoría de éxito con motivo de rechazo | GV-53 |
+| **DB-59** | Usuario sin nombre completo | GV-23 |
+| **DB-60** | Alta con un estado distinto de Programado | Estado inicial |
+| **DB-61** | Cambiar la aerolínea sin que coincida el prefijo | P-06 |
+| **DB-62** | Cambiar el destino por otro permitido, de SCTB-SCVM a SCTB-SCSN | GV-49 |
+| **DB-63** | Cambiar a un modelo de aeronave inactivo | RN-AER-01 |
+| **DB-64** | Desactivar una aerolínea con vuelos vigentes | RN-AER-01 |
+| **DB-65** | Cambiar el origen por otro permitido, de SCTB-SCVM a SCLC-SCVM | GV-49 |
 
 *DB-38 se acompaña de DB-38a (creación de una sesión válida). Los casos de autenticación AU-01 a AU-15 dependen de la API y siguen pendientes (sección 4.3).*
 
-## 10. Supuestos y pendientes
+## 10. Decisiones y pendientes
 
-- **P-03 (cerrado):** estados y transiciones según la matriz entregada: 5 estados y 9 transiciones válidas. Falta que el PO la apruebe junto con este documento.
+### Cerrado por el PO
 
-- **P-12 (nuevo):** formatos, longitudes y parámetros de autenticación propuestos por QA (contraseña de 10 a 64, 5 intentos, 15 minutos de bloqueo, sesión de 30 minutos con tope de 8 horas).
+| **Tema** | **Decisión** | **Origen** |
+|---|---|---|
+| **P-02** | Confirmación visual y bitácora en SQLite. Notificación simulada, sin correo real. El historial incluye la creación | GV-53 |
+| **P-03** | 5 estados y 9 transiciones válidas | GV-47 |
+| **P-04** | Solo un administrador crea usuarios; no hay autorregistro (28/12/2026) | GV-23 |
+| **P-06** | Identificador `AND-104`, único aunque cambien la fecha o la ruta | GV-35 |
+| **P-08** | Toda ruta incluye SCTB o SCLC | GV-29 |
+| **P-09** | SCTB, SCLC, SCSN y SCVM activos; SCF9 inactivo. Todos en `America/Santiago` | GV-29 |
+| **P-11** | Modelo de aeronave opcional, sin matrículas | GV-29 |
+| **P-12** | Contraseña, bloqueo y sesión de la sección 4 | GV-79 |
+| **P-13** | Se admite un segundo retraso. Los estados terminales bloquean también la aeronave. En Horario y Aterrizado generan confirmación. Todos los cambios de estado son manuales, del administrador | GV-47 |
 
-- **P-13 (nuevo):** la matriz no cubre (a) retrasar de nuevo un vuelo ya Retrasado con otro horario; (b) si el bloqueo de estados terminales alcanza también al cambio de aeronave; (c) si las transiciones a En Horario y Aterrizado generan confirmación y notificación; (d) quién pasa un vuelo a En Horario o Aterrizado (administrador por API o por reloj).
+### Pendiente
 
-- **P-06:** formato del identificador de operación; hoy solo se exige 3 a 20 caracteres alfanuméricos con guion, único.
+- **Revisión de Mariela Hurtado** de los cambios de la v0.5, en especial la columna `revision` y el tipo de nodo `destino`.
+- **Diagramas editables** de inicio de sesión y de cambio de estado (`.bpmn`), que no están en el repositorio.
+- **API:** implementar acceso, bloqueo, sesión y vuelos sobre este modelo, y ejecutar los casos AU-01 a AU-15.
 
-- **P-02:** canal de notificación simulada; se usa "bitacora" como valor provisional.
+### Al cambiar el esquema
 
-- **P-11:** si la aeronave es obligatoria en cada vuelo y si se registran matrículas; hoy es opcional y solo se guarda el modelo.
-
-- **P-08:** regla de rutas con SCTB y SCLC (por ejemplo, si todo vuelo debe tocar uno de los dos); el modelo no la impone todavía y el validador de la semilla solo avisa.
-
-- **P-09:** lista de destinos ficticios (SCF1 a SCF5) y sus zonas horarias, propuesta por QA.
-
-- **P-04:** si el rol Consulta se autorregistra o lo crea un administrador; el modelo admite ambos y la política de contraseña aplica igual en los dos casos.
-
-- **Supuestos:** la llegada es posterior a la salida; no se programa con catálogos inactivos; no se desactivan catálogos con vuelos vigentes; el nuevo horario de un retraso es posterior al vigente. Deben confirmarse con el PO.
-
-- **Semilla:** los aeródromos QA1 a QA8 pasan a SCTB, SCLC y SCF1 a SCF6 (SCF6 queda inactivo para pruebas), con tipo de nodo; se pierde la equivalencia con mock/db.seed.json. Las contraseñas de prueba son nuevas (las originales no se pudieron recuperar desde el hash SHA-256).
-
-- **Reglas operacionales:** la captura entregada muestra tres reglas (estado inicial, estados terminales, Retrasado y Cancelado). Si el texto original tiene más, se agregan a la sección 5.2.
-
-## 11. Próximos pasos
-
-- Aprobar el modelo con el PO, junto con los supuestos y los pendientes P-12 y P-13.
-
-- Reemplazar db/schema.sql, db/seed.sql y db/verificar_modelo.py por las versiones 0.4 y ejecutar el verificador en el repositorio.
-
-- Implementar en la API el bloqueo, la sesión y los códigos 401, 403, 409, 422 y 423, y ejecutar los casos AU-01 a AU-15.
-
-- Ajustar el backlog: vincular la historia técnica de persistencia SQLite del Sprint 1 con las historias de autenticación y de cambio de estado.
-
-- Derivar casos de prueba de integridad a partir de las verificaciones DB-01 a DB-19 y de los casos AU.
-
-- Definir cómo se reinicia la base entre ejecuciones (reconstruir desde schema.sql y seed.sql).
+No hay migraciones. Un cambio de `schema.sql` aumenta `PRAGMA user_version` y obliga a restaurar cada base, lo que borra sus datos. Ver la [guía de despliegue](../despliegue.md).

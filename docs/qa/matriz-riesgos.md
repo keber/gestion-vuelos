@@ -2,8 +2,8 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Versión | 1.3, aprobada por el PO; puntajes por validar con el equipo |
-| Fecha | 28 de diciembre de 2026 |
+| Versión | 1.5, aprobada por el PO; puntajes por validar con el equipo |
+| Fecha | 29 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
 | Relacionado | [Plan de pruebas](plan-de-pruebas.md) |
@@ -27,17 +27,17 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | ID | Tipo | Riesgo | Señal actual | P | I | Nivel |
 | --- | --- | --- | --- | --- | --- | --- |
 | R-04 | Proyecto | El desarrollo del simulador consume el tiempo de las pruebas | La API solo expone `/api/health` y las tareas de backend del Sprint 1 siguen por hacer | 3 | 3 | **9 Alto** |
-| R-08 | Proyecto | Frontend, API y base se integran tarde y aparecen diferencias al final | El frontend usa datos en memoria y el esquema v0.4 difiere del contrato | 3 | 3 | **9 Alto** |
-| R-09 | Producto | El historial queda incompleto y no permite reconstruir un cambio (RN-AER-04, RF-AER-10) | El esquema v0.4 no registra la creación ni agrupa los cambios de una operación | 3 | 3 | **9 Alto** |
-| R-06 | Producto | Se crean operaciones duplicadas (RN-AER-03) | La base acepta `AND-104` y `and-104` como vuelos distintos | 3 | 3 | **9 Alto** |
+| R-08 | Proyecto | Frontend, API y base se integran tarde y aparecen diferencias al final | El modelo v0.5 ya sigue el contrato, pero el frontend usa datos en memoria y la API todavía no expone vuelos ni catálogos | 3 | 3 | **9 Alto** |
+| R-09 | Producto | El historial queda incompleto y no permite reconstruir un cambio (RN-AER-04, RF-AER-10) | El modelo v0.5 registra la creación y agrupa los cambios de cada operación. Falta la API, que debe exigir motivo en un segundo retraso | 2 | 3 | **6 Alto** |
+| R-06 | Producto | Se crean operaciones duplicadas (RN-AER-03) | La base ya rechaza `and-104` y los repetidos. Falta que la API normalice el identificador y responda 409 | 2 | 3 | **6 Alto** |
 | R-01 | Proyecto | El alcance deriva hacia un sistema de seguimiento tipo AirNav | Registrado en el reporte de brecha de alcance | 2 | 3 | **6 Alto** |
 | R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y la hora local del aeródromo (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
 | R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
-| R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla usa QAA, SCF1 y `OP-0001`, no AND, SCF9 y `AND-104` | 3 | 2 | **6 Alto** |
-| R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | El esquema v0.4 no impone la regla de rutas y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
+| R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | La base ya valida rutas y catálogos activos. Falta que la API responda 400, y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
 | R-18 | Producto | Se exponen contraseñas o tokens, o alguien usa una cuenta o sesión que no le corresponde (P-12) | El acceso del frontend es simulado y la API todavía no tiene bloqueo ni vencimiento de sesión | 2 | 3 | **6 Alto** |
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
-| R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | Un vuelo en estado final todavía permite cambiar el modelo de aeronave | 2 | 2 | 4 Medio |
+| R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla ya sigue el catálogo y CI comprueba que coincida con el mock. El frontend todavía usa aerolíneas de ejemplo | 2 | 2 | 4 Medio |
+| R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | La base ya bloquea las 11 transiciones prohibidas y todo cambio en un estado final. Falta que la API responda 409 | 2 | 2 | 4 Medio |
 | R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
 | R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
 | R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |
@@ -48,16 +48,16 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | --- | --- | --- | --- |
 | R-04 | Priorizar el flujo mínimo: acceso, programar y consultar. Mover lo demás si no cabe. Diseñar los casos con el contrato, sin esperar la API | Revisión de carga en cada planificación | Scrum Master |
 | R-08 | Usar `contracts/openapi.yaml` como única referencia y conectar frontend y API desde el primer endpoint | Pruebas de API contra el contrato y humo E2E en `dev` | Backend y Frontend |
-| R-09 | Alinear el esquema con el contrato en GV-62 | Crear, retrasar dos veces y cancelar: revisar autor, fecha UTC, valor previo, valor nuevo y motivo | Backend y QA Manual |
-| R-06 | Normalizar el identificador en la API y hacer que la restricción de la base no distinga mayúsculas | Repetir con mayúsculas, minúsculas, espacios, otra fecha y otra ruta: 409 y un solo registro | Backend y QA Automatizador |
+| R-09 | Registrar cada operación desde la API con autor, fecha y motivo. El esquema quedó alineado con el contrato en GV-62 | Crear, retrasar dos veces y cancelar: revisar autor, fecha UTC, valor previo, valor nuevo y motivo | Backend y QA Manual |
+| R-06 | Normalizar el identificador en la API. La base ya exige el formato `AND-104` y su unicidad | Repetir con mayúsculas, minúsculas, espacios, otra fecha y otra ruta: 409 y un solo registro | Backend y QA Automatizador |
 | R-01 | Alcance limitado a RF y RN. Lo nuevo pasa por control de cambios | Revisión del backlog en cada planificación | PO |
 | R-07 | Guardar siempre en UTC y mostrar la zona | Vuelos cercanos a medianoche en Chile, llegada al día siguiente y horario sin `Z` | Backend, Frontend y QA Manual |
 | R-10 | Autorizar en la API aunque la interfaz oculte los botones y quitar el selector de rol al conectar el acceso real | Tabla de decisión por rol: 401 sin sesión y 403 con Consulta, también por URL directa | Backend y QA Automatizador |
-| R-11 | Un solo set versionado con el catálogo de P-08, P-09 y P-11 | Validación automática de la semilla en CI | QA Manual y Backend |
 | R-17 | Validar catálogo, extremos y ruta en la API, y ofrecer en el formulario solo registros activos del catálogo aprobado | Las 10 rutas permitidas responden 201. Códigos inexistentes o inactivos, extremos iguales y SCSN ↔ SCVM responden 400 | Backend, Frontend y QA Manual |
 | R-18 | Aplicar la política P-12 en la API: hash bcrypt, bloqueo, vencimiento y revocación. No registrar contraseñas ni tokens | 423 al quinto fallo, 401 con sesión vencida o cerrada, mismo 401 para toda credencial inválida y búsqueda de datos sensibles en respuestas y registros | Backend y QA Automatizador |
 | R-05 | Ningún caso se aprueba sin su RF o RN | Revisión de la hoja Trazabilidad al cierre de cada sprint | QA Manual |
-| R-12 | Aplicar la matriz de P-03 en la API y en la base | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
+| R-11 | Usar el set de `mocks/db.seed.json` en la semilla y las pruebas, y conectar el frontend con los catálogos de la API | Validación automática de la semilla en CI | QA Manual y Backend |
+| R-12 | Aplicar la matriz de P-03 en la API. La base ya la hace cumplir | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
 | R-14 | Avisar antes de restaurar y exportar las evidencias fuera del entorno | Restaurar `dev` y comparar con la semilla | Backend |
 | R-15 | Una persona revisa cada caso o dato generado y lo registra en el PR | Revisión de casos negativos y coherencia de rutas | QA Manual |
 | R-16 | Medir en cuanto exista la consulta, sin esperar al Sprint 3 | JMeter con el escenario de P-01 | QA Automatizador y Backend |
@@ -73,6 +73,8 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)), y R-18, al diseñar los de E1 ([GV-27](https://tpruebaqa.atlassian.net/browse/GV-27)). Sus puntajes son una propuesta.
 
 ## Seguimiento
+
+**29/12/2026:** con el modelo de datos v0.5 ([PR #30](https://github.com/keber/gestion-vuelos/pull/30)) se actualizaron R-06, R-08, R-09, R-11, R-12 y R-17. R-06 y R-09 bajan de 9 a 6 y R-11, de 6 a 4. Son una propuesta, como los demás puntajes.
 
 La matriz se revisa en cada planificación y revisión de sprint. Un riesgo que se concreta se registra como defecto si afecta al producto, o como bloqueo en Jira si afecta al proyecto.
 
