@@ -42,21 +42,20 @@ export async function crearApp(
         );
       },
     });
-
-    app.setNotFoundHandler((peticion, respuesta) => {
-      const { pathname } = new URL(peticion.url, "http://local");
-      const esPantalla =
-        (peticion.method === "GET" || peticion.method === "HEAD") &&
-        pathname !== "/api" &&
-        !pathname.startsWith("/api/") &&
-        !path.extname(pathname);
-      // Las rutas de pantallas las resuelve el router del frontend.
-      if (esPantalla) return respuesta.sendFile("index.html");
-      return respuesta
-        .code(404)
-        .send({ statusCode: 404, error: "Not Found", message: "Recurso no encontrado" });
-    });
   }
+
+  app.setNotFoundHandler((peticion, respuesta) => {
+    const ruta = peticion.url.split("?", 1)[0]!;
+    const esPantalla =
+      config.carpetaWeb &&
+      (peticion.method === "GET" || peticion.method === "HEAD") &&
+      ruta !== "/api" &&
+      !ruta.startsWith("/api/") &&
+      !path.extname(ruta);
+    // Las rutas de pantallas las resuelve el router del frontend.
+    if (esPantalla) return respuesta.sendFile("index.html");
+    return respuesta.code(404).send({ code: "not_found", message: "Recurso no encontrado" });
+  });
 
   return app;
 }

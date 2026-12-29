@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Defs_alta" targetNamespace="http://qa.tocToc/gestion-vuelos">
+  <bpmn:dataStore id="DS_sess" name="sessions"/>
+  <bpmn:dataStore id="DS_cat" name="airports, airlines, aircraft_types"/>
+  <bpmn:dataStore id="DS_fl" name="flights"/>
+  <bpmn:dataStore id="DS_hist" name="flight_history"/>
+  <bpmn:dataStore id="DS_conf" name="confirmations, notifications"/>
+  <bpmn:dataStore id="DS_aud" name="audit_log"/>
+  <bpmn:collaboration id="Collab_alta"><bpmn:participant id="Part_alta" name="Simulador de Gestión de Vuelos" processRef="Proc_alta"/></bpmn:collaboration>
+  <bpmn:process id="Proc_alta" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_cli" name="Administrador">
+        <bpmn:flowNodeRef>N_s0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_t0</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_e401</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_e400</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_e409</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_e201</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_api" name="API del simulador">
+        <bpmn:flowNodeRef>N_a1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_g1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_a2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_g2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_a3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_g3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>N_a4</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="N_s0" name="Necesita registrar un vuelo">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="N_t0" name="Enviar datos del vuelo (POST /vuelos)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="N_a1" name="Validar token y rol administrador">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Assoc_1"><bpmn:sourceRef>N_sess</bpmn:sourceRef></bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_g1" name="¿Sesión vigente y rol administrador?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="N_a2" name="Validar campos: formato, longitud y obligatoriedad">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_g2" name="¿Datos válidos?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="N_a3" name="Insertar vuelo con estado Programado; el disparador registra el evento inicial">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+      <bpmn:dataInputAssociation id="Assoc_2"><bpmn:sourceRef>N_cat</bpmn:sourceRef></bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="Assoc_3"><bpmn:targetRef>N_fl</bpmn:targetRef></bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="Assoc_4"><bpmn:targetRef>N_hist</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="N_g3" name="¿La base aceptó el registro?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="N_a4" name="Crear confirmación y notificación, registrar auditoría y responder">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="Assoc_5"><bpmn:targetRef>N_conf</bpmn:targetRef></bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="Assoc_6"><bpmn:targetRef>N_aud</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:endEvent id="N_e401" name="401 sin sesión / 403 sin permiso">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="N_e400" name="400 Datos inválidos">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="N_e409" name="409 operation_id duplicado / 400 otra restricción">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="N_e201" name="201 Vuelo creado">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="N_sess" name="sessions" dataStoreRef="DS_sess"/>
+    <bpmn:dataStoreReference id="N_cat" name="airports, airlines, aircraft_types" dataStoreRef="DS_cat"/>
+    <bpmn:dataStoreReference id="N_fl" name="flights" dataStoreRef="DS_fl"/>
+    <bpmn:dataStoreReference id="N_hist" name="flight_history" dataStoreRef="DS_hist"/>
+    <bpmn:dataStoreReference id="N_conf" name="confirmations, notifications" dataStoreRef="DS_conf"/>
+    <bpmn:dataStoreReference id="N_aud" name="audit_log" dataStoreRef="DS_aud"/>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="N_s0" targetRef="N_t0"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="N_t0" targetRef="N_a1"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="N_a1" targetRef="N_g1"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="N_g1" targetRef="N_a2" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="N_g1" targetRef="N_e401" name="No"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="N_a2" targetRef="N_g2"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="N_g2" targetRef="N_a3" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="N_g2" targetRef="N_e400" name="No"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="N_a3" targetRef="N_g3"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="N_g3" targetRef="N_a4" name="Sí"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="N_g3" targetRef="N_e409" name="No"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="N_a4" targetRef="N_e201"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collab_alta">
+      <bpmndi:BPMNShape id="Part_alta_di" bpmnElement="Part_alta" isHorizontal="true"><dc:Bounds x="0" y="0" width="1290" height="320"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_cli_di" bpmnElement="Lane_cli" isHorizontal="true"><dc:Bounds x="30" y="0" width="1260" height="150"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_api_di" bpmnElement="Lane_api" isHorizontal="true"><dc:Bounds x="30" y="150" width="1260" height="170"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_s0_di" bpmnElement="N_s0"><dc:Bounds x="133" y="58" width="34" height="34"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_t0_di" bpmnElement="N_t0"><dc:Bounds x="208" y="40" width="124" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_a1_di" bpmnElement="N_a1"><dc:Bounds x="208" y="200" width="124" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_g1_di" bpmnElement="N_g1"  isMarkerVisible="true"><dc:Bounds x="397" y="212" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_a2_di" bpmnElement="N_a2"><dc:Bounds x="508" y="200" width="124" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_g2_di" bpmnElement="N_g2"  isMarkerVisible="true"><dc:Bounds x="697" y="212" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_a3_di" bpmnElement="N_a3"><dc:Bounds x="804" y="193" width="132" height="84"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_g3_di" bpmnElement="N_g3"  isMarkerVisible="true"><dc:Bounds x="997" y="212" width="46" height="46"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_a4_di" bpmnElement="N_a4"><dc:Bounds x="1104" y="191" width="132" height="88"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_e401_di" bpmnElement="N_e401"><dc:Bounds x="403" y="58" width="34" height="34"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_e400_di" bpmnElement="N_e400"><dc:Bounds x="703" y="58" width="34" height="34"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_e409_di" bpmnElement="N_e409"><dc:Bounds x="1003" y="58" width="34" height="34"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_e201_di" bpmnElement="N_e201"><dc:Bounds x="1153" y="58" width="34" height="34"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_sess_di" bpmnElement="N_sess"><dc:Bounds x="228" y="370" width="84" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_cat_di" bpmnElement="N_cat"><dc:Bounds x="620" y="370" width="120" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_fl_di" bpmnElement="N_fl"><dc:Bounds x="768" y="370" width="84" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_hist_di" bpmnElement="N_hist"><dc:Bounds x="888" y="370" width="84" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_conf_di" bpmnElement="N_conf"><dc:Bounds x="1030" y="370" width="120" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N_aud_di" bpmnElement="N_aud"><dc:Bounds x="1188" y="370" width="84" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="167" y="75"/><di:waypoint x="208" y="75"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="270" y="110"/><di:waypoint x="270" y="200"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="332" y="235"/><di:waypoint x="397" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="443" y="235"/><di:waypoint x="508" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="420" y="212"/><di:waypoint x="420" y="92"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="632" y="235"/><di:waypoint x="697" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="743" y="235"/><di:waypoint x="804" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="720" y="212"/><di:waypoint x="720" y="92"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="936" y="235"/><di:waypoint x="997" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10"><di:waypoint x="1043" y="235"/><di:waypoint x="1104" y="235"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11"><di:waypoint x="1020" y="212"/><di:waypoint x="1020" y="92"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><di:waypoint x="1170" y="191"/><di:waypoint x="1170" y="92"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_1_di" bpmnElement="Assoc_1"><di:waypoint x="270" y="370"/><di:waypoint x="270" y="270"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_2_di" bpmnElement="Assoc_2"><di:waypoint x="680" y="370"/><di:waypoint x="680" y="323"/><di:waypoint x="830" y="323"/><di:waypoint x="830" y="277"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_3_di" bpmnElement="Assoc_3"><di:waypoint x="860" y="277"/><di:waypoint x="860" y="335"/><di:waypoint x="810" y="335"/><di:waypoint x="810" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_4_di" bpmnElement="Assoc_4"><di:waypoint x="900" y="277"/><di:waypoint x="900" y="350"/><di:waypoint x="930" y="350"/><di:waypoint x="930" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_5_di" bpmnElement="Assoc_5"><di:waypoint x="1140" y="279"/><di:waypoint x="1140" y="335"/><di:waypoint x="1090" y="335"/><di:waypoint x="1090" y="370"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_6_di" bpmnElement="Assoc_6"><di:waypoint x="1200" y="279"/><di:waypoint x="1200" y="350"/><di:waypoint x="1230" y="350"/><di:waypoint x="1230" y="370"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

@@ -27,6 +27,10 @@ Lee primero `qa/00-standards/casos-de-prueba.md`: contiene la regla de cobertura
 6. **Elige dónde probarlo.** Prefiere la API para reglas, códigos y permisos. Usa E2E para flujos completos y lo que solo se ve en la interfaz. Deja manual lo exploratorio o de criterio visual.
 7. **Revisa la cobertura.** Compara con el piso de la épica y con lo que exige el nivel de riesgo. Si el riesgo pide más que el piso, agrega los casos.
 
+8. **Valida** con `node qa/scripts/validar-casos.mjs`.
+
+Antes de diseñar, revisa los adjuntos y comentarios de la historia en Jira: puede haber casos ya escritos. Consérvalos con su número y actualízalos.
+
 ## Señales de que sobra un caso
 
 - Cambia solo un dato que recorre la misma regla.

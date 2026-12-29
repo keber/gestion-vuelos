@@ -7,7 +7,7 @@ import bcrypt from "bcryptjs";
 const CARPETA_SQL = path.join(import.meta.dirname, "../../db");
 
 /** Debe coincidir con PRAGMA user_version de db/schema.sql. */
-export const VERSION_ESQUEMA = 4;
+export const VERSION_ESQUEMA = 5;
 
 /** Abre la base y, si todavía no existe, la crea con el esquema y la semilla. */
 export function abrirBase(ruta: string, claveAdmin?: string): DatabaseSync {
