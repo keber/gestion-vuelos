@@ -82,7 +82,7 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
 
   const salud = await app.inject("/api/health");
   assert.equal(salud.statusCode, 200);
-  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 4 });
+  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 5 });
 
   for (const ruta of ["/", "/vuelo/3?x=1"]) {
     const pagina = await app.inject(ruta);
@@ -97,6 +97,6 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
   for (const ruta of ["/api/no-existe", "/api", "/assets/falta.js"]) {
     const falta = await app.inject(ruta);
     assert.equal(falta.statusCode, 404, ruta);
-    assert.equal(falta.json().statusCode, 404);
+    assert.deepEqual(falta.json(), { code: "not_found", message: "Recurso no encontrado" });
   }
 });
