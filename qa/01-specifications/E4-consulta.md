@@ -5,7 +5,7 @@
 | Requisitos | RF-AER-03, RF-AER-04 y RN-AER-06. También RN-AER-05, porque Consulta solo lee |
 | Decisiones | P-01 (carga), P-11 (aeronave), [GV-41](https://tpruebaqa.atlassian.net/browse/GV-41) (búsqueda y orden) y [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36) (horarios) |
 | Historias | [GV-43](https://tpruebaqa.atlassian.net/browse/GV-43) (pantalla), [GV-44](https://tpruebaqa.atlassian.net/browse/GV-44) (servicio), [GV-45](https://tpruebaqa.atlassian.net/browse/GV-45) y [GV-46](https://tpruebaqa.atlassian.net/browse/GV-46) (pruebas) |
-| Riesgos | R-07 (horarios, 6), R-10 (permisos, 6) y R-16 (tiempo de respuesta, 3) |
+| Riesgos | R-07 (horarios, 6), R-10 (permisos, 6), R-19 (resultados incorrectos, 4) y R-16 (tiempo de respuesta, 3) |
 | Contrato | `GET /vuelos`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
 | Casos | CP-050 a CP-065 |
 
@@ -87,7 +87,3 @@ Su duda sobre el filtro de aeródromo está resuelta en GV-41: busca en origen y
 
 - **API:** `GET /vuelos` no está implementado. Todos los casos quedan en `PENDING-CODE`. El mock sí responde a los filtros y sirve para preparar las pruebas.
 - **Pantalla (GV-43, "En Prueba"):** no tiene filtro por aerolínea, abre con los vuelos de hoy, no permite quitar la fecha y solo ofrece SCTB y SCLC como aeródromos. Tampoco muestra la llegada, usa otro texto cuando no hay resultados e ignora sin avisar un filtro inválido en la dirección.
-
-## Pendiente para el PO
-
-**Falta un riesgo en la matriz** para una consulta que omite vuelos o muestra otros. 10 de los 16 casos quedaron sin riesgo asociado y usan la prioridad de la épica, Alta.

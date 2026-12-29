@@ -41,7 +41,7 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 | E1 | Usuarios, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10, R-18 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
 | E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
-| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
+| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16, R-19 | Alta | 5 |
 | E5 | Modificación, retraso, cancelación y estados | RF-AER-07, 08; RN-AER-05, 07 | R-12 | Alta | 5 |
 | E6 | Confirmaciones, historial y auditoría | RF-AER-09, 10; RN-AER-04, 07 | R-09 | Alta | 3 |
 | E8 | Panel administrativo | RF-AER-07, 08; RN-AER-05 | R-10 | Media | 2 |
