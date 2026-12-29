@@ -22,6 +22,7 @@ Todos son opcionales y se suman: un vuelo aparece si cumple cada uno.
 | Estado (`status`) | Uno de los cinco | CP-053 |
 | Combinados | Deben cumplirse todos | CP-054 |
 | Sin filtros | Todos los vuelos, incluidos los cancelados | CP-055 |
+| Al abrir la pantalla | Sin filtros: se ven todos los vuelos (PO, 29/12/2026). El panel administrativo es distinto: abre con los de hoy (GV-65) y se prueba en E8 | CP-055 |
 | Valor inválido o que no está en el catálogo | 400, con el filtro que falla. Los demás se conservan | CP-057, 058 |
 | Código inactivo | Se puede consultar | CP-056 |
 
@@ -85,9 +86,8 @@ Su duda sobre el filtro de aeródromo está resuelta en GV-41: busca en origen y
 ## Situación al 29 de diciembre de 2026
 
 - **API:** `GET /vuelos` no está implementado. Todos los casos quedan en `PENDING-CODE`. El mock sí responde a los filtros y sirve para preparar las pruebas.
-- **Pantalla (GV-43, "En Prueba"):** no tiene filtro por aerolínea, no permite quitar la fecha y solo ofrece SCTB y SCLC como aeródromos. Tampoco muestra la llegada, usa otro texto cuando no hay resultados e ignora sin avisar un filtro inválido en la dirección.
+- **Pantalla (GV-43, "En Prueba"):** no tiene filtro por aerolínea, abre con los vuelos de hoy, no permite quitar la fecha y solo ofrece SCTB y SCLC como aeródromos. Tampoco muestra la llegada, usa otro texto cuando no hay resultados e ignora sin avisar un filtro inválido en la dirección.
 
-## Pendientes para el PO
+## Pendiente para el PO
 
-1. **¿Qué muestra la pantalla al abrirla?** GV-41 dice que sin filtros aparecen todos los vuelos. GV-65 pide partir con los de hoy, pero solo para el panel administrativo. La maqueta usa "hoy" para todos. Con los datos iniciales, que son de noviembre de 2026, la pantalla se abriría vacía. CP-055 solo comprueba qué pasa al quitar los filtros.
-2. **Falta un riesgo en la matriz** para una consulta que omite vuelos o muestra otros. 10 de los 16 casos quedaron sin riesgo asociado y usan la prioridad de la épica, Alta.
+**Falta un riesgo en la matriz** para una consulta que omite vuelos o muestra otros. 10 de los 16 casos quedaron sin riesgo asociado y usan la prioridad de la épica, Alta.
