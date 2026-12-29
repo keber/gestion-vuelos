@@ -943,6 +943,9 @@ components:
           type: string
           description: |
             Identificador estable para el cliente. `internal_error` acompaña a un 500 inesperado, que puede ocurrir en cualquier ruta.
+
+            En las rutas que reciben un cuerpo, `payload_too_large` acompaña a un 413 si supera 1 MiB y `unsupported_media_type` a un 415 si su tipo de contenido no está admitido. El cuerpo se envía como `application/json`.
+            Se comprueban después de la sesión y el rol, y antes de validar los campos.
           enum:
             - validation_error
             - invalid_credentials
@@ -955,6 +958,8 @@ components:
             - invalid_transition
             - terminal_status
             - catalog_in_use
+            - payload_too_large
+            - unsupported_media_type
             - internal_error
         message: { type: string, description: Texto en español que se puede mostrar al usuario. }
         errors:
