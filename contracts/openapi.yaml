@@ -47,7 +47,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Salud" }
-              example: { estado: ok, entorno: dev, version: 2cb6f50b1353ebbd2da86feb3d30d743af1bcb80, esquema: 4 }
+              example: { estado: ok, entorno: dev, version: 2cb6f50b1353ebbd2da86feb3d30d743af1bcb80, esquema: 5 }
 
   /restauracion:
     post:
