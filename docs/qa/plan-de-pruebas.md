@@ -18,6 +18,8 @@ Define qué se prueba en el simulador, cómo, con qué datos y con qué criterio
 
 **No se prueba:** seguimiento en tiempo real, mapas, integraciones con sistemas reales, ventas, tripulaciones, mantenimiento, matrículas de aeronaves ni funciones de IA en el producto (P-07).
 
+**Exclusión declarada por el PO (28/12/2026):** programar un vuelo con salida en el pasado. Ninguna fuente define si debe aceptarse o rechazarse, así que no se prueba y ninguno de los dos comportamientos se registra como defecto. Si se define una regla, se agrega el caso ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)).
+
 Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los nombres y códigos de los aeródromos son reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10).
 
 ## 2. Objetivos de calidad
@@ -36,7 +38,7 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 | --- | --- | --- | --- | --- | --- |
 | E1 | Registro, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
-| E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07 | Alta | 7 |
+| E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
 | E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
 | E5 | Modificación, retraso, cancelación y estados | RF-AER-07, 08; RN-AER-05, 07 | R-12 | Alta | 5 |
 | E6 | Confirmaciones, historial y auditoría | RF-AER-09, 10; RN-AER-04, 07 | R-09 | Alta | 3 |
@@ -58,6 +60,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
 | Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso | GV-47 |
 | Consulta | Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
+| Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 
@@ -88,7 +91,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Criterio | Prueba |
 | --- | --- |
 | CA-01 | Administrador registra `AND-104` de SCLC a SCTB: 201 y queda guardado. Repetirlo: 409 |
-| CA-02 | Consulta filtra Llegadas SCTB por fecha, aerolínea o estado: resultados en 3 s o menos, con hora UTC y de Chile, sin botón de edición |
+| CA-02 | Consulta filtra Llegadas SCTB por fecha, aerolínea o estado: resultados en 3 s o menos, con hora UTC y hora local del aeródromo, sin botón de edición |
 | CA-03 | Administrador retrasa `AND-104` con motivo: confirmación visual e historial con autor, fecha UTC, estado previo y nuevo |
 
 ### Performance
@@ -133,7 +136,7 @@ El set debe seguir el catálogo aprobado (P-08, P-09 y P-11):
 
 **Brechas actuales:**
 
-- `backend/db/seed.sql` todavía usa códigos anteriores al catálogo aprobado. Se corrige con [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62).
+- La semilla de la API ya sigue el catálogo aprobado, pero el frontend todavía usa catálogos de ejemplo. Se corrige al conectarlo con la API.
 - El set adjunto en GV-21 cubre los cuatro aeródromos, pero no trae usuarios ni casos negativos, y usa un correo `@dgac.cl`. El mock de GV-20 lo incorpora al repositorio con usuarios y autores ficticios.
 
 **Reinicio:** en local, `npm --prefix mocks run reset` para el mock y `npm --prefix backend run db:restaurar` para la API. En `dev` y `qa` lo ejecuta quien administra el servidor ([guía](../despliegue.md#datos)).
@@ -184,7 +187,7 @@ La matriz de riesgos y este plan se entregan después de las fechas previstas pa
 
 ## 11. Riesgos
 
-Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md). Los de nivel 9 son: poco tiempo para probar (R-04), integración tardía (R-08), historial incompleto (R-09) y operaciones duplicadas (R-06).
+Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md). Los de nivel 9 son: poco tiempo para probar (R-04) e integración tardía (R-08).
 
 ## 12. Decisiones del PO
 
@@ -193,6 +196,8 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Mock | JSON Server, porque es el que nombran el criterio de GV-20 y los documentos del curso | 27/12/2026 |
 | Performance | JMeter | 28/12/2026 |
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
+| Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
+| Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
 ## 13. Cambios respecto de la versión 0.1

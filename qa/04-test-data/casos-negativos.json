@@ -11,8 +11,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCZZ",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -32,8 +32,8 @@
       "airline_code": "AND",
       "origin_code": "SCTB",
       "destination_code": "SCF9",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -53,8 +53,8 @@
       "airline_code": "AND",
       "origin_code": "SCSN",
       "destination_code": "SCVM",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -74,8 +74,8 @@
       "airline_code": "AND",
       "origin_code": "SCVM",
       "destination_code": "SCSN",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -95,8 +95,8 @@
       "airline_code": "AND",
       "origin_code": "SCTB",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -116,8 +116,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 409,
@@ -137,8 +137,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 409,
@@ -158,8 +158,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -179,7 +179,7 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -199,8 +199,8 @@
       "airline_code": "AND",
       "origin_code": "",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -220,8 +220,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T12:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T12:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -241,8 +241,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00",
-      "arrival_utc": "2026-12-28T14:00:00Z"
+      "departure_utc": "2027-03-15T13:00:00",
+      "arrival_utc": "2027-03-15T14:00:00Z"
     },
     "esperado": {
       "status": 400,
@@ -262,8 +262,8 @@
       "airline_code": "AND",
       "origin_code": "SCLC",
       "destination_code": "SCTB",
-      "departure_utc": "2026-12-28T13:00:00Z",
-      "arrival_utc": "2026-12-28T14:00:00Z",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z",
       "aircraft_type_id": 7
     },
     "esperado": {
