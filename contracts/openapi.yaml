@@ -3,7 +3,7 @@ info:
   title: API del simulador de Gestión de Vuelos
   version: 0.1.0
   description: |
-    Contrato que comparten frontend, backend y QA. Todos los datos son ficticios.
+    Contrato que comparten frontend, backend y QA. Los datos son simulados: usan aeródromos y modelos de aeronave reales como referencia, pero no representan operaciones reales.
 
     - Los horarios viajan en UTC con el formato `AAAA-MM-DDThh:mm:ssZ`. Cada aeródromo incluye su zona horaria para mostrar la hora local (RN-AER-06).
     - `operation_id` admite espacios en los extremos y minúsculas al recibirlo, en el cuerpo o en la ruta. Se guarda y se devuelve normalizado: `AND-104`.

@@ -2,7 +2,7 @@
 
 ## Datos
 
-- Solo datos ficticios. Los nombres y códigos de aeródromos son los únicos reales.
+- Solo datos simulados. Los aeródromos y los modelos de aeronave son referencias reales; todo lo operacional es inventado. Ver [qué significa "datos ficticios"](../../docs/datos-simulados.md).
 - Se usa el catálogo aprobado: aerolíneas AND, PSU, CEX y ACW; aeródromos SCTB, SCLC, SCSN y SCVM activos, y SCF9 inactivo.
 - Los correos usan el dominio `simulador.test`.
 - Contraseñas y tokens se leen de variables de entorno. Nunca se escriben en casos, colecciones, reportes ni capturas.
@@ -10,6 +10,7 @@
 ## Vuelos creados por las pruebas
 
 - Los números 900 a 999 quedan reservados para pruebas: `AND-9XX`, `PSU-9XX`, `CEX-9XX` y `ACW-9XX`.
+- Las fechas son futuras respecto de la presentación del proyecto, en febrero de 2027: marzo de 2027 para el horario de verano y julio de 2027 para el de invierno. No uses abril, porque el día 4 cambia la hora.
 - Cada prueba crea los vuelos que necesita y no modifica los de la semilla.
 - No existe un endpoint para borrar vuelos. En local y en CI se parte de una base restaurada en cada ejecución.
 - Una prueba no depende de los datos que dejó otra.
