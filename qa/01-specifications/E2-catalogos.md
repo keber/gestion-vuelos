@@ -1,0 +1,68 @@
+# E2. Catálogos
+
+| Campo | Detalle |
+| --- | --- |
+| Requisitos | RN-AER-01. También RN-AER-05, para los permisos, y RN-AER-06, para la zona horaria |
+| Decisiones | P-08, P-09, P-10, P-11 y GV-29 |
+| Historias | [GV-29](https://tpruebaqa.atlassian.net/browse/GV-29) (catálogo aprobado), [GV-31](https://tpruebaqa.atlassian.net/browse/GV-31) (pantallas), [GV-32](https://tpruebaqa.atlassian.net/browse/GV-32) (servicio), [GV-33](https://tpruebaqa.atlassian.net/browse/GV-33) y [GV-34](https://tpruebaqa.atlassian.net/browse/GV-34) (pruebas) |
+| Riesgos | R-07 (horarios, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-11 (datos, 4) |
+| Contrato | `/aerodromos`, `/aerolineas`, `/modelos-aeronave` y `POST /restauracion`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
+| Casos | CP-097 a CP-106 |
+
+## Catálogo aprobado
+
+Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a propósito, para las pruebas negativas.
+
+| Catálogo | Activos | Inactivos |
+| --- | --- | --- |
+| Aeródromos | SCTB, SCLC, SCSN y SCVM | SCF9 |
+| Aerolíneas | AND, PSU, CEX y ACW | |
+| Modelos | Cessna 208B, Beechcraft King Air, Pilatus PC-12, Piper PA-34, Cessna 172S y Cirrus SR22 | Antonov An-2 |
+
+## Reglas y condiciones
+
+| Regla | Se acepta | Se rechaza | Respuesta | Fuente | Casos |
+| --- | --- | --- | --- | --- | --- |
+| Consulta | Ambos roles, con filtro `active` opcional | Filtro inválido | 400 | Contrato | CP-097 |
+| Código de aeródromo | Tres letras mayúsculas y una letra o dígito | Otro formato, también en minúsculas | 400 | GV-31, contrato | CP-100 |
+| Código de aerolínea | Tres letras mayúsculas | Otro formato, también en minúsculas | 400 | Contrato | CP-100 |
+| Nombres, ciudad y modelo | Dentro del largo del contrato | Fuera de ese largo | 400 | Contrato | CP-100 |
+| Zona horaria | Nombre IANA que existe | Cualquier otro valor | 400 | RN-AER-06, contrato | CP-101 |
+| Sin repetidos | Código o modelo nuevo | Repetido, aunque esté inactivo. En los modelos no se distinguen mayúsculas | 409 `duplicate_value` | GV-32 | CP-099 |
+| Editar | Todo menos el código | Cambiar el código | 400 | Contrato | CP-102 |
+| Registro | Existe | No existe | 404 | GV-59 | CP-102 |
+| Desactivar | Sin vuelos vigentes. No importan los Cancelados ni los Aterrizados | Con vuelos Programados, En Horario o Retrasados | 409 `catalog_in_use` | GV-32, contrato | CP-103, 104 |
+| Registro inactivo | Se conserva en los vuelos y se puede consultar | Usarlo en un vuelo nuevo | 400 | RN-AER-01 | CP-007, 070, 104 |
+| Restaurar los datos | Administrador, fuera de producción | En producción | 404 | Contrato, supuesto por confirmar | CP-106 |
+
+No se borran registros: los que ya no se usan se desactivan.
+
+## Permisos
+
+| Acción | Administrador | Consulta | Sin sesión |
+| --- | --- | --- | --- |
+| Consultar | 200 | 200 | 401 |
+| Crear o editar | 201 o 200 | 403 | 401 |
+| Restaurar los datos | 200 | 403 | 401 |
+
+Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
+
+## Datos
+
+- Los registros de prueba usan los aeródromos SCF1 a SCF8 y SCX_, las aerolíneas LJ_, QA_ y ZQ_, y modelos llamados `Modelo Prueba`. No se agregan al catálogo aprobado.
+- No existe una ruta para borrar un registro. Desaparecen al restaurar los datos; en `qa` conviene usar los menos posibles.
+- CP-106 se ejecuta solo en local.
+
+## Situación al 30 de diciembre de 2026
+
+- **API:** ninguna ruta de catálogos existe (GV-32). Todos los casos quedan en `PENDING-CODE`.
+- **Base de datos:** ya exige el formato, los valores únicos y que no se desactive un registro con vuelos vigentes. No comprueba que la zona horaria exista.
+- **Pantalla (GV-31):** es la de la maqueta. Usa otros catálogos, solo activa y desactiva aerolíneas y aeronaves, no permite crear ni editar, y no hay vista para Consulta.
+
+## Pendientes
+
+| Pregunta | Qué dicen las fuentes | Mientras tanto |
+| --- | --- | --- |
+| ¿Se auditan los cambios en catálogos y la restauración de datos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. Restaurar borra también la auditoría | Ningún caso lo comprueba. El rechazo a Consulta sí se audita (CP-093) |
+| ¿Se quitan los espacios de los extremos en nombres y códigos, o se rechazan? | La base los rechaza. El contrato no lo define. En el motivo y en el identificador del vuelo se quitan | Solo se prueba el modelo formado por espacios |
+| ¿Se puede repetir el nombre de un aeródromo o de una aerolínea? | GV-32 pide que sea único el código. El contrato habla de "código o nombre" | Ningún caso lo comprueba |

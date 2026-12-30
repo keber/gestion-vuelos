@@ -69,4 +69,4 @@ Casos: CP-033 y CP-038 en la API, CP-090 y CP-094.
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿Se auditan los cambios en catálogos y la restauración de datos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. Restaurar borra también la auditoría | Se retoma en E2 |
+| ¿Se auditan los cambios en catálogos y la restauración de datos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. Restaurar borra también la auditoría | Se decide con [E2](E2-catalogos.md) |

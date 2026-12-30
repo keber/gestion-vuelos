@@ -38,7 +38,7 @@ Los comandos leen las instrucciones de [`.github/skills/`](../.github/skills), q
 | --- | --- |
 | Estructura, estándares e instrucciones | Listo |
 | [Playwright](07-automation/e2e/README.md) y su ejecución en CI | Prueba de humo lista |
-| Casos `CP-XXX` | E1, E3, E4, E5 y E6 listas: 96 casos, a la espera de la API. Faltan las demás épicas |
+| Casos `CP-XXX` | E1 a E6 listas: 106 casos, a la espera de la API. Faltan las demás épicas |
 | Validación de casos en CI | Lista |
 | Colección Postman y Newman | Pendiente |
 | Xray | Pendiente |
