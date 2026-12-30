@@ -47,7 +47,7 @@ La prioridad del caso es la del riesgo más alto que cubre: Alta, Media o Baja. 
 | `prioridad` | `Alta`, `Media` o `Baja` |
 | `tipo` | `positivo`, `negativo`, `limite`, `permisos` o `exploratorio` |
 | `origen` | `REQUISITO`, `CONTRATO` u `OBSERVADO` |
-| `automatizacion` | `api`, `e2e`, `api+e2e` o `manual` |
+| `automatizacion` | `api`, `e2e`, `api+e2e`, `performance` o `manual` |
 | `estado` | `borrador`, `listo`, `PENDING-CODE` u `obsoleto` |
 | `xray` | Clave del Test en Jira. Vacío hasta sincronizar |
 

@@ -41,7 +41,7 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 | E1 | Usuarios, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10, R-18 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
 | E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
-| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
+| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16, R-19 | Alta | 5 |
 | E5 | Modificación, retraso, cancelación y estados | RF-AER-07, 08; RN-AER-05, 07 | R-12 | Alta | 5 |
 | E6 | Confirmaciones, historial y auditoría | RF-AER-09, 10; RN-AER-04, 07 | R-09 | Alta | 3 |
 | E8 | Panel administrativo | RF-AER-07, 08; RN-AER-05 | R-10 | Media | 2 |
@@ -61,7 +61,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Aeronave | Opcional; si se indica, el modelo debe estar activo | P-11 |
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
 | Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso | GV-47 |
-| Consulta | Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
+| Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
@@ -200,6 +200,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
 | Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
 | Usuarios | Solo un Administrador crea usuarios; se descarta el autorregistro | 28/12/2026 |
+| Consulta | La pantalla abre con todos los vuelos; el panel administrativo, con los de hoy | 29/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
