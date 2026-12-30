@@ -998,8 +998,8 @@ components:
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
     Motivo:
       type: string
-      minLength: 5
-      maxLength: 200
+      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar.
+      pattern: '^\s*\S[\s\S]{3,198}\S\s*$'
     OperationId:
       type: string
       description: Código de la aerolínea, guion y tres dígitos (P-06). No cambia durante la vida del vuelo.

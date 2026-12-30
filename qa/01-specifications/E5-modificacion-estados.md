@@ -39,6 +39,8 @@ Las transiciones están en el [contrato](../../contracts/openapi.yaml): 9 válid
 | Cancelación | Conserva el vuelo, sus horarios y su historial. Sigue apareciendo en las consultas | | 200 | RN-AER-07 | CP-079 |
 | Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida | 409 | P-03, GV-48 | CP-081 |
 
+**El motivo** se guarda sin espacios en los extremos y su largo se cuenta después de quitarlos (PO, 30/12/2026). Casos: CP-076 y CP-079.
+
 **Toda operación aceptada** genera una confirmación y un solo evento de historial con todos sus cambios (GV-53). **Todo rechazo** deja el vuelo y su historial como estaban (GV-59).
 
 Las notificaciones, la auditoría y el detalle del historial se prueban en E6.
@@ -85,9 +87,3 @@ Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la 
   - Permiten editar vuelos cancelados o aterrizados.
   - Permiten cambiar identificador, aerolínea y ruta, y no dejan quitar el modelo.
   - No muestran la llegada ni la hora UTC.
-
-## Pendientes
-
-| Pregunta | Qué dicen las fuentes | Mientras tanto |
-| --- | --- | --- |
-| ¿Se recorta un motivo con espacios en los extremos o se rechaza? | La base no los admite. El contrato no lo define | Solo se prueba el motivo formado por espacios |
