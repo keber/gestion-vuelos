@@ -1040,7 +1040,7 @@ components:
           minLength: 10
           maxLength: 64
           pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
-          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario, sin distinguir mayúsculas de minúsculas (P-12).
+          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario, sin distinguir mayúsculas de minúsculas (P-12). Tampoco puede superar 72 bytes en UTF-8, el límite de bcrypt; las letras con tilde, la ñ y los emojis ocupan más de un byte.
         role: { type: string, enum: [consulta, administrador] }
     Usuario:
       type: object
