@@ -6,6 +6,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Config } from "./config.ts";
 import { versionEsquema } from "./db/base.ts";
+import { registrarRutasAuth } from "./auth/rutas.ts";
 
 export async function crearApp(
   config: Pick<Config, "entorno" | "version" | "carpetaWeb">,
@@ -13,6 +14,9 @@ export async function crearApp(
   { logger = false } = {},
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger });
+
+  // Registrar las rutas de autenticación y creación de usuarios.
+  registrarRutasAuth(app, db);
 
   app.get("/api/health", (_peticion, respuesta) => {
     // Cada despliegue comprueba aquí qué versión quedó publicada.
@@ -38,21 +42,20 @@ export async function crearApp(
         );
       },
     });
-
-    app.setNotFoundHandler((peticion, respuesta) => {
-      const { pathname } = new URL(peticion.url, "http://local");
-      const esPantalla =
-        (peticion.method === "GET" || peticion.method === "HEAD") &&
-        pathname !== "/api" &&
-        !pathname.startsWith("/api/") &&
-        !path.extname(pathname);
-      // Las rutas de pantallas las resuelve el router del frontend.
-      if (esPantalla) return respuesta.sendFile("index.html");
-      return respuesta
-        .code(404)
-        .send({ statusCode: 404, error: "Not Found", message: "Recurso no encontrado" });
-    });
   }
+
+  app.setNotFoundHandler((peticion, respuesta) => {
+    const ruta = peticion.url.split("?", 1)[0]!;
+    const esPantalla =
+      config.carpetaWeb &&
+      (peticion.method === "GET" || peticion.method === "HEAD") &&
+      ruta !== "/api" &&
+      !ruta.startsWith("/api/") &&
+      !path.extname(ruta);
+    // Las rutas de pantallas las resuelve el router del frontend.
+    if (esPantalla) return respuesta.sendFile("index.html");
+    return respuesta.code(404).send({ code: "not_found", message: "Recurso no encontrado" });
+  });
 
   return app;
 }

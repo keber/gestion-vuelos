@@ -10,7 +10,22 @@ Estas convenciones se aplican a las contribuciones nuevas; no se reescribe el hi
 - `feature/GV-XX-descripcion-corta`: una rama por tarea Jira.
 - `fix/GV-XX-descripcion-corta`: corrección de un defecto vinculado a una tarea Jira.
 
+La rama `qa` comparte nombre con la carpeta `qa/`. Usa `git switch qa` y `origin/qa` para referirte a la rama.
+
 Flujo de promoción: `develop → qa → main`. GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
+
+### Borrado de ramas
+
+Al integrar un PR, GitHub borra automáticamente su rama de origen. `main`, `qa` y `develop` se conservan porque un ruleset impide borrarlas.
+
+| Configuración | Dónde se administra |
+|---|---|
+| Protección contra el borrado (`deletion = true`) | Terraform, en `infra/github/main.tf` |
+| *Automatically delete head branches* | A mano, en *Settings → General → Pull Requests* de GitHub |
+
+No quites la protección mientras el borrado automático esté activado: al promover `develop → qa` o `qa → main`, GitHub también borraría `develop` o `qa`.
+
+Si una rama se borró antes de tiempo, se recupera con *Restore branch* en su PR. En tu copia local, `git fetch --prune` quita las referencias a ramas remotas ya borradas.
 
 ## Commits
 
@@ -36,8 +51,8 @@ Utiliza la [plantilla de PR](../.github/pull_request_template.md).
 
 ## Versionamiento de escenarios y casos
 
-- Casos en `tests/casos/`, con identificador `CP-XXX`.
-- Cada caso indica su RF/RN y su tarea Jira (`GV-XX`) en el encabezado.
+- Casos en `qa/03-test-cases/`, un archivo por caso, con identificador `CP-XXX`.
+- Cada caso indica su RF/RN, su riesgo y su tarea Jira (`GV-XX`) en el encabezado. Ver [cómo se escriben](../qa/00-standards/casos-de-prueba.md).
 - Los cambios en casos pasan por pull request, igual que el código.
 
 Consulta la [plantilla de reporte de defecto](qa/plantilla-defecto.md) y los [criterios de severidad y prioridad](qa/severidad-prioridad.md).

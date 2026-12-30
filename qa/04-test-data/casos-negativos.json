@@ -1,0 +1,290 @@
+[
+  {
+    "id": "DN-01",
+    "titulo": "Aeródromo inexistente",
+    "requisitos": ["RN-AER-01"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCZZ",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "destination_code"
+    }
+  },
+  {
+    "id": "DN-02",
+    "titulo": "Aeródromo inactivo",
+    "requisitos": ["RN-AER-01", "P-09"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCTB",
+      "destination_code": "SCF9",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "destination_code"
+    }
+  },
+  {
+    "id": "DN-03",
+    "titulo": "Ruta no permitida: SCSN a SCVM",
+    "requisitos": ["P-08"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCSN",
+      "destination_code": "SCVM",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "destination_code"
+    }
+  },
+  {
+    "id": "DN-04",
+    "titulo": "Ruta no permitida: SCVM a SCSN",
+    "requisitos": ["P-08"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCVM",
+      "destination_code": "SCSN",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "destination_code"
+    }
+  },
+  {
+    "id": "DN-05",
+    "titulo": "Origen igual a destino",
+    "requisitos": ["RN-AER-02"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCTB",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "destination_code"
+    }
+  },
+  {
+    "id": "DN-06",
+    "titulo": "Identificador duplicado",
+    "requisitos": ["RF-AER-06", "RN-AER-03"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-101",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 409,
+      "code": "duplicate_operation",
+      "field": "operation_id"
+    }
+  },
+  {
+    "id": "DN-07",
+    "titulo": "Identificador duplicado en minúsculas y con espacios",
+    "requisitos": ["RF-AER-06", "RN-AER-03", "P-06"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": " and-101 ",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 409,
+      "code": "duplicate_operation",
+      "field": "operation_id"
+    }
+  },
+  {
+    "id": "DN-08",
+    "titulo": "Identificador con el prefijo de otra aerolínea",
+    "requisitos": ["P-06"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "PSU-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "operation_id"
+    }
+  },
+  {
+    "id": "DN-09",
+    "titulo": "Campo obligatorio ausente",
+    "requisitos": ["RF-AER-05"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "departure_utc"
+    }
+  },
+  {
+    "id": "DN-10",
+    "titulo": "Campo obligatorio vacío",
+    "requisitos": ["RF-AER-05"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "origin_code"
+    }
+  },
+  {
+    "id": "DN-11",
+    "titulo": "Llegada anterior a la salida",
+    "requisitos": ["RF-AER-05", "P-05"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T12:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "arrival_utc"
+    }
+  },
+  {
+    "id": "DN-12",
+    "titulo": "Horario sin UTC",
+    "requisitos": ["RN-AER-06"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00",
+      "arrival_utc": "2027-03-15T14:00:00Z"
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "departure_utc"
+    }
+  },
+  {
+    "id": "DN-13",
+    "titulo": "Modelo de aeronave inactivo",
+    "requisitos": ["P-11"],
+    "usuario": "admin.qa",
+    "metodo": "POST",
+    "ruta": "/vuelos",
+    "cuerpo": {
+      "operation_id": "AND-104",
+      "airline_code": "AND",
+      "origin_code": "SCLC",
+      "destination_code": "SCTB",
+      "departure_utc": "2027-03-15T13:00:00Z",
+      "arrival_utc": "2027-03-15T14:00:00Z",
+      "aircraft_type_id": 7
+    },
+    "esperado": {
+      "status": 400,
+      "code": "validation_error",
+      "field": "aircraft_type_id"
+    }
+  },
+  {
+    "id": "DN-14",
+    "titulo": "Usuario Consulta intenta modificar un vuelo",
+    "requisitos": ["RF-AER-07", "RN-AER-05"],
+    "usuario": "consulta.uno",
+    "metodo": "PATCH",
+    "ruta": "/vuelos/PSU-215",
+    "cuerpo": {
+      "aircraft_type_id": 1
+    },
+    "esperado": {
+      "status": 403,
+      "code": "forbidden"
+    }
+  }
+]
