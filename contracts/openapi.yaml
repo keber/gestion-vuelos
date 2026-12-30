@@ -829,6 +829,7 @@ paths:
       summary: Consultar la auditoría
       description: |
         Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Las operaciones rechazadas por datos inválidos (400) o por conflicto (409) no se auditan.
         Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
