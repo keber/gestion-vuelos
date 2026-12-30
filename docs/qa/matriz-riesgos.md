@@ -2,7 +2,7 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Versión | 1.4, aprobada por el PO; puntajes por validar con el equipo |
+| Versión | 1.5, aprobada por el PO; puntajes por validar con el equipo |
 | Fecha | 29 de diciembre de 2026 |
 | Hito | Sprint 0, fase "Negocio y riesgos" del curso (semanas 1 y 2) |
 | Tarea | [GV-21](https://tpruebaqa.atlassian.net/browse/GV-21) |
@@ -34,6 +34,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y la hora local del aeródromo (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
 | R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
 | R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | La base ya valida rutas y catálogos activos. Falta que la API responda 400, y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
+| R-18 | Producto | Se exponen contraseñas o tokens, o alguien usa una cuenta o sesión que no le corresponde (P-12) | El acceso del frontend es simulado y la API todavía no tiene bloqueo ni vencimiento de sesión | 2 | 3 | **6 Alto** |
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
 | R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla ya sigue el catálogo y CI comprueba que coincida con el mock. El frontend todavía usa aerolíneas de ejemplo | 2 | 2 | 4 Medio |
 | R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | La base ya bloquea las 11 transiciones prohibidas y todo cambio en un estado final. Falta que la API responda 409 | 2 | 2 | 4 Medio |
@@ -53,6 +54,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-07 | Guardar siempre en UTC y mostrar la zona | Vuelos cercanos a medianoche en Chile, llegada al día siguiente y horario sin `Z` | Backend, Frontend y QA Manual |
 | R-10 | Autorizar en la API aunque la interfaz oculte los botones y quitar el selector de rol al conectar el acceso real | Tabla de decisión por rol: 401 sin sesión y 403 con Consulta, también por URL directa | Backend y QA Automatizador |
 | R-17 | Validar catálogo, extremos y ruta en la API, y ofrecer en el formulario solo registros activos del catálogo aprobado | Las 10 rutas permitidas responden 201. Códigos inexistentes o inactivos, extremos iguales y SCSN ↔ SCVM responden 400 | Backend, Frontend y QA Manual |
+| R-18 | Aplicar la política P-12 en la API: hash bcrypt, bloqueo, vencimiento y revocación. No registrar contraseñas ni tokens | 423 al quinto fallo, 401 con sesión vencida o cerrada, mismo 401 para toda credencial inválida y búsqueda de datos sensibles en respuestas y registros | Backend y QA Automatizador |
 | R-05 | Ningún caso se aprueba sin su RF o RN | Revisión de la hoja Trazabilidad al cierre de cada sprint | QA Manual |
 | R-11 | Usar el set de `mocks/db.seed.json` en la semilla y las pruebas, y conectar el frontend con los catálogos de la API | Validación automática de la semilla en CI | QA Manual y Backend |
 | R-12 | Aplicar la matriz de P-03 en la API. La base ya la hace cumplir | 9 transiciones válidas y 11 prohibidas; editar un vuelo Cancelado y uno Aterrizado: 409 | Backend y QA Manual |
@@ -68,7 +70,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-03 | Carga de referencia sin definir | P-01 cerrada: 20 usuarios, 1.000 vuelos y 2 minutos ([GV-41](https://tpruebaqa.atlassian.net/browse/GV-41)) |
 | R-13 | Se integra código con pruebas fallidas | Desde el 28/12/2026, `develop`, `qa` y `main` exigen las validaciones de frontend, backend, Terraform y humo, sin excepciones por usuario ([PR #26](https://github.com/keber/gestion-vuelos/pull/26)). El [PR #27](https://github.com/keber/gestion-vuelos/pull/27), con una prueba fallida a propósito, quedó bloqueado. Se reabre si se retira una validación o si una suite nueva, como la de API ([GV-64](https://tpruebaqa.atlassian.net/browse/GV-64)), no queda como obligatoria |
 
-Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)); su puntaje es una propuesta.
+Los identificadores R-01 a R-05 se conservan del plan de pruebas v0.1. R-17 se agregó el 28/12/2026, al diseñar los casos de E3 ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)), y R-18, al diseñar los de E1 ([GV-27](https://tpruebaqa.atlassian.net/browse/GV-27)). Sus puntajes son una propuesta.
 
 ## Seguimiento
 
