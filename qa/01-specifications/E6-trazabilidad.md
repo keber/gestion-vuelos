@@ -32,7 +32,8 @@
 | Auditoría de accesos | Ingresos, fallos, bloqueos y cierres de sesión | GV-53, modelo de datos (AUT-06) | CP-092 |
 | Auditoría de permisos | Todo intento administrativo de Consulta queda como rechazo, con su motivo | GV-53 | CP-049, 093 |
 | Rechazos que no se auditan | Datos inválidos (400) y conflictos (409), también al crear usuarios | PO, 30/12/2026 | CP-049, 088 |
-| Auditoría de la restauración | Queda un evento `seed_restore`, con quién la hizo en `entity_id` | PO, 30/12/2026 (GV-60) | CP-106 |
+| Auditoría de la restauración | Queda un evento `seed_restore`, con quién la hizo en `entity_id` | PO, 30/12/2026 (GV-60) | CP-106 (E2) |
+| Cambios en catálogos | No se auditan en el MVP | PO, 30/12/2026 ([GV-93](https://tpruebaqa.atlassian.net/browse/GV-93)) | |
 | Auditoría de usuarios | Cada creación queda como `user_create` | GV-53 | CP-049 |
 | Datos sensibles | Nunca incluye contraseñas, hashes ni tokens | GV-53 | CP-046 |
 | Cantidad de registros | `limit` de 1 a 500; 100 si no se envía. Otro valor responde 400 | Contrato | CP-095 |
@@ -65,9 +66,3 @@ Casos: CP-033 y CP-038 en la API, CP-090 y CP-094.
 - **Base de datos:** crea el historial con disparadores e impide modificarlo o borrarlo. Las confirmaciones, las notificaciones y la auditoría las debe escribir la API.
 - **Acceso:** desde el [PR 32](https://github.com/keber/gestion-vuelos/pull/32), la API ya escribe en `audit_log` los ingresos, fallos, bloqueos, cierres y la creación de usuarios. CP-092 se podrá ejecutar cuando exista `GET /auditoria`.
 - **Pantallas (GV-55):** no hay vistas de auditoría ni de notificaciones. El aviso tras cada operación no muestra código ni fecha. El historial muestra solo estados, sin valor anterior ni cambios de horario o modelo, y va del más reciente al más antiguo.
-
-## Pendientes
-
-| Pregunta | Qué dicen las fuentes | Mientras tanto |
-| --- | --- | --- |
-| ¿Se auditan los cambios en catálogos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona | Se decide con [E2](E2-catalogos.md) |

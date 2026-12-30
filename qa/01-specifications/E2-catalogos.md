@@ -37,6 +37,8 @@ Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a prop
 
 No se borran registros: los que ya no se usan se desactivan.
 
+Los cambios en catálogos no se auditan en el MVP (PO, 30/12/2026); queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93). Los intentos de Consulta sí se auditan (CP-093).
+
 ## Permisos
 
 | Acción | Administrador | Consulta | Sin sesión |
@@ -63,6 +65,5 @@ Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿Se auditan los cambios en catálogos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. La restauración sí se audita (GV-60) | Ningún caso lo comprueba. El rechazo a Consulta sí se audita (CP-093) |
 | ¿Se quitan los espacios de los extremos en nombres y códigos, o se rechazan? | La base los rechaza. El contrato no lo define. En el motivo y en el identificador del vuelo se quitan | Solo se prueba el modelo formado por espacios |
 | ¿Se puede repetir el nombre de un aeródromo o de una aerolínea? | GV-32 pide que sea único el código. El contrato habla de "código o nombre" | Ningún caso lo comprueba |
