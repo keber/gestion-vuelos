@@ -4,7 +4,7 @@ Simulador de Gestión de Vuelos – Plataforma QA \| SQLite
 
 | **Campo**               | **Detalle**                                                                                                                                                                             |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Versión** | 0.5: alinea la v0.4 con el [contrato de la API](../../contracts/openapi.yaml) y con las decisiones del PO. Falta la revisión de Mariela Hurtado |
+| **Versión** | 0.5: alinea la v0.4 con el [contrato de la API](../../contracts/openapi.yaml) y con las decisiones del PO. Revisada por Mariela Hurtado (PR [#30](https://github.com/keber/gestion-vuelos/pull/30)) |
 | **Fecha** | 28 de diciembre de 2026 |
 | **Documento base**      | Bases Técnicas – Proyecto Tráfico Aéreo v1.0 (sección 4: persistencia en JSON, CSV o SQLite)                                                                                            |
 | **Archivos del modelo** | [`backend/db/schema.sql`](../../backend/db/schema.sql), [`backend/db/seed.sql`](../../backend/db/seed.sql) y [`tests/db/verificar_modelo.py`](../../tests/db/verificar_modelo.py) |
