@@ -14,6 +14,19 @@ La rama `qa` comparte nombre con la carpeta `qa/`. Usa `git switch qa` y `origin
 
 Flujo de promoción: `develop → qa → main`. GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
 
+### Borrado de ramas
+
+Al integrar un PR, GitHub borra automáticamente su rama de origen. `main`, `qa` y `develop` se conservan porque un ruleset impide borrarlas.
+
+| Configuración | Dónde se administra |
+|---|---|
+| Protección contra el borrado (`deletion = true`) | Terraform, en `infra/github/main.tf` |
+| *Automatically delete head branches* | A mano, en *Settings → General → Pull Requests* de GitHub |
+
+No quites la protección mientras el borrado automático esté activado: al promover `develop → qa` o `qa → main`, GitHub también borraría `develop` o `qa`.
+
+Si una rama se borró antes de tiempo, se recupera con *Restore branch* en su PR. En tu copia local, `git fetch --prune` quita las referencias a ramas remotas ya borradas.
+
 ## Commits
 
 La [Guía de contribución](../CONTRIBUTING.md) es la fuente de verdad de la convención de commits: tipos permitidos, alcance opcional, descripción y una clave Jira al final del título.

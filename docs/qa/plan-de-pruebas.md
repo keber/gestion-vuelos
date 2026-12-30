@@ -20,6 +20,8 @@ Define qué se prueba en el simulador, cómo, con qué datos y con qué criterio
 
 **Exclusión declarada por el PO (28/12/2026):** programar un vuelo con salida en el pasado. Ninguna fuente define si debe aceptarse o rechazarse, así que no se prueba y ninguno de los dos comportamientos se registra como defecto. Si se define una regla, se agrega el caso ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)).
 
+**Tampoco se prueban**, porque quedan fuera del MVP: el autorregistro, el cambio de contraseña y listar, editar o desactivar usuarios desde la aplicación (GV-23).
+
 Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los nombres y códigos de los aeródromos son reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10).
 
 ## 2. Objetivos de calidad
@@ -36,7 +38,7 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 
 | Épica | Funcionalidad | Requisitos | Riesgos | Prioridad | Casos mínimos |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Registro, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10 | Alta | 7 |
+| E1 | Usuarios, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10, R-18 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
 | E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
 | E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
@@ -50,9 +52,9 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 
 | Tema | Regla | Origen |
 | --- | --- | --- |
-| Registro | Nombre, usuario, correo y contraseña obligatorios. Siempre queda con rol Consulta | P-04, P-05 |
-| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito, sin el nombre de usuario | P-12 |
-| Acceso | 5 fallos seguidos bloquean 15 minutos: 423 con `Retry-After`. Los demás fallos responden el mismo 401 | P-12 |
+| Usuarios | Solo los crea un Administrador. Nombre, usuario, correo, contraseña y rol obligatorios. Sin autorregistro | P-04, P-05 |
+| Contraseña | De 10 a 64 caracteres y hasta 72 bytes, con mayúscula, minúscula y dígito, sin el nombre de usuario en ninguna combinación de mayúsculas | P-12, GV-88 |
+| Acceso | El usuario no distingue mayúsculas ni espacios en los extremos. 5 fallos seguidos bloquean 15 minutos: 423 con `Retry-After`. Los demás fallos responden el mismo 401 | P-12 |
 | Sesión | Vence a los 30 minutos sin actividad o a las 8 horas | P-12 |
 | Identificador | Aerolínea, guion y tres dígitos (`AND-104`). Sin distinguir mayúsculas; repetido responde 409 | P-06 |
 | Rutas | SCTB o SCLC en un extremo. SCSN ↔ SCVM responde 400 | P-08 |
@@ -80,7 +82,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 
 **Técnicas:** partición de equivalencias y valores límite para campos y fechas, tabla de decisión para permisos y matriz de transiciones para estados.
 
-**Flujo crítico a automatizar:** registro → acceso → programar → filtrar → retrasar → cancelar → revisar historial. Cada paso comprueba el código HTTP o el texto esperado, no solo que la pantalla abra.
+**Flujo crítico a automatizar:** crear usuario → acceso → programar → filtrar → retrasar → cancelar → revisar historial. Cada paso comprueba el código HTTP o el texto esperado, no solo que la pantalla abra.
 
 **Navegadores:** Chromium en cada PR. Firefox se agrega solo en la regresión final.
 
@@ -197,6 +199,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Performance | JMeter | 28/12/2026 |
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
 | Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
+| Usuarios | Solo un Administrador crea usuarios; se descarta el autorregistro | 28/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
