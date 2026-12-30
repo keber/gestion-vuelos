@@ -56,6 +56,8 @@ paths:
       summary: Volver a los datos semilla
       description: |
         Solo Administrador. **Borra todos los datos del entorno**, incluidos usuarios registrados, historial y auditoría, y cierra todas las sesiones.
+        Es una excepción a la inmutabilidad del historial y la auditoría, que rige durante la operación normal.
+        Después de restaurar queda un evento de auditoría `seed_restore` con la fecha y, en `entity_id`, el nombre de usuario de quien lo hizo, aunque su cuenta no esté en la semilla.
         No existe en producción: allí responde 404.
       responses:
         "200":
@@ -828,7 +830,7 @@ paths:
       operationId: consultarAuditoria
       summary: Consultar la auditoría
       description: |
-        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), restauración de la semilla (`seed_restore`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
         Las operaciones rechazadas por datos inválidos (400) o por conflicto (409) no se auditan.
         Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
@@ -1220,7 +1222,7 @@ components:
         action:
           type: string
           description: |
-            Accesos: `login_ok`, `login_fail`, `account_locked` y `logout`. Usuarios: `user_create`.
+            Accesos: `login_ok`, `login_fail`, `account_locked` y `logout`. Usuarios: `user_create`. Entorno: `seed_restore`.
             Vuelos: `flight_create`, `flight_update` (horarios o modelo), `flight_status` (En Horario o Aterrizado), `flight_delay` y `flight_cancel`.
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }

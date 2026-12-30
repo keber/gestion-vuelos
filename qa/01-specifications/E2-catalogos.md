@@ -33,7 +33,7 @@ Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a prop
 | Registro | Existe | No existe | 404 | GV-59 | CP-102 |
 | Desactivar | Sin vuelos vigentes. No importan los Cancelados ni los Aterrizados | Con vuelos Programados, En Horario o Retrasados | 409 `catalog_in_use` | GV-32, contrato | CP-103, 104 |
 | Registro inactivo | Se conserva en los vuelos y se puede consultar | Usarlo en un vuelo nuevo | 400 | RN-AER-01 | CP-007, 070, 104 |
-| Restaurar los datos | Administrador, fuera de producción | En producción | 404 | Contrato, supuesto por confirmar | CP-106 |
+| Restaurar los datos | Administrador, fuera de producción | En producción | 404 | PO, 30/12/2026 ([GV-60](https://tpruebaqa.atlassian.net/browse/GV-60)) | CP-106 |
 
 No se borran registros: los que ya no se usan se desactivan.
 
@@ -63,6 +63,6 @@ Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿Se auditan los cambios en catálogos y la restauración de datos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. Restaurar borra también la auditoría | Ningún caso lo comprueba. El rechazo a Consulta sí se audita (CP-093) |
+| ¿Se auditan los cambios en catálogos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. La restauración sí se audita (GV-60) | Ningún caso lo comprueba. El rechazo a Consulta sí se audita (CP-093) |
 | ¿Se quitan los espacios de los extremos en nombres y códigos, o se rechazan? | La base los rechaza. El contrato no lo define. En el motivo y en el identificador del vuelo se quitan | Solo se prueba el modelo formado por espacios |
 | ¿Se puede repetir el nombre de un aeródromo o de una aerolínea? | GV-32 pide que sea único el código. El contrato habla de "código o nombre" | Ningún caso lo comprueba |
