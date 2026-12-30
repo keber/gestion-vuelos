@@ -53,7 +53,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Tema | Regla | Origen |
 | --- | --- | --- |
 | Usuarios | Solo los crea un Administrador. Nombre, usuario, correo, contraseña y rol obligatorios. Sin autorregistro | P-04, P-05 |
-| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito, sin el nombre de usuario en ninguna combinación de mayúsculas | P-12 |
+| Contraseña | De 10 a 64 caracteres y hasta 72 bytes, con mayúscula, minúscula y dígito, sin el nombre de usuario en ninguna combinación de mayúsculas | P-12, GV-88 |
 | Acceso | El usuario no distingue mayúsculas ni espacios en los extremos. 5 fallos seguidos bloquean 15 minutos: 423 con `Retry-After`. Los demás fallos responden el mismo 401 | P-12 |
 | Sesión | Vence a los 30 minutos sin actividad o a las 8 horas | P-12 |
 | Identificador | Aerolínea, guion y tres dígitos (`AND-104`). Sin distinguir mayúsculas; repetido responde 409 | P-06 |
