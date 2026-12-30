@@ -18,12 +18,14 @@
 | Quién crea | Administrador | Sin sesión o Consulta | 401 o 403 | P-04, RN-AER-05 | CP-039, 044 |
 | Rol | Consulta o Administrador. Lo elige quien crea | Ausente u otro valor | 400 | P-04 | CP-039, 040, 043 |
 | Obligatorios | Nombre, usuario, correo, contraseña y rol | Falta uno o llega vacío | 400, un error por campo | P-05 | CP-040 |
-| Unicidad | Usuario y correo nuevos | Repetidos, aunque cambien las mayúsculas | 409 | GV-23 | CP-041 |
+| Unicidad | Usuario y correo nuevos | Repetidos, aunque cambien las mayúsculas. Con espacios en los extremos, el usuario se rechaza por formato | 409, o 400 por formato | GV-23 | CP-041 |
 | Formatos | Nombre de 2 a 100. Usuario de 3 a 30: letras, dígitos, punto, guion y guion bajo. Correo válido | Otra longitud o formato | 400 | GV-23, P-12 | CP-043 |
-| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito. Los símbolos son opcionales | No cumple o contiene el nombre de usuario | 400 | P-12 | CP-042 |
+| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito. Los símbolos son opcionales | No cumple o contiene el nombre de usuario, sin distinguir mayúsculas | 400 | P-12, PO 29/12/2026 | CP-042 |
 | Auditoría | Cada creación queda como `user_create`, con autor, cuenta creada, fecha y resultado. También los intentos de Consulta, como rechazo | | | GV-53, PO 29/12/2026 | CP-049 |
 
 El primer administrador viene en los datos iniciales. Quien crea la cuenta define la contraseña y la entrega por fuera del sistema.
+
+La auditoría de ingresos, fallos, bloqueos y cierres de sesión (`login_ok`, `login_fail`, `account_locked` y `logout`) se prueba en E6.
 
 ## Acceso y sesión
 
@@ -65,7 +67,15 @@ No forman parte del MVP: el autorregistro, el cambio o la recuperación de contr
 
 Los plazos de 15 minutos, 30 minutos y 8 horas no se esperan en tiempo real:
 
-- **API:** en una base local, se adelanta la fecha de vencimiento en las tablas `users` y `sessions`. Solo se modifica una base de prueba propia.
+- **API:** se cambian las fechas en una base local de prueba propia:
+
+  | Plazo | Qué se cambia |
+  | --- | --- |
+  | Bloqueo de 15 minutos | `users.locked_until_utc`, a una fecha pasada |
+  | Inactividad de 30 minutos | `sessions.last_seen_utc`, 29 o 30 minutos atrás |
+  | Duración máxima de 8 horas | `sessions.created_at_utc`, 7 h 59 min u 8 h atrás, y `sessions.expires_at_utc`, 8 horas después de esa fecha. `last_seen_utc` queda reciente |
+
+  La base rechaza una sesión cuyo vencimiento no sea posterior a su inicio.
 - **Interfaz:** Playwright permite adelantar el reloj del navegador.
 
 Al menos una vez, en la ejecución formal, se comprueba el bloqueo con su espera real de 15 minutos.
