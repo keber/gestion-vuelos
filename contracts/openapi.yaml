@@ -253,7 +253,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerodromo" }
+            schema: { $ref: "#/components/schemas/NuevoAerodromo" }
             example: { code: SCF1, name: Aeródromo Lago Azul, city: Lago Azul, timezone: America/Santiago, active: true }
       responses:
         "201":
@@ -337,7 +337,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerolinea" }
+            schema: { $ref: "#/components/schemas/NuevaAerolinea" }
             example: { code: LJT, name: Lago Jet, active: true }
       responses:
         "201":
@@ -1018,9 +1018,9 @@ components:
     CodigoAerolinea:
       type: string
       pattern: "^[A-Z]{3}$"
-    NombreAerodromo: { type: string, minLength: 3, maxLength: 80 }
-    NombreAerolinea: { type: string, minLength: 3, maxLength: 60 }
-    Ciudad: { type: string, minLength: 2, maxLength: 60 }
+    NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
+    NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
+    Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
     ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
     Estado:
       type: string
@@ -1056,6 +1056,24 @@ components:
         email: { type: string, format: email }
         role: { type: string, enum: [consulta, administrador] }
 
+    NuevoAerodromo:
+      type: object
+      additionalProperties: false
+      required: [code, name, city, timezone, active]
+      properties:
+        code: { type: string, description: "Código OACI. Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}[A-Z0-9]\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerodromo" }
+        city: { $ref: "#/components/schemas/Ciudad" }
+        timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+        active: { type: boolean }
+    NuevaAerolinea:
+      type: object
+      additionalProperties: false
+      required: [code, name, active]
+      properties:
+        code: { type: string, description: "Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerolinea" }
+        active: { type: boolean }
     Aerodromo:
       type: object
       additionalProperties: false
@@ -1079,7 +1097,7 @@ components:
       additionalProperties: false
       required: [model, active]
       properties:
-        model: { type: string, minLength: 3, maxLength: 40 }
+        model: { type: string, description: "De 3 a 40 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,38}\S\s*$' }
         active: { type: boolean }
     ModeloAeronave:
       type: object

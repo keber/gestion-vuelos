@@ -27,6 +27,7 @@ Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a prop
 | Código de aeródromo | Tres letras mayúsculas y una letra o dígito | Otro formato, también en minúsculas | 400 | GV-31, contrato | CP-100 |
 | Código de aerolínea | Tres letras mayúsculas | Otro formato, también en minúsculas | 400 | Contrato | CP-100 |
 | Nombres, ciudad y modelo | Dentro del largo del contrato | Fuera de ese largo | 400 | Contrato | CP-100 |
+| Espacios en los extremos | Se quitan en códigos, nombres, ciudad y modelo antes de validar y guardar | Texto formado solo por espacios | 400 | PO, 30/12/2026 | CP-098, 099, 100 |
 | Zona horaria | Nombre IANA que existe | Cualquier otro valor | 400 | RN-AER-06, contrato | CP-101 |
 | Sin repetidos | Código o modelo nuevo | Repetido, aunque esté inactivo. En los modelos no se distinguen mayúsculas | 409 `duplicate_value` | GV-32 | CP-099 |
 | Editar | Todo menos el código | Cambiar el código | 400 | Contrato | CP-102 |
@@ -65,5 +66,4 @@ Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿Se quitan los espacios de los extremos en nombres y códigos, o se rechazan? | La base los rechaza. El contrato no lo define. En el motivo y en el identificador del vuelo se quitan | Solo se prueba el modelo formado por espacios |
 | ¿Se puede repetir el nombre de un aeródromo o de una aerolínea? | GV-32 pide que sea único el código. El contrato habla de "código o nombre" | Ningún caso lo comprueba |
