@@ -61,6 +61,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Aeronave | Opcional; si se indica, el modelo debe estar activo | P-11 |
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
 | Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47 |
+| Cancelación | Exige motivo, de 5 a 200 caracteres. Conserva el vuelo y su historial | P-02 |
 | Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
@@ -202,6 +203,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Usuarios | Solo un Administrador crea usuarios; se descarta el autorregistro | 28/12/2026 |
 | Consulta | La pantalla abre con todos los vuelos; el panel administrativo, con los de hoy | 29/12/2026 |
 | Postergar la salida | Solo con Retrasar, para que siempre quede el motivo. Editar permite adelantarla | 30/12/2026 |
+| Motivo al cancelar | Obligatorio, exigido por la API. Precisa lo que P-02 pide registrar | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 

@@ -3,7 +3,7 @@
 | Campo | Detalle |
 | --- | --- |
 | Requisitos | RF-AER-07, RF-AER-08, RN-AER-05, RN-AER-07. También RN-AER-04 y RN-AER-06, para el historial y los horarios |
-| Decisiones | P-03, P-08, P-11, GV-47, GV-53, GV-59 y GV-65 |
+| Decisiones | P-02, P-03, P-08, P-11, GV-47, GV-53, GV-59 y GV-65 |
 | Historias | [GV-47](https://tpruebaqa.atlassian.net/browse/GV-47) (reglas), [GV-48](https://tpruebaqa.atlassian.net/browse/GV-48) (revisión), [GV-49](https://tpruebaqa.atlassian.net/browse/GV-49) (pantallas), [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (servicio), [GV-51](https://tpruebaqa.atlassian.net/browse/GV-51) y [GV-52](https://tpruebaqa.atlassian.net/browse/GV-52) (pruebas) |
 | Riesgos | R-07 (horarios, 6), R-09 (historial, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `PATCH /vuelos/{operation_id}` y `PATCH /vuelos/{operation_id}/estado`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
@@ -33,7 +33,9 @@ Las transiciones están en el [contrato](../../contracts/openapi.yaml): 9 válid
 | Motivo del retraso | De 5 a 200 caracteres | Ausente, fuera de ese largo o solo espacios | 400 | GV-47, GV-59 | CP-074, 076 |
 | Horarios del retraso | Salida posterior a la vigente y llegada posterior a la nueva salida | Ausentes, iguales o anteriores | 400 | GV-47 | CP-076, 077 |
 | Segundo retraso | Con motivo propio y salida posterior a la ya retrasada | Sin motivo nuevo | 400 | GV-47 | CP-075, 077 |
-| Otros estados | Motivo opcional, sin horarios | Con horarios, o con un motivo fuera de largo | 400 | Contrato | CP-078, 079 |
+| Motivo de la cancelación | De 5 a 200 caracteres | Ausente, fuera de ese largo o solo espacios | 400 | P-02; PO, 30/12/2026 | CP-078, 079 |
+| En Horario y Aterrizado | Motivo opcional | Motivo fuera de largo | 400 | Contrato | CP-072, 078 |
+| Horarios sin retraso | | Enviarlos al pasar a otro estado | 400 | Contrato | CP-078 |
 | Cancelación | Conserva el vuelo, sus horarios y su historial. Sigue apareciendo en las consultas | | 200 | RN-AER-07 | CP-079 |
 | Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida | 409 | P-03, GV-48 | CP-081 |
 
@@ -62,7 +64,7 @@ Acciones por estado (GV-65). Caso: CP-082.
 
 - Los horarios se escriben en UTC y se muestra al lado la hora local (GV-36).
 - Reprogramar un vuelo para más tarde siempre lo deja Retrasado, aunque falten días para la salida. Es consecuencia de la decisión del PO del 30/12/2026.
-- La cancelación pide confirmar antes de aplicarse (GV-49).
+- La cancelación pide el motivo y confirmar antes de aplicarse (P-02, GV-49).
 
 ## Datos
 
@@ -76,7 +78,7 @@ Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la 
 ## Situación al 30 de diciembre de 2026
 
 - **API:** ninguna de las dos rutas existe (GV-50). Todos los casos quedan en `PENDING-CODE`.
-- **Base de datos:** ya rechaza las transiciones prohibidas, los cambios en estados finales, los modelos inactivos y las rutas modificadas. No detecta un segundo retraso sin motivo ni una fecha inexistente: ambos dependen de la API.
+- **Base de datos:** ya rechaza las transiciones prohibidas, los cambios en estados finales, los modelos inactivos y las rutas modificadas. No detecta un segundo retraso sin motivo, una cancelación sin motivo, una salida postergada al editar ni una fecha inexistente: los cuatro dependen de la API.
 - **Pantallas (GV-49, "En Prueba"):** son las de la maqueta y todavía no cumplen estas reglas:
   - Retrasar no pide nuevos horarios, y el motivo se elige de una lista con un único texto provisorio.
   - No ofrecen volver a retrasar un vuelo Retrasado.
@@ -88,5 +90,4 @@ Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la 
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿La pantalla debe exigir un motivo al cancelar? | Es opcional en el contrato. La maqueta lo exige | CP-079 comprueba que la API acepte ambas opciones. En la pantalla solo comprueba la confirmación |
 | ¿Se recorta un motivo con espacios en los extremos o se rechaza? | La base no los admite. El contrato no lo define | Solo se prueba el motivo formado por espacios |

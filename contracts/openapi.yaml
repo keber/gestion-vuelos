@@ -686,8 +686,8 @@ paths:
         Cualquier otra combinación responde 409, incluido repetir el estado actual, salvo Retrasado.
 
         **Retrasado** exige `reason`, `departure_utc` y `arrival_utc`. La nueva salida debe ser posterior a la vigente y la llegada, posterior a la salida; si no, responde 400.
-        En los demás estados, `reason` es opcional y los horarios se rechazan con 400.
-        **Cancelado** conserva el vuelo y su historial (RN-AER-07).
+        **Cancelado** exige `reason` (P-02); si falta, responde 400. Conserva el vuelo y su historial (RN-AER-07).
+        En los demás estados, `reason` es opcional. Solo Retrasado admite horarios; en los otros se rechazan con 400.
       requestBody:
         required: true
         content:
