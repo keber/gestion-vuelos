@@ -59,6 +59,9 @@ resource "github_repository_ruleset" "pull_request_checks" {
   }
 
   rules {
+    # Impide que GitHub borre develop y qa al integrar sus PR de promoción.
+    deletion = true
+
     pull_request {
       required_approving_review_count = 0
     }

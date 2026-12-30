@@ -56,6 +56,8 @@ paths:
       summary: Volver a los datos semilla
       description: |
         Solo Administrador. **Borra todos los datos del entorno**, incluidos usuarios registrados, historial y auditoría, y cierra todas las sesiones.
+        Es una excepción a la inmutabilidad del historial y la auditoría, que rige durante la operación normal.
+        Después de restaurar queda un evento de auditoría `seed_restore` con la fecha y, en `entity_id`, el nombre de usuario de quien lo hizo, aunque su cuenta no esté en la semilla.
         No existe en producción: allí responde 404.
       responses:
         "200":
@@ -71,22 +73,23 @@ paths:
   /usuarios:
     post:
       tags: [Acceso]
-      operationId: registrarUsuario
-      summary: Registrarse
+      operationId: crearUsuario
+      summary: Crear un usuario
       description: |
-        Registro público (RF-AER-01, P-04). La cuenta siempre queda con el rol Consulta; enviar `role` se rechaza con 400.
-        Los administradores vienen en los datos semilla. El registro no inicia sesión.
-      security: []
+        Solo Administrador (RF-AER-01, RN-AER-05, P-04). No existe el autorregistro. El Administrador elige el rol y define la contraseña.
+        El primer administrador viene en los datos semilla.
+        Cada creación queda en la auditoría como `user_create`, con quién la hizo y el `id` de la cuenta nueva.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/RegistroUsuario" }
+            schema: { $ref: "#/components/schemas/NuevoUsuario" }
             example:
               full_name: Gerardo de la Fuente
               username: gerardo.delafuente
               email: gerardo@simulador.test
               password: Clave-Ficticia-26
+              role: consulta
       responses:
         "201":
           description: Usuario creado.
@@ -100,6 +103,8 @@ paths:
                 email: gerardo@simulador.test
                 role: consulta
         "400": { $ref: "#/components/responses/DatosInvalidos" }
+        "401": { $ref: "#/components/responses/NoAutenticado" }
+        "403": { $ref: "#/components/responses/SinPermiso" }
         "409":
           description: El nombre de usuario o el correo ya existen, sin distinguir mayúsculas.
           content:
@@ -117,6 +122,8 @@ paths:
       summary: Iniciar sesión
       description: |
         Devuelve un token que se envía en `Authorization: Bearer <token>`. La sesión vence tras 30 minutos sin actividad y, en todo caso, a las 8 horas (P-12).
+
+        `username` admite espacios en los extremos y no distingue mayúsculas. La contraseña se compara tal como llega.
 
         Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
 
@@ -822,7 +829,7 @@ paths:
       operationId: consultarAuditoria
       summary: Consultar la auditoría
       description: |
-        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), restauración de la semilla (`seed_restore`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
         Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
@@ -943,6 +950,9 @@ components:
           type: string
           description: |
             Identificador estable para el cliente. `internal_error` acompaña a un 500 inesperado, que puede ocurrir en cualquier ruta.
+
+            En las rutas que reciben un cuerpo, `payload_too_large` acompaña a un 413 si supera 1 MiB y `unsupported_media_type` a un 415 si su tipo de contenido no está admitido. El cuerpo se envía como `application/json`.
+            Se comprueban después de la sesión y el rol, y antes de validar los campos.
           enum:
             - validation_error
             - invalid_credentials
@@ -955,6 +965,8 @@ components:
             - invalid_transition
             - terminal_status
             - catalog_in_use
+            - payload_too_large
+            - unsupported_media_type
             - internal_error
         message: { type: string, description: Texto en español que se puede mostrar al usuario. }
         errors:
@@ -1016,10 +1028,10 @@ components:
       enum: [creacion, modificacion, retraso, cancelacion, cambio_estado]
       description: "`cambio_estado` corresponde a pasar a En Horario o Aterrizado."
 
-    RegistroUsuario:
+    NuevoUsuario:
       type: object
       additionalProperties: false
-      required: [full_name, username, email, password]
+      required: [full_name, username, email, password, role]
       properties:
         full_name: { type: string, minLength: 2, maxLength: 100 }
         username: { type: string, minLength: 3, maxLength: 30, pattern: "^[A-Za-z0-9._-]+$" }
@@ -1030,7 +1042,8 @@ components:
           minLength: 10
           maxLength: 64
           pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
-          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario (P-12).
+          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario, sin distinguir mayúsculas de minúsculas (P-12). Tampoco puede superar 72 bytes en UTF-8, el límite de bcrypt; las letras con tilde, la ñ y los emojis ocupan más de un byte.
+        role: { type: string, enum: [consulta, administrador] }
     Usuario:
       type: object
       required: [id, full_name, username, email, role]
@@ -1204,7 +1217,7 @@ components:
       required: [id, action, username, entity, entity_id, result, reason, created_at_utc]
       properties:
         id: { type: integer }
-        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail` o `flight_create`." }
+        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail`, `user_create` o `flight_create`." }
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }
         entity_id: { type: string, nullable: true }

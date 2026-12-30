@@ -71,7 +71,7 @@ Fuentes: [DS 98/2026](https://www.diariooficial.interior.gob.cl/publicaciones/20
 
 ## Datos
 
-- Semilla de [`mocks/db.seed.json`](../../mocks/db.seed.json). La API la tendrá cuando se cierre GV-62.
+- Semilla de [`mocks/db.seed.json`](../../mocks/db.seed.json). La base de la API ya trae los mismos datos (GV-62).
 - Rechazos: [`casos-negativos.json`](../04-test-data/casos-negativos.json), citados como `DN-XX`.
 - Los vuelos nuevos usan los números 900 a 999.
 
