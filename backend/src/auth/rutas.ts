@@ -1,6 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance } from "fastify";
 
+import { registrarAuditoria } from "../auditoria/registro.ts";
+
 import {
   iniciarSesion,
   cerrarSesion,
@@ -25,11 +27,11 @@ const ERRORES_HTTP: Record<number, { code: string; message: string }> = {
   },
   401: {
     code: "unauthenticated",
-    message: "Se requiere una sesión válida.",
+    message: "Inicia sesión para continuar",
   },
   403: {
     code: "forbidden",
-    message: "No tiene permisos para realizar esta operación.",
+    message: "No tienes permiso para esta operación",
   },
   404: {
     code: "not_found",
@@ -81,7 +83,6 @@ export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void
       });
     }
 
-    // Conservar los códigos HTTP válidos.
     if (
       typeof error === "object" &&
       error !== null &&
@@ -96,16 +97,17 @@ export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void
       const detalle = ERRORES_HTTP[estado] ?? {
         code: estado >= 500 ? "internal_error" : "request_error",
         message:
-          estado >= 500 ? "Error interno del servidor." : "No fue posible procesar la solicitud.",
+          estado >= 500
+            ? "No se pudo completar la operación. Inténtalo de nuevo"
+            : "No fue posible procesar la solicitud.",
       };
 
       return respuesta.code(estado).send(detalle);
     }
 
-    // No exponer información interna de errores inesperados.
     return respuesta.code(500).send({
       code: "internal_error",
-      message: "Error interno del servidor.",
+      message: "No se pudo completar la operación. Inténtalo de nuevo",
     });
   });
 
@@ -158,10 +160,33 @@ export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void
   app.post(
     "/api/usuarios",
     {
-      onRequest: [exigirAutenticacion(db), exigirAdministrador],
+      onRequest: [
+        exigirAutenticacion(db),
+
+        async (peticion, respuesta) => {
+          if (peticion.usuario && peticion.usuario.role !== "administrador") {
+            registrarAuditoria(db, {
+              user_id: peticion.usuario.id,
+              action: "user_create",
+              entity: "users",
+              entity_id: null,
+              result: "rechazo",
+              reason: "Permisos insuficientes.",
+            });
+          }
+
+          await exigirAdministrador(peticion, respuesta);
+        },
+      ],
     },
     async (peticion, respuesta) => {
       respuesta.header("Cache-Control", "no-store");
+
+      const autor = peticion.usuario;
+
+      if (!autor) {
+        throw new ErrorAutenticacion(401, "unauthenticated", "Inicia sesión para continuar");
+      }
 
       const errores = validarNuevoUsuario(peticion.body);
 
@@ -173,7 +198,7 @@ export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void
         });
       }
 
-      const usuario = await crearUsuario(db, peticion.body as NuevoUsuario);
+      const usuario = await crearUsuario(db, peticion.body as NuevoUsuario, autor.id);
 
       return respuesta.code(201).send(usuario);
     },

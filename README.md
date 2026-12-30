@@ -4,17 +4,17 @@ Simulador de gestión de vuelos del bootcamp Testing en Chile. Usa React en el f
 
 ## Estructura del repositorio
 
-| Ruta | Responsabilidad |
-| --- | --- |
-| `frontend/` | Código de la interfaz web. Las pantallas consumen la API según el contrato compartido. |
-| `backend/` | API con Fastify y TypeScript, con persistencia en SQLite. Ver [su README](backend/README.md). |
-| `contracts/` | Contrato OpenAPI con rutas, datos de entrada y salida, errores y ejemplos que usan frontend, backend y QA. |
-| `mocks/` | Mock de la API con JSON Server, datos ficticios y reinicio. Ver [su README](mocks/README.md). |
-| `qa/` | Especificaciones, casos, datos, automatización y resultados de QA. Ver [su README](qa/README.md). |
-| `tests/db/` | Verificación de las restricciones de la base de datos. |
-| `deploy/` | Archivos que se instalan en el servidor. Ver [Despliegue](docs/despliegue.md). |
-| `infra/github/` | Terraform para administrar ramas, rulesets y entornos de GitHub. |
-| `.github/workflows/` | GitHub Actions para CI, verificación del origen de las promociones y despliegue. |
+| Ruta                 | Responsabilidad                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `frontend/`          | Código de la interfaz web. Las pantallas consumen la API según el contrato compartido.                     |
+| `backend/`           | API con Fastify y TypeScript, con persistencia en SQLite. Ver [su README](backend/README.md).              |
+| `contracts/`         | Contrato OpenAPI con rutas, datos de entrada y salida, errores y ejemplos que usan frontend, backend y QA. |
+| `mocks/`             | Mock de la API con JSON Server, datos ficticios y reinicio. Ver [su README](mocks/README.md).              |
+| `qa/`                | Especificaciones, casos, datos, automatización y resultados de QA. Ver [su README](qa/README.md).          |
+| `tests/db/`          | Verificación de las restricciones de la base de datos.                                                     |
+| `deploy/`            | Archivos que se instalan en el servidor. Ver [Despliegue](docs/despliegue.md).                             |
+| `infra/github/`      | Terraform para administrar ramas, rulesets y entornos de GitHub.                                           |
+| `.github/workflows/` | GitHub Actions para CI, verificación del origen de las promociones y despliegue.                           |
 
 Los archivos `.gitkeep` permiten versionar carpetas vacías. Pueden retirarse cuando se agregue el primer archivo de cada carpeta.
 
@@ -66,14 +66,18 @@ El módulo contempla:
 - Control de acceso mediante los roles Administrador y Consulta.
 - Creación de usuarios restringida a administradores.
 - Validación de solicitudes y manejo de errores HTTP.
+- Recuperación del nombre completo real del usuario.
+- Registro de eventos de acceso y creación de usuarios en auditoría.
 
-La integración definitiva de la creación de usuarios está
-pendiente de la actualización del contrato API (GV-27)
-y del esquema SQLite (GV-62).
+El módulo utiliza el esquema SQLite versión 5 (GV-62)
+y el contrato OpenAPI actualizado (GV-27 y GV-86).
+
+La implementación incorpora las correcciones de GV-83,
+GV-84 y GV-85, junto con los mensajes de error aprobados
+por el Product Owner.
 
 Consulta el [README del backend](backend/README.md)
 para conocer los detalles técnicos y las pruebas automatizadas.
-
 
 ## Contribuir al proyecto
 

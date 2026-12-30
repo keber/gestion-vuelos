@@ -17,7 +17,7 @@ export function extraerToken(peticion: FastifyRequest): string {
   const coincidencia = authorization?.match(/^Bearer ([a-f0-9]{64})$/i);
 
   if (!coincidencia?.[1]) {
-    throw new ErrorAutenticacion(401, "unauthenticated", "Se requiere una sesión válida.");
+    throw new ErrorAutenticacion(401, "unauthenticated", "Inicia sesión para continuar");
   }
 
   return coincidencia[1];
@@ -36,14 +36,10 @@ export async function exigirAdministrador(
   _respuesta: FastifyReply,
 ): Promise<void> {
   if (!peticion.usuario) {
-    throw new ErrorAutenticacion(401, "unauthenticated", "Se requiere una sesión válida.");
+    throw new ErrorAutenticacion(401, "unauthenticated", "Inicia sesión para continuar");
   }
 
   if (peticion.usuario.role !== "administrador") {
-    throw new ErrorAutenticacion(
-      403,
-      "forbidden",
-      "No tiene permisos para realizar esta operación.",
-    );
+    throw new ErrorAutenticacion(403, "forbidden", "No tienes permiso para esta operación");
   }
 }

@@ -22,6 +22,10 @@ function obtenerCampos(datos: unknown): Record<string, unknown> {
   return {};
 }
 
+function longitud(texto: string): number {
+  return Array.from(texto).length;
+}
+
 export function validarLogin(datos: unknown): ErrorCampo[] {
   const campos = obtenerCampos(datos);
   const errores: ErrorCampo[] = [];
@@ -31,7 +35,12 @@ export function validarLogin(datos: unknown): ErrorCampo[] {
       field: "username",
       message: "El nombre de usuario es obligatorio.",
     });
-  } else if (Array.from(campos.username).length > 64) {
+  } else if (campos.username.includes("\u0000")) {
+    errores.push({
+      field: "username",
+      message: "El nombre de usuario contiene caracteres no permitidos.",
+    });
+  } else if (longitud(campos.username) > 64) {
     errores.push({
       field: "username",
       message: "El nombre de usuario no puede superar los 64 caracteres.",
@@ -43,7 +52,7 @@ export function validarLogin(datos: unknown): ErrorCampo[] {
       field: "password",
       message: "La contraseña es obligatoria.",
     });
-  } else if (Array.from(campos.password).length > 64) {
+  } else if (longitud(campos.password) > 64) {
     errores.push({
       field: "password",
       message: "La contraseña no puede superar los 64 caracteres.",
@@ -76,21 +85,26 @@ export function validarNuevoUsuario(datos: unknown): ErrorCampo[] {
 
   const rol = campos.role;
 
-  if (nombre.length < 2 || nombre.length > 100) {
+  if (longitud(nombre) < 2 || longitud(nombre) > 100 || nombre.includes("\u0000")) {
     errores.push({
       field: "full_name",
       message: "El nombre debe tener entre 2 y 100 caracteres.",
     });
   }
 
-  if (!/^[A-Za-z0-9._-]{3,30}$/.test(usuario)) {
+  if (usuario !== usuario.trim() || !/^[A-Za-z0-9._-]{3,30}$/.test(usuario)) {
     errores.push({
       field: "username",
-      message: "El usuario debe tener entre 3 y 30 caracteres válidos.",
+      message: "El usuario debe tener entre 3 y 30 caracteres válidos, sin espacios.",
     });
   }
 
-  if (correo.length < 6 || correo.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
+  if (
+    longitud(correo) < 6 ||
+    longitud(correo) > 254 ||
+    correo.includes("\u0000") ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+  ) {
     errores.push({
       field: "email",
       message: "El correo electrónico no es válido.",
@@ -98,8 +112,8 @@ export function validarNuevoUsuario(datos: unknown): ErrorCampo[] {
   }
 
   if (
-    clave.length < 10 ||
-    clave.length > 64 ||
+    longitud(clave) < 10 ||
+    longitud(clave) > 64 ||
     !/[A-Z]/.test(clave) ||
     !/[a-z]/.test(clave) ||
     !/[0-9]/.test(clave) ||
@@ -109,6 +123,11 @@ export function validarNuevoUsuario(datos: unknown): ErrorCampo[] {
       field: "password",
       message:
         "La contraseña debe tener entre 10 y 64 caracteres, incluir mayúsculas, minúsculas y dígitos, y no contener el usuario.",
+    });
+  } else if (Buffer.byteLength(clave, "utf8") > 72) {
+    errores.push({
+      field: "password",
+      message: "La contraseña no puede superar los 72 bytes en UTF-8.",
     });
   }
 

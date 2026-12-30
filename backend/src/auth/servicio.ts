@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { registrarAuditoria } from "../auditoria/registro.ts";
 import {
   generarToken,
   generarHashToken,
@@ -48,6 +49,7 @@ function fechaUtc(fecha: number): string {
 
 interface UsuarioInterno {
   id: number;
+  full_name: string;
   username: string;
   email: string;
   password_hash: string;
@@ -65,6 +67,7 @@ function buscarUsuario(db: DatabaseSync, username: string): UsuarioInterno | und
       `
       SELECT
         id,
+        full_name,
         username,
         email,
         password_hash,
@@ -100,7 +103,51 @@ function registrarIntento(
     )
     VALUES (?, ?, ?, ?, ?, ?)
   `,
-  ).run(username.trim().slice(0, 64), usuarioId, exito ? 1 : 0, motivo, ip, fechaUtc(ahora));
+  ).run(
+    Array.from(username.trim()).slice(0, 64).join(""),
+    usuarioId,
+    exito ? 1 : 0,
+    motivo,
+    ip === "::1" ? "127.0.0.1" : ip !== null && ip.length >= 7 && ip.length <= 45 ? ip : null,
+    fechaUtc(ahora),
+  );
+}
+
+function auditarAcceso(
+  db: DatabaseSync,
+  usuarioId: number | null,
+  accion: "login_ok" | "login_fail" | "account_locked",
+  motivo: string | null,
+  ahora: number,
+): void {
+  registrarAuditoria(db, {
+    user_id: usuarioId,
+    action: accion,
+    entity: "users",
+    entity_id: usuarioId === null ? null : String(usuarioId),
+    result: accion === "login_ok" ? "exito" : "rechazo",
+    reason: motivo,
+    created_at_utc: fechaUtc(ahora),
+  });
+}
+
+function registrarRechazoLogin(
+  db: DatabaseSync,
+  username: string,
+  usuarioId: number | null,
+  motivo: MotivoIntento,
+  ip: string | null,
+  ahora: number,
+): void {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    registrarIntento(db, username, usuarioId, false, motivo, ip, ahora);
+    auditarAcceso(db, usuarioId, "login_fail", motivo, ahora);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 function credencialesInvalidas(): ErrorAutenticacion {
@@ -126,14 +173,14 @@ export async function iniciarSesion(
 
   if (!usuario) {
     await realizarVerificacionFicticia(datos.password);
-    registrarIntento(db, datos.username, null, false, "desconocido", ip, ahora);
+    registrarRechazoLogin(db, datos.username, null, "desconocido", ip, ahora);
 
     throw credencialesInvalidas();
   }
 
   if (usuario.active !== 1) {
     await realizarVerificacionFicticia(datos.password);
-    registrarIntento(db, datos.username, usuario.id, false, "inactivo", ip, ahora);
+    registrarRechazoLogin(db, datos.username, usuario.id, "inactivo", ip, ahora);
 
     throw credencialesInvalidas();
   }
@@ -141,7 +188,7 @@ export async function iniciarSesion(
   const bloqueadoHasta = usuario.locked_until_utc ? Date.parse(usuario.locked_until_utc) : 0;
 
   if (bloqueadoHasta > ahora) {
-    registrarIntento(db, datos.username, usuario.id, false, "bloqueado", ip, ahora);
+    registrarRechazoLogin(db, datos.username, usuario.id, "bloqueado", ip, ahora);
 
     throw cuentaBloqueada(bloqueadoHasta, ahora);
   }
@@ -158,13 +205,14 @@ export async function iniciarSesion(
     actual.active !== 1 ||
     actual.password_hash !== usuario.password_hash
   ) {
+    registrarRechazoLogin(db, datos.username, actual?.id ?? null, "credenciales", ip, momento);
     throw credencialesInvalidas();
   }
 
   const bloqueoActual = actual.locked_until_utc ? Date.parse(actual.locked_until_utc) : 0;
 
   if (bloqueoActual > momento) {
-    registrarIntento(db, datos.username, actual.id, false, "bloqueado", ip, momento);
+    registrarRechazoLogin(db, datos.username, actual.id, "bloqueado", ip, momento);
 
     throw cuentaBloqueada(bloqueoActual, momento);
   }
@@ -188,6 +236,8 @@ export async function iniciarSesion(
       ).run(Math.min(intentos, MAX_INTENTOS), bloquear ? fechaUtc(hasta) : null, actual.id);
 
       registrarIntento(db, datos.username, actual.id, false, "credenciales", ip, momento);
+      auditarAcceso(db, actual.id, "login_fail", "credenciales", momento);
+      if (bloquear) auditarAcceso(db, actual.id, "account_locked", "bloqueado", momento);
 
       db.exec("COMMIT");
     } catch (error) {
@@ -233,6 +283,7 @@ export async function iniciarSesion(
     ).run(actual.id, generarHashToken(token), fecha, fecha, vencimiento);
 
     registrarIntento(db, datos.username, actual.id, true, "ok", ip, momento);
+    auditarAcceso(db, actual.id, "login_ok", null, momento);
 
     db.exec("COMMIT");
   } catch (error) {
@@ -245,7 +296,7 @@ export async function iniciarSesion(
     expires_at_utc: vencimiento,
     user: {
       id: actual.id,
-      full_name: actual.username,
+      full_name: actual.full_name,
       username: actual.username,
       email: actual.email,
       role: actual.role,
@@ -260,6 +311,7 @@ interface SesionInterna {
   last_seen_utc: string;
   expires_at_utc: string;
   revoked_at_utc: string | null;
+  full_name: string;
   username: string;
   email: string;
   role: "consulta" | "administrador";
@@ -267,7 +319,7 @@ interface SesionInterna {
 }
 
 function sesionInvalida(): ErrorAutenticacion {
-  return new ErrorAutenticacion(401, "unauthenticated", "La sesión no es válida o ha vencido.");
+  return new ErrorAutenticacion(401, "unauthenticated", "Inicia sesión para continuar");
 }
 
 export function validarSesion(db: DatabaseSync, token: string): UsuarioPublico {
@@ -287,6 +339,7 @@ export function validarSesion(db: DatabaseSync, token: string): UsuarioPublico {
       s.last_seen_utc,
       s.expires_at_utc,
       s.revoked_at_utc,
+      u.full_name,
       u.username,
       u.email,
       u.role,
@@ -328,7 +381,7 @@ export function validarSesion(db: DatabaseSync, token: string): UsuarioPublico {
 
   return {
     id: sesion.user_id,
-    full_name: sesion.username,
+    full_name: sesion.full_name,
     username: sesion.username,
     email: sesion.email,
     role: sesion.role,
@@ -336,15 +389,27 @@ export function validarSesion(db: DatabaseSync, token: string): UsuarioPublico {
 }
 
 export function cerrarSesion(db: DatabaseSync, token: string): void {
-  validarSesion(db, token);
-
-  db.prepare(
-    `
-    UPDATE sessions
-    SET revoked_at_utc = ?
-    WHERE token_hash = ?
-  `,
-  ).run(fechaUtc(Date.now()), generarHashToken(token));
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const usuario = validarSesion(db, token);
+    const fecha = fechaUtc(Date.now());
+    db.prepare("UPDATE sessions SET revoked_at_utc = ? WHERE token_hash = ?").run(
+      fecha,
+      generarHashToken(token),
+    );
+    registrarAuditoria(db, {
+      user_id: usuario.id,
+      action: "logout",
+      entity: "users",
+      entity_id: String(usuario.id),
+      result: "exito",
+      created_at_utc: fecha,
+    });
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 export class ErrorCreacionUsuario extends ErrorAutenticacion {
@@ -357,7 +422,11 @@ export class ErrorCreacionUsuario extends ErrorAutenticacion {
   }
 }
 
-export async function crearUsuario(db: DatabaseSync, datos: NuevoUsuario): Promise<UsuarioPublico> {
+export async function crearUsuario(
+  db: DatabaseSync,
+  datos: NuevoUsuario,
+  autorId: number,
+): Promise<UsuarioPublico> {
   const nombre = datos.full_name.trim();
   const username = datos.username.trim();
   const email = datos.email.trim().toLowerCase();
@@ -447,6 +516,13 @@ export async function crearUsuario(db: DatabaseSync, datos: NuevoUsuario): Promi
       role: datos.role,
     };
 
+    registrarAuditoria(db, {
+      user_id: autorId,
+      action: "user_create",
+      entity: "users",
+      entity_id: String(usuario.id),
+      result: "exito",
+    });
     db.exec("COMMIT");
 
     return usuario;
