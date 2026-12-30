@@ -1,0 +1,91 @@
+# E5. Modificación y gestión de estados
+
+| Campo | Detalle |
+| --- | --- |
+| Requisitos | RF-AER-07, RF-AER-08, RN-AER-05, RN-AER-07. También RN-AER-04 y RN-AER-06, para el historial y los horarios |
+| Decisiones | P-03, P-08, P-11, GV-47, GV-53, GV-59 y GV-65 |
+| Historias | [GV-47](https://tpruebaqa.atlassian.net/browse/GV-47) (reglas), [GV-48](https://tpruebaqa.atlassian.net/browse/GV-48) (revisión), [GV-49](https://tpruebaqa.atlassian.net/browse/GV-49) (pantallas), [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (servicio), [GV-51](https://tpruebaqa.atlassian.net/browse/GV-51) y [GV-52](https://tpruebaqa.atlassian.net/browse/GV-52) (pruebas) |
+| Riesgos | R-07 (horarios, 6), R-09 (historial, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
+| Contrato | `PATCH /vuelos/{operation_id}` y `PATCH /vuelos/{operation_id}/estado`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
+| Casos | CP-066 a CP-083 |
+
+## Modificar un vuelo
+
+| Regla | Se acepta | Se rechaza | Respuesta | Fuente | Casos |
+| --- | --- | --- | --- | --- | --- |
+| Datos editables | Salida, llegada y modelo de aeronave, juntos o por separado | Identificador, aerolínea, origen, destino, estado o cualquier otro campo | 400 | RF-AER-07, contrato | CP-066, 067, 068 |
+| Algo debe cambiar | Al menos un valor distinto del actual | Cuerpo vacío o los mismos valores | 400 | Contrato | CP-068 |
+| Orden de horarios | Llegada posterior a la salida, combinando lo enviado con lo vigente | Igual o anterior | 400 | GV-59 | CP-069 |
+| Formato de horarios | `AAAA-MM-DDThh:mm:ssZ` | Sin zona o fecha inexistente | 400 | RN-AER-06 | CP-069 |
+| Modelo | Uno activo, o `null` para quitarlo | Inexistente o inactivo | 400 | P-11 | CP-066, 067, 070 |
+| Estado del vuelo | Programado, En Horario o Retrasado | Cancelado o Aterrizado | 409 `terminal_status` | GV-47 | CP-067, 080 |
+| Vuelo | Existe | No existe | 404 | GV-59 | CP-071 |
+
+## Cambiar el estado
+
+Las transiciones están en el [contrato](../../contracts/openapi.yaml): 9 válidas y 11 prohibidas (P-03). Todas las hace un Administrador a mano; no hay cambios automáticos (GV-47).
+
+| Regla | Se acepta | Se rechaza | Respuesta | Fuente | Casos |
+| --- | --- | --- | --- | --- | --- |
+| Transición | Las 9 válidas | Prohibida o repetir el estado, desde un vuelo vigente | 409 `invalid_transition` | P-03 | CP-072, 073 |
+| Estado final | | Cualquier cambio desde Cancelado o Aterrizado | 409 `terminal_status` | GV-47 | CP-073 |
+| Motivo del retraso | De 5 a 200 caracteres | Ausente, fuera de ese largo o solo espacios | 400 | GV-47, GV-59 | CP-074, 076 |
+| Horarios del retraso | Salida posterior a la vigente y llegada posterior a la nueva salida | Ausentes, iguales o anteriores | 400 | GV-47 | CP-076, 077 |
+| Segundo retraso | Con motivo propio y salida posterior a la ya retrasada | Sin motivo nuevo | 400 | GV-47 | CP-075, 077 |
+| Otros estados | Motivo opcional, sin horarios | Con horarios, o con un motivo fuera de largo | 400 | Contrato | CP-078, 079 |
+| Cancelación | Conserva el vuelo, sus horarios y su historial. Sigue apareciendo en las consultas | | 200 | RN-AER-07 | CP-079 |
+| Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida | 409 | P-03, GV-48 | CP-081 |
+
+**Toda operación aceptada** genera una confirmación y un solo evento de historial con todos sus cambios (GV-53). **Todo rechazo** deja el vuelo y su historial como estaban (GV-59).
+
+Las notificaciones, la auditoría y el detalle del historial se prueban en E6.
+
+## Permisos
+
+| Acción | Administrador | Consulta | Sin sesión |
+| --- | --- | --- | --- |
+| Modificar o cambiar el estado | 200 | 403 | 401 |
+
+Ya están cubiertos en E1: CP-033 (sin sesión), CP-034 (acciones ocultas a Consulta) y CP-038 (403 en la API).
+
+## Pantalla
+
+Acciones por estado (GV-65). Caso: CP-082.
+
+| Estado | Acciones |
+| --- | --- |
+| Programado | Editar, marcar En Horario, retrasar, cancelar |
+| En Horario | Editar, retrasar, aterrizar, cancelar |
+| Retrasado | Editar, volver a retrasar, marcar En Horario, aterrizar, cancelar |
+| Cancelado o Aterrizado | Solo detalle e historial |
+
+- Los horarios se escriben en UTC y se muestra al lado la hora local (GV-36).
+- La cancelación pide confirmar antes de aplicarse (GV-49).
+
+## Datos
+
+- Cada caso crea sus vuelos, de AND-941 a AND-986, y los lleva al estado que necesita. No usa los de la semilla.
+- El mock no aplica transiciones ni validaciones: estos casos solo se ejecutan contra la API.
+
+## Prioridad
+
+Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la matriz de transiciones. Aun así, CP-072 y CP-073 se automatizan, porque lo pide GV-52.
+
+## Situación al 30 de diciembre de 2026
+
+- **API:** ninguna de las dos rutas existe (GV-50). Todos los casos quedan en `PENDING-CODE`.
+- **Base de datos:** ya rechaza las transiciones prohibidas, los cambios en estados finales, los modelos inactivos y las rutas modificadas. No detecta un segundo retraso sin motivo ni una fecha inexistente: ambos dependen de la API.
+- **Pantallas (GV-49, "En Prueba"):** son las de la maqueta y todavía no cumplen estas reglas:
+  - Retrasar no pide nuevos horarios, y el motivo se elige de una lista con un único texto provisorio.
+  - No ofrecen volver a retrasar un vuelo Retrasado.
+  - Permiten editar vuelos cancelados o aterrizados.
+  - Permiten cambiar identificador, aerolínea y ruta, y no dejan quitar el modelo.
+  - No muestran la llegada ni la hora UTC.
+
+## Pendientes
+
+| Pregunta | Qué dicen las fuentes | Mientras tanto |
+| --- | --- | --- |
+| ¿Se puede postergar la salida con "Editar", sin registrar un retraso ni su motivo? | El contrato lo permite. GV-47 exige motivo solo al retrasar | CP-066 adelanta la salida. Ningún caso cubre la postergación |
+| ¿La pantalla debe exigir un motivo al cancelar? | Es opcional en el contrato. La maqueta lo exige | CP-079 comprueba que la API acepte ambas opciones. En la pantalla solo comprueba la confirmación |
+| ¿Se recorta un motivo con espacios en los extremos o se rechaza? | La base no los admite. El contrato no lo define | Solo se prueba el motivo formado por espacios |
