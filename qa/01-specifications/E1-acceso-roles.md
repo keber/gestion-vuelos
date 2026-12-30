@@ -20,7 +20,7 @@
 | Obligatorios | Nombre, usuario, correo, contraseña y rol | Falta uno o llega vacío | 400, un error por campo | P-05 | CP-040 |
 | Unicidad | Usuario y correo nuevos | Repetidos, aunque cambien las mayúsculas. Con espacios en los extremos, el usuario se rechaza por formato | 409, o 400 por formato | GV-23 | CP-041 |
 | Formatos | Nombre de 2 a 100. Usuario de 3 a 30: letras, dígitos, punto, guion y guion bajo. Correo válido | Otra longitud o formato | 400 | GV-23, P-12 | CP-043 |
-| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito. Los símbolos son opcionales | No cumple o contiene el nombre de usuario, sin distinguir mayúsculas | 400 | P-12, PO 29/12/2026 | CP-042 |
+| Contraseña | De 10 a 64 caracteres y hasta 72 bytes, con mayúscula, minúscula y dígito. Los símbolos son opcionales | No cumple o contiene el nombre de usuario, sin distinguir mayúsculas | 400 | P-12, PO 29/12/2026, GV-88 | CP-042 |
 | Auditoría | Cada creación queda como `user_create`, con autor, cuenta creada, fecha y resultado. También los intentos de Consulta, como rechazo | | | GV-53, PO 29/12/2026 | CP-049 |
 
 El primer administrador viene en los datos iniciales. Quien crea la cuenta define la contraseña y la entrega por fuera del sistema.
@@ -45,7 +45,7 @@ La auditoría de ingresos, fallos, bloqueos y cierres de sesión (`login_ok`, `l
 
 ## Permisos
 
-Matriz de GV-23, con la creación de usuarios agregada:
+Matriz de GV-23, con la creación de usuarios, las notificaciones y la restauración agregadas:
 
 | Acción | Sin sesión | Consulta | Administrador |
 | --- | --- | --- | --- |
@@ -56,6 +56,8 @@ Matriz de GV-23, con la creación de usuarios agregada:
 | Crear, editar o desactivar catálogos | 401 | 403 | Sí |
 | Entrar al panel administrativo | Ingreso | No | Sí |
 | Consultar la auditoría | 401 | 403 | Sí |
+| Consultar las notificaciones | 401 | 403 | Sí |
+| Restaurar la semilla (en producción, 404) | 401 | 403 | Sí |
 
 La API lo comprueba aunque la interfaz oculte los botones. Casos: CP-033 y CP-035 a CP-038. El permiso para programar vuelos está en CP-020 (E3).
 

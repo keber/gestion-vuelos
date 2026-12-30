@@ -56,6 +56,8 @@ paths:
       summary: Volver a los datos semilla
       description: |
         Solo Administrador. **Borra todos los datos del entorno**, incluidos usuarios registrados, historial y auditoría, y cierra todas las sesiones.
+        Es una excepción a la inmutabilidad del historial y la auditoría, que rige durante la operación normal.
+        Después de restaurar queda un evento de auditoría `seed_restore` con la fecha y, en `entity_id`, el nombre de usuario de quien lo hizo, aunque su cuenta no esté en la semilla.
         No existe en producción: allí responde 404.
       responses:
         "200":
@@ -828,7 +830,7 @@ paths:
       operationId: consultarAuditoria
       summary: Consultar la auditoría
       description: |
-        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
+        Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), restauración de la semilla (`seed_restore`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
         Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
@@ -1041,7 +1043,7 @@ components:
           minLength: 10
           maxLength: 64
           pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).*$'
-          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario, sin distinguir mayúsculas de minúsculas (P-12).
+          description: Con mayúscula, minúscula y dígito. Los símbolos son opcionales. No puede contener el nombre de usuario, sin distinguir mayúsculas de minúsculas (P-12). Tampoco puede superar 72 bytes en UTF-8, el límite de bcrypt; las letras con tilde, la ñ y los emojis ocupan más de un byte.
         role: { type: string, enum: [consulta, administrador] }
     Usuario:
       type: object
