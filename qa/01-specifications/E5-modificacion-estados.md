@@ -7,7 +7,7 @@
 | Historias | [GV-47](https://tpruebaqa.atlassian.net/browse/GV-47) (reglas), [GV-48](https://tpruebaqa.atlassian.net/browse/GV-48) (revisión), [GV-49](https://tpruebaqa.atlassian.net/browse/GV-49) (pantallas), [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (servicio), [GV-51](https://tpruebaqa.atlassian.net/browse/GV-51) y [GV-52](https://tpruebaqa.atlassian.net/browse/GV-52) (pruebas) |
 | Riesgos | R-07 (horarios, 6), R-09 (historial, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `PATCH /vuelos/{operation_id}` y `PATCH /vuelos/{operation_id}/estado`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
-| Casos | CP-066 a CP-083 |
+| Casos | CP-066 a CP-084 |
 
 ## Modificar un vuelo
 
@@ -16,6 +16,7 @@
 | Datos editables | Salida, llegada y modelo de aeronave, juntos o por separado | Identificador, aerolínea, origen, destino, estado o cualquier otro campo | 400 | RF-AER-07, contrato | CP-066, 067, 068 |
 | Algo debe cambiar | Al menos un valor distinto del actual | Cuerpo vacío o los mismos valores | 400 | Contrato | CP-068 |
 | Orden de horarios | Llegada posterior a la salida, combinando lo enviado con lo vigente | Igual o anterior | 400 | GV-59 | CP-069 |
+| Postergar la salida | Editar puede adelantarla o cambiar solo la llegada | Salida posterior a la vigente, en cualquier estado: se usa Retrasar | 400 | PO, 30/12/2026 | CP-084 |
 | Formato de horarios | `AAAA-MM-DDThh:mm:ssZ` | Sin zona o fecha inexistente | 400 | RN-AER-06 | CP-069 |
 | Modelo | Uno activo, o `null` para quitarlo | Inexistente o inactivo | 400 | P-11 | CP-066, 067, 070 |
 | Estado del vuelo | Programado, En Horario o Retrasado | Cancelado o Aterrizado | 409 `terminal_status` | GV-47 | CP-067, 080 |
@@ -60,11 +61,12 @@ Acciones por estado (GV-65). Caso: CP-082.
 | Cancelado o Aterrizado | Solo detalle e historial |
 
 - Los horarios se escriben en UTC y se muestra al lado la hora local (GV-36).
+- Reprogramar un vuelo para más tarde siempre lo deja Retrasado, aunque falten días para la salida. Es consecuencia de la decisión del PO del 30/12/2026.
 - La cancelación pide confirmar antes de aplicarse (GV-49).
 
 ## Datos
 
-- Cada caso crea sus vuelos, de AND-941 a AND-986, y los lleva al estado que necesita. No usa los de la semilla.
+- Cada caso crea sus vuelos, de AND-941 a AND-988, y los lleva al estado que necesita. No usa los de la semilla.
 - El mock no aplica transiciones ni validaciones: estos casos solo se ejecutan contra la API.
 
 ## Prioridad
@@ -86,6 +88,5 @@ Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la 
 
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
-| ¿Se puede postergar la salida con "Editar", sin registrar un retraso ni su motivo? | El contrato lo permite. GV-47 exige motivo solo al retrasar | CP-066 adelanta la salida. Ningún caso cubre la postergación |
 | ¿La pantalla debe exigir un motivo al cancelar? | Es opcional en el contrato. La maqueta lo exige | CP-079 comprueba que la API acepte ambas opciones. En la pantalla solo comprueba la confirmación |
 | ¿Se recorta un motivo con espacios en los extremos o se rechaza? | La base no los admite. El contrato no lo define | Solo se prueba el motivo formado por espacios |

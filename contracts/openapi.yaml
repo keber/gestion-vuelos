@@ -629,6 +629,7 @@ paths:
       summary: Modificar horarios o modelo de aeronave
       description: |
         Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual.
+        La salida se puede adelantar, pero no postergar: una salida posterior a la vigente responde 400 y se registra como retraso, con su motivo (GV-47).
         El resto del vuelo no se edita. Para cambiar el estado o registrar un retraso se usa `/vuelos/{operation_id}/estado`.
       requestBody:
         required: true
