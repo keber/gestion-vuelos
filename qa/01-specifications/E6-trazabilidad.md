@@ -28,7 +28,7 @@
 | Historial permanente | No se modifica ni se borra, tampoco al cancelar | RN-AER-07 | CP-087, 089 |
 | Operación rechazada | Sin confirmación, notificación ni historial | GV-53 | CP-088 |
 | Todo o nada | Si falla un registro, no queda ningún cambio | GV-59 | CP-096 |
-| Auditoría de vuelos | Un evento por operación, con autor, vuelo y resultado | GV-53 | CP-091 |
+| Auditoría de vuelos | Un evento por operación, con autor, vuelo, resultado y el nombre de acción del contrato | GV-53; PO, 30/12/2026 | CP-091 |
 | Auditoría de accesos | Ingresos, fallos, bloqueos y cierres de sesión | GV-53, modelo de datos (AUT-06) | CP-092 |
 | Auditoría de permisos | Todo intento administrativo de Consulta queda como rechazo, con su motivo | GV-53 | CP-049, 093 |
 | Rechazos que no se auditan | Datos inválidos (400) y conflictos (409), también al crear usuarios | PO, 30/12/2026 | CP-049, 088 |
@@ -70,4 +70,3 @@ Casos: CP-033 y CP-038 en la API, CP-090 y CP-094.
 | Pregunta | Qué dicen las fuentes | Mientras tanto |
 | --- | --- | --- |
 | ¿Se auditan los cambios en catálogos y la restauración de datos? | GV-56 pide auditar "acciones críticas". GV-53 no los menciona. Restaurar borra también la auditoría | Se retoma en E2 |
-| ¿Cómo se llaman las acciones de modificar, cambiar de estado y cancelar? | El contrato solo nombra `flight_create` y `flight_delay` | CP-091 comprueba esos dos nombres |

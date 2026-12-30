@@ -1217,7 +1217,11 @@ components:
       required: [id, action, username, entity, entity_id, result, reason, created_at_utc]
       properties:
         id: { type: integer }
-        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail`, `user_create` o `flight_create`." }
+        action:
+          type: string
+          description: |
+            Accesos: `login_ok`, `login_fail`, `account_locked` y `logout`. Usuarios: `user_create`.
+            Vuelos: `flight_create`, `flight_update` (horarios o modelo), `flight_status` (En Horario o Aterrizado), `flight_delay` y `flight_cancel`.
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }
         entity_id: { type: string, nullable: true }
