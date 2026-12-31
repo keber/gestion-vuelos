@@ -130,6 +130,8 @@ test("ante un 400 indica qué filtro falla, conserva los demás y no muestra vue
   expect(fecha()).toHaveValue("2026-11-26");
   expect(filtro("Aeródromo")).toHaveTextContent("SCXX");
   expect(filtro("Aeródromo")).toBeInvalid();
+  expect(filtro("Aeródromo")).toHaveAccessibleDescription(`Aeródromo «SCXX»: ${mensaje}`);
+  expect(filtro("Estado")).not.toHaveAttribute("aria-describedby");
   expect(filtro("Estado")).toBeValid();
 
   await elegir("Aeródromo", "Todos");
@@ -193,10 +195,78 @@ test("con cambios seguidos muestra solo la última respuesta", async () => {
 test("si fallan los catálogos lo avisa y permite reintentar", async () => {
   abrirConSesion("/vuelos", { vuelos: conVuelos, catalogosFallidos: 2 });
   await listo();
-  expect(await screen.findByText(/No pudimos cargar las opciones/)).toBeInTheDocument();
+  const aviso = await screen.findByRole("alert");
+  expect(aviso).toHaveTextContent(/No pudimos cargar las opciones.*: Error interno$/);
   fireEvent.click(screen.getByRole("button", { name: "Volver a cargar opciones" }));
+  expect(screen.getByRole("group", { name: "Filtros" })).toHaveFocus();
   await waitFor(() =>
     expect(screen.queryByText(/No pudimos cargar las opciones/)).not.toBeInTheDocument(),
   );
   expect((await abrirLista("Aerolínea")).getAllByRole("option")).toHaveLength(4);
+});
+
+describe("campo de fecha", () => {
+  const escribir = (value: string) => fireEvent.change(fecha(), { target: { value } });
+
+  test("no consulta mientras se escribe el año", async () => {
+    const { pedidos } = abrirConSesion("/vuelos", { vuelos: conVuelos });
+    await listo();
+    fecha().focus();
+    for (const anio of ["0002", "0020", "0202", "2026"])
+      await act(async () => escribir(`${anio}-11-26`));
+    await waitFor(() => expect(pedidos).toEqual(["/vuelos", "/vuelos?date=2026-11-26"]));
+    expect(fecha()).toHaveValue("2026-11-26");
+  });
+
+  test("un año a medias se aplica al salir del campo, así lo que se ve es lo que se filtra", async () => {
+    const { pedidos } = abrirConSesion("/vuelos", { vuelos: conVuelos });
+    await listo();
+    fecha().focus();
+    await act(async () => escribir("0202-11-26"));
+    expect(pedidos).toEqual(["/vuelos"]);
+    act(() => fecha().blur());
+    await waitFor(() => expect(pedidos.at(-1)).toBe("/vuelos?date=0202-11-26"));
+  });
+
+  test("pasar por el campo no quita una fecha inválida de la dirección", async () => {
+    const { pedidos } = abrirConSesion("/vuelos?date=ayer", { vuelos: conVuelos });
+    await listo();
+    fecha().focus();
+    act(() => fecha().blur());
+    await act(async () => {});
+    expect(pedidos).toEqual(["/vuelos?date=ayer"]);
+  });
+
+  test("tras Atrás y Adelante muestra la fecha aplicada, aunque tenga el foco", async () => {
+    const { router, pedidos } = abrirConSesion("/vuelos?date=2026-11-26", { vuelos: conVuelos });
+    await listo();
+    await act(async () => router.navigate({ to: "/vuelos", search: { date: "2026-11-27" } }));
+    await listo();
+    fecha().focus();
+    escribir("2027-03-15");
+    await waitFor(() => expect(pedidos.at(-1)).toBe("/vuelos?date=2027-03-15"));
+    act(() => router.history.back());
+    await waitFor(() => expect(fecha()).toHaveValue("2026-11-26"));
+    act(() => router.history.forward());
+    await waitFor(() => expect(fecha()).toHaveValue("2027-03-15"));
+  });
+});
+
+test("al volver a un filtro ya cargado no muestra los datos anteriores como definitivos", async () => {
+  const responder: ((r: Response) => void)[] = [];
+  const { router } = abrirConSesion("/vuelos", {
+    vuelos: () => new Promise((r) => responder.push(r)),
+  });
+  await waitFor(() => expect(responder).toHaveLength(1));
+  await act(async () => responder[0]!(conVuelos()));
+  await listo();
+  const ir = (search: object) => act(async () => router.navigate({ to: "/vuelos", search }));
+  await ir({ status: "Cancelado" });
+  await waitFor(() => expect(responder).toHaveLength(2));
+  await ir({});
+  await waitFor(() => expect(responder).toHaveLength(3));
+  expect(screen.queryByRole("link", { name: "PSU-204" })).not.toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Cargando vuelos…");
+  await act(async () => responder[2]!(json(resultado([AND_914]))));
+  expect(screen.getByRole("link", { name: "AND-914" })).toBeInTheDocument();
 });
