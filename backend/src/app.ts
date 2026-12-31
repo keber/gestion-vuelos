@@ -11,6 +11,7 @@ import { exigirAutenticacion } from "./auth/middleware.ts";
 import { registrarRutasAuth } from "./auth/rutas.ts";
 import { registrarRutasCatalogos } from "./catalogos/rutas-consulta.ts";
 import { registrarRutasConsulta } from "./vuelos/rutas-consulta.ts";
+import { registrarRutasCreacion } from "./vuelos/rutas-creacion.ts";
 
 export async function crearApp(
   config: Pick<Config, "entorno" | "version" | "carpetaWeb">,
@@ -41,6 +42,9 @@ export async function crearApp(
 
   // Consultar vuelos: ambos roles, con sesión.
   registrarRutasConsulta(app, db, exigirAutenticacion(db));
+
+  // Crear vuelos: solo administradores, con sesión.
+  registrarRutasCreacion(app, db);
 
   // Consultar catálogos: ambos roles, con sesión.
   registrarRutasCatalogos(app, db, exigirAutenticacion(db));

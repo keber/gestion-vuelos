@@ -75,7 +75,7 @@ export function validarNuevoVuelo(entrada: unknown): ResultadoValidacionVuelo {
     if (typeof valor !== "string" || valor.trim() === "") {
       errores.push({
         field: campo,
-        message: "El campo es obligatorio y debe ser texto.",
+        message: "Es obligatorio",
       });
 
       return "";
@@ -99,7 +99,7 @@ export function validarNuevoVuelo(entrada: unknown): ResultadoValidacionVuelo {
   if (operation_id && !operacionValida) {
     errores.push({
       field: "operation_id",
-      message: "El identificador debe tener el formato AND-104.",
+      message: "Debe tener tres letras, guion y tres dígitos, como AND-104",
     });
   }
 
@@ -133,7 +133,7 @@ export function validarNuevoVuelo(entrada: unknown): ResultadoValidacionVuelo {
   if (operacionValida && aerolineaValida && operation_id.slice(0, 3) !== airline_code) {
     errores.push({
       field: "operation_id",
-      message: "El prefijo debe coincidir con el código de la aerolínea.",
+      message: `Debe comenzar con el código de la aerolínea: ${airline_code}`,
     });
   }
 
@@ -142,12 +142,12 @@ export function validarNuevoVuelo(entrada: unknown): ResultadoValidacionVuelo {
     if (origin_code === destination_code) {
       errores.push({
         field: "destination_code",
-        message: "El destino debe ser distinto del origen.",
+        message: "Debe ser distinto del origen",
       });
     } else if (!esRutaPermitida(origin_code, destination_code)) {
       errores.push({
         field: "destination_code",
-        message: "La ruta debe incluir SCTB o SCLC en uno de sus extremos.",
+        message: "La ruta debe incluir SCTB o SCLC",
       });
     }
   }
@@ -159,21 +159,21 @@ export function validarNuevoVuelo(entrada: unknown): ResultadoValidacionVuelo {
   if (departure_utc && !salidaValida) {
     errores.push({
       field: "departure_utc",
-      message: "La salida debe ser una fecha UTC válida con formato AAAA-MM-DDThh:mm:ssZ.",
+      message: "Debe estar en UTC, con el formato AAAA-MM-DDThh:mm:ssZ",
     });
   }
 
   if (arrival_utc && !llegadaValida) {
     errores.push({
       field: "arrival_utc",
-      message: "La llegada debe ser una fecha UTC válida con formato AAAA-MM-DDThh:mm:ssZ.",
+      message: "Debe estar en UTC, con el formato AAAA-MM-DDThh:mm:ssZ",
     });
   }
 
   if (salidaValida && llegadaValida && Date.parse(arrival_utc) <= Date.parse(departure_utc)) {
     errores.push({
       field: "arrival_utc",
-      message: "La llegada debe ser posterior a la salida.",
+      message: "Debe ser posterior a la salida",
     });
   }
 

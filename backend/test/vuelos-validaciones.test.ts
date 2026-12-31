@@ -330,3 +330,90 @@ test("Rechaza identificadores de aeronave inválidos", () => {
     comprobarError({ aircraft_type_id: valor }, "aircraft_type_id");
   }
 });
+
+// 6. Mensajes aprobados por el PO (GV-36).
+
+test("GV-36: devuelve los mensajes exactos aprobados por el PO", () => {
+  const casos: {
+    cambios: Record<string, unknown>;
+    campo: string;
+    mensaje: string;
+  }[] = [
+    {
+      cambios: { operation_id: undefined },
+      campo: "operation_id",
+      mensaje: "Es obligatorio",
+    },
+    {
+      cambios: { operation_id: "" },
+      campo: "operation_id",
+      mensaje: "Es obligatorio",
+    },
+    {
+      cambios: { operation_id: "AND999" },
+      campo: "operation_id",
+      mensaje: "Debe tener tres letras, guion y tres dígitos, como AND-104",
+    },
+    {
+      cambios: { operation_id: "PSU-999" },
+      campo: "operation_id",
+      mensaje: "Debe comenzar con el código de la aerolínea: AND",
+    },
+    {
+      cambios: { airline_code: "PSU" },
+      campo: "operation_id",
+      mensaje: "Debe comenzar con el código de la aerolínea: PSU",
+    },
+    {
+      cambios: { destination_code: "SCTB" },
+      campo: "destination_code",
+      mensaje: "Debe ser distinto del origen",
+    },
+    {
+      cambios: {
+        origin_code: "SCSN",
+        destination_code: "SCVM",
+      },
+      campo: "destination_code",
+      mensaje: "La ruta debe incluir SCTB o SCLC",
+    },
+    {
+      cambios: { departure_utc: "2026-02-30T12:00:00Z" },
+      campo: "departure_utc",
+      mensaje: "Debe estar en UTC, con el formato AAAA-MM-DDThh:mm:ssZ",
+    },
+    {
+      cambios: { arrival_utc: "2026-12-29T13:00:00-03:00" },
+      campo: "arrival_utc",
+      mensaje: "Debe estar en UTC, con el formato AAAA-MM-DDThh:mm:ssZ",
+    },
+    {
+      cambios: { arrival_utc: "2026-12-29T11:00:00Z" },
+      campo: "arrival_utc",
+      mensaje: "Debe ser posterior a la salida",
+    },
+    {
+      cambios: { arrival_utc: VUELO_VALIDO.departure_utc },
+      campo: "arrival_utc",
+      mensaje: "Debe ser posterior a la salida",
+    },
+  ];
+
+  for (const { cambios, campo, mensaje } of casos) {
+    const resultado = validarNuevoVuelo({
+      ...VUELO_VALIDO,
+      ...cambios,
+    });
+
+    assert.equal(resultado.valido, false);
+
+    if (!resultado.valido) {
+      assert.deepEqual(resultado.errores, [
+        {
+          field: campo,
+          message: mensaje,
+        },
+      ]);
+    }
+  }
+});
