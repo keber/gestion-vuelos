@@ -2,7 +2,7 @@
 
 Interfaz web del simulador de gestión de vuelos. Parte de la maqueta hecha en Lovable, adaptada a una aplicación React con Vite que no depende de esa plataforma.
 
-Por ahora **no hay backend**: los datos son ficticios, viven en memoria y se reinician al recargar la página.
+La conexión con la [API](../backend/README.md) está en curso: la URL base y el proxy ya están configurados, pero las pantallas todavía usan datos ficticios que viven en memoria y se reinician al recargar la página.
 
 ## Uso
 
@@ -13,6 +13,8 @@ cd frontend
 npm ci
 npm run dev
 ```
+
+La aplicación queda en `http://localhost:5173`. Las pantallas funcionan sin levantar nada más; las peticiones a `/api` necesitan uno de los servidores de la sección siguiente.
 
 Usuarios de demostración: `admin.demo` y `consulta.demo`, ambos con la clave `Demo1234`.
 
@@ -25,6 +27,36 @@ Usuarios de demostración: `admin.demo` y `consulta.demo`, ambos con la clave `D
 | `npm run build`     | Genera `dist/`                   |
 
 Para agregar o actualizar dependencias use npm 11 (`npx npm@11 install <paquete>`). El npm 10 que trae Node 22 instala bien desde el lockfile, pero falla al resolver Vitest 4.1 desde cero.
+
+## Conexión con la API
+
+El navegador pide los datos a `/api`. En los entornos desplegados responde la misma API que sirve el frontend. En desarrollo, Vite reenvía esas peticiones a un servidor local, porque la API no tiene CORS.
+
+Levanta el servidor en otra terminal, desde la raíz del repositorio:
+
+```bash
+# API real, en http://127.0.0.1:3000
+npm --prefix backend ci   # solo la primera vez
+npm --prefix backend run dev
+
+# Mock, en http://127.0.0.1:3001
+npm --prefix mocks ci     # solo la primera vez
+npm --prefix mocks start
+```
+
+Por defecto se usa la API real. Para usar el mock, copia `.env.example` como `.env.local`, define `API_PROXY=http://127.0.0.1:3001`. También sirve para una sola ejecución: `API_PROXY=http://127.0.0.1:3001 npm run dev`.
+
+| Variable           | Por defecto             | Para qué sirve                                                             |
+| ------------------ | ----------------------- | -------------------------------------------------------------------------- |
+| `VITE_API_URL`     | `/api`                  | URL base que usa el navegador. Queda en el código compilado: no es secreta |
+| `API_PROXY`        | `http://127.0.0.1:3000` | Solo en desarrollo: destino de `/api`                                      |
+| `API_PROXY_ACCESO` | `http://127.0.0.1:3000` | Solo en desarrollo: destino de `/api/auth` y `/api/usuarios`               |
+
+El mock responde 501 en `/api/auth` y `/api/usuarios`. Por eso esas rutas van a la API real aunque el resto use el mock; para probar el acceso hay que levantar los dos servidores.
+
+Deja `VITE_API_URL` sin definir salvo que la API esté en otra dirección. Con una dirección de otro origen no se usa el proxy y ese servidor debe permitir CORS.
+
+Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock responde `"version":"mock"`; la API real, `"version":"local"`.
 
 ## Estructura
 
