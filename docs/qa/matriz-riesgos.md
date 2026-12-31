@@ -41,7 +41,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-19 | Producto | La consulta omite vuelos o muestra otros que no corresponden (RF-AER-03, RF-AER-04) | La pantalla no filtra por aerolínea ni permite quitar la fecha. `GET /vuelos` ya funciona (GV-44), pero falta ejecutar los casos de QA | 2 | 2 | 4 Medio |
 | R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
 | R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
-| R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |
+| R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint ya funciona y usa índices (GV-44); falta medirlo con esa carga (GV-46) | 1 | 3 | 3 Medio |
 
 ## Respuesta
 

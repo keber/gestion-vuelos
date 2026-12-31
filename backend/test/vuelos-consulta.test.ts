@@ -106,9 +106,19 @@ test("aplica cada filtro y sus combinaciones", async (t) => {
     [{ date: "2026-11-26" }, ["AND-101", "PSU-204", "CEX-308", "ACW-412", "AND-109"]],
     [{ date: "2026-11-27" }, ["PSU-215", "CEX-319"]],
     // CP-051 a CP-053
+    [{ airport: "SCTB" }, SEMILLA],
     [{ airport: "SCLC" }, ["AND-101", "ACW-412", "CEX-319"]],
+    [{ airport: "SCSN" }, ["PSU-204", "AND-109"]],
+    [{ airport: "SCVM" }, ["CEX-308", "PSU-215"]],
     [{ airline: "AND" }, ["AND-101", "AND-109"]],
+    [{ airline: "PSU" }, ["PSU-204", "PSU-215"]],
+    [{ airline: "CEX" }, ["CEX-308", "CEX-319"]],
+    [{ airline: "ACW" }, ["ACW-412"]],
+    [{ status: "Programado" }, ["ACW-412", "PSU-215", "CEX-319"]],
     [{ status: "En Horario" }, ["PSU-204"]],
+    [{ status: "Retrasado" }, ["CEX-308"]],
+    [{ status: "Cancelado" }, ["AND-109"]],
+    [{ status: "Aterrizado" }, ["AND-101"]],
     // CP-054
     [{ date: "2026-11-26", airport: "SCSN" }, ["PSU-204", "AND-109"]],
     [{ airport: "SCLC", airline: "CEX" }, ["CEX-319"]],
@@ -292,6 +302,7 @@ test("devuelve un vuelo por su identificador normalizado", async (t) => {
   for (const id of ["PSU-204", "psu-204", "%20psu-204%20"]) {
     const respuesta = await pedir(app, `/api/vuelos/${id}`);
     assert.equal(respuesta.statusCode, 200, id);
+    assert.equal(respuesta.headers["cache-control"], "no-store");
     assert.deepEqual(respuesta.json(), lista[1]);
   }
 
