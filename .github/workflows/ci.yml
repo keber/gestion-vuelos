@@ -94,6 +94,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: qa/07-automation/e2e/package-lock.json
+      # Va en este job porque ya es obligatorio. Usa la misma versión que contracts/README.md.
+      - name: Validate the API contract
+        working-directory: .
+        run: npx --yes @redocly/cli@2.99.0 lint contracts/openapi.yaml
       - name: Validate the test cases
         working-directory: qa/scripts
         run: |

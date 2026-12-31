@@ -5,8 +5,8 @@
 Desde la raíz del repositorio:
 
 ```sh
-# Validar el contrato y sus ejemplos
-npx @redocly/cli@latest lint contracts/openapi.yaml
+# Validar el contrato y sus ejemplos, igual que en CI
+npx @redocly/cli@2.99.0 lint contracts/openapi.yaml
 
 # Opcional: responder con los ejemplos del contrato en http://127.0.0.1:4010
 npx @stoplight/prism-cli@5 mock contracts/openapi.yaml
@@ -28,15 +28,14 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Edición de vuelos | Solo horarios y modelo de aeronave. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro. Confirmado por el PO el 29/12/2026 | GV-49, GV-62 |
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
 | Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
+| Motivo de un cambio | La API quita los espacios de los extremos y luego cuenta de 5 a 200 caracteres. Confirmado por el PO el 30/12/2026 | GV-50, GV-59 |
+| Motivo al cancelar | Obligatorio. Lo exige la API; la base no. Confirmado por el PO el 30/12/2026 | P-02, GV-50 |
+| Postergar la salida | Solo como retraso, con su motivo. Editar permite adelantarla. Confirmado por el PO el 30/12/2026 | GV-50 |
 | Trazabilidad | Una confirmación por operación; el historial incluye la creación | GV-53, GV-59 |
 | Restaurar la semilla | `POST /restauracion`, solo Administrador; en producción responde 404. Borra también usuarios agregados, historial, auditoría y sesiones, como excepción a la inmutabilidad, y deja un evento de auditoría. Confirmado por el PO el 30/12/2026 | Antecedentes del curso, GV-59 |
 | Notificaciones | `GET /notificaciones`, solo Administrador; Consulta recibe 403. Confirmado por el PO el 30/12/2026 | P-02, GV-23 |
 | Llegadas y salidas | Filtro opcional `direction`, que exige `airport`. Las vistas Llegadas y Salidas usan SCTB por defecto. Confirmado por el PO el 30/12/2026 | Antecedentes del curso (MUST-03), GV-41 |
 | Nombres de campos | Campos y parámetros en inglés y `snake_case`; rutas y valores de negocio, en español. `/health` conserva sus nombres, porque el despliegue los consulta. Confirmado por el PO el 30/12/2026 | GV-23, GV-59 |
-
-## Supuestos por confirmar
-
-1. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
 
 ## Relación con el modelo de datos
 
