@@ -55,7 +55,7 @@ El entorno `mock` sirve para probar peticiones sueltas de E4. El mock no tiene a
 | Carpeta                | Casos                                                             |
 | ---------------------- | ----------------------------------------------------------------- |
 | E1. Acceso y roles     | CP-026 a CP-031, CP-033, CP-034, CP-037, CP-039 a CP-046 y CP-048 |
-| E4. Consulta de vuelos | CP-050 a CP-059, CP-062 y CP-064                                  |
+| E4. Consulta de vuelos | CP-050 a CP-059, CP-062, CP-064 y la consulta de CP-071           |
 
 Son los casos cuya función ya existe en la API. **Algunos se cubren solo en parte:**
 
@@ -66,6 +66,7 @@ Son los casos cuya función ya existe en la API. **Algunos se cubren solo en par
 | CP-033         | Las demás rutas                                     | Todavía no existen                                     |
 | CP-045         | Fin del bloqueo                                     | Requiere esperar 15 minutos                            |
 | CP-046         | Auditoría, registros del servidor y hash en la base | `GET /auditoria` no existe y lo demás no se ve por API |
+| CP-071         | Modificar y cambiar de estado                       | Esas rutas todavía no existen                          |
 | CP-059         | Vuelo sin aeronave                                  | Requiere `POST /vuelos`                                |
 | CP-060, CP-061 | Todo                                                | Requieren `POST /vuelos`                               |
 

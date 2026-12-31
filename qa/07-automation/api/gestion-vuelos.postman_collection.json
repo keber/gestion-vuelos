@@ -9040,6 +9040,94 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "CP-071 | consultar un vuelo que no existe",
+              "id": "c8d6c1f7-8a71-5d02-bd11-8d763952b960",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"CP-071 | responde 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"CP-071 | informa not_found\", () => pm.expect(pm.response.json().code).to.eql(\"not_found\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/vuelos/AND-999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "vuelos",
+                    "AND-999"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenConsulta}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "CP-071 | consultar con un identificador mal formado",
+              "id": "8af8483a-5961-5108-bd57-33b0090744aa",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"CP-071 | responde 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"CP-071 | informa validation_error\", () => pm.expect(pm.response.json().code).to.eql(\"validation_error\"));",
+                      "pm.test(\"CP-071 | el error está en operation_id\", () => {",
+                      "  const campos = pm.response.json().errors.map((e) => e.field);",
+                      "  pm.expect(campos).to.have.members([\"operation_id\"]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/vuelos/AND-99",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "vuelos",
+                    "AND-99"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenConsulta}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         }
