@@ -37,17 +37,6 @@ export function Codigo({ children, className }: { children: ReactNode; className
   return <span className={cn("font-mono tabular-nums", className)}>{children}</span>;
 }
 
-export const hoyTexto = () => {
-  const d = new Date();
-  const dos = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-};
-
-export const aFecha = (texto: string) => {
-  const [a, m, d] = texto.split("-").map(Number);
-  return new Date(a ?? 1970, (m ?? 1) - 1, d ?? 1);
-};
-
 export const VERBO: Record<Estado, string> = {
   Programado: "Programar",
   "En Horario": "Marcar En Horario",

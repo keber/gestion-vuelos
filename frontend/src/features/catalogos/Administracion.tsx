@@ -29,7 +29,6 @@ export function Administracion() {
   const { rol } = useSesion();
   if (rol !== "Administrador") return <Navigate to="/vuelos" />;
 
-  const cambios = sim.vuelos.reduce((n, v) => n + v.historial.length, 0);
   const exportar = (que: string) =>
     toast(`Exportación simulada de ${que}: no se generó ningún archivo`);
 
@@ -173,10 +172,6 @@ export function Administracion() {
         <TabsContent value="evidencias">
           <div className="rounded-lg border bg-card p-4">
             <h2 className="font-semibold">Exportación de evidencias</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {sim.vuelos.length} vuelos y {cambios} cambios de estado registrados en esta sesión de
-              prueba.
-            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button onClick={() => exportar("vuelos")}>
                 <Download className="size-4" aria-hidden />
