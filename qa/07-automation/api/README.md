@@ -72,6 +72,14 @@ Son los casos cuya función ya existe en la API. **Algunos se cubren solo en par
 
 En lugar de `consulta.uno` se usa una cuenta creada en cada ejecución, para no depender de otra contraseña ni bloquear las de la semilla.
 
+## Cuándo falla
+
+Además de las comprobaciones incorrectas, la ejecución falla si:
+
+- una petición o una comprobación de la colección no se ejecutó, por ejemplo porque otra cortó el recorrido;
+- una comprobación se omitió con `pm.test.skip`;
+- un script dio un error, también con un `pm.expect` fuera de `pm.test`.
+
 ## Agregar peticiones
 
 - Nombra la petición y cada comprobación con su caso: `CP-014 | responde 409`.

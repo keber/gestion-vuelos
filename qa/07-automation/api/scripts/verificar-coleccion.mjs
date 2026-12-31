@@ -22,6 +22,20 @@ export function leerRutas(yaml) {
   return rutas;
 }
 
+/** Todas las peticiones, sin las carpetas. */
+export const listarPeticiones = (items) =>
+  items.flatMap((item) => (item.item ? listarPeticiones(item.item) : [item]));
+
+const codigoDePruebas = (item) =>
+  (item.event ?? [])
+    .filter((e) => e.listen === "test")
+    .flatMap((e) => e.script.exec)
+    .join("\n");
+
+/** Nombres de las comprobaciones propias de una petición. */
+export const listarComprobaciones = (item) =>
+  [...codigoDePruebas(item).matchAll(/pm\.test\(\s*["'`]([^"'`]*)/g)].map((m) => m[1]);
+
 export function revisarColeccion(coleccion, { rutas, existeCaso }) {
   const errores = [];
   const nombres = new Set();
@@ -39,11 +53,9 @@ export function revisarColeccion(coleccion, { rutas, existeCaso }) {
       if (!resto) error('el nombre debe ser "CP-XXX | qué comprueba"');
       else if (caso !== "Preparación" && !existeCaso(caso)) error(`no existe el caso ${caso}`);
 
-      const codigo = (item.event ?? [])
-        .filter((e) => e.listen === "test")
-        .flatMap((e) => e.script.exec)
-        .join("\n");
-      const comprobaciones = [...codigo.matchAll(/pm\.test\(\s*["'`]([^"'`]*)/g)].map((m) => m[1]);
+      const codigo = codigoDePruebas(item);
+      const comprobaciones = listarComprobaciones(item);
+      if (/pm\.test\.skip/.test(codigo)) error("omite una comprobación");
       if (comprobaciones.length === 0) error("no tiene comprobaciones");
       if (!/to\.have\.status\(\d{3}\)/.test(codigo)) error("no comprueba el código HTTP");
       for (const c of comprobaciones) {
