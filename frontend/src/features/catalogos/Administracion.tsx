@@ -23,13 +23,13 @@ import {
 } from "@/features/catalogos/catalogos";
 import { useSim } from "@/app/store";
 import { useSesion } from "@/features/acceso/sesion";
+import { NuevoUsuario } from "@/features/usuarios/NuevoUsuario";
 
 export function Administracion() {
   const sim = useSim();
   const { rol } = useSesion();
   if (rol !== "Administrador") return <Navigate to="/vuelos" />;
 
-  const cambios = sim.vuelos.reduce((n, v) => n + v.historial.length, 0);
   const exportar = (que: string) =>
     toast(`Exportación simulada de ${que}: no se generó ningún archivo`);
 
@@ -41,10 +41,11 @@ export function Administracion() {
       </p>
 
       <Tabs defaultValue="aeronaves" className="mt-5">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="aeronaves">Aeronaves</TabsTrigger>
           <TabsTrigger value="aerolineas">Aerolíneas</TabsTrigger>
           <TabsTrigger value="aerodromos">Aeródromos</TabsTrigger>
+          <TabsTrigger value="usuarios">Usuarios</TabsTrigger>
           <TabsTrigger value="evidencias">Evidencias</TabsTrigger>
         </TabsList>
 
@@ -170,13 +171,14 @@ export function Administracion() {
           </div>
         </TabsContent>
 
+        {/* Sigue montada al cambiar de pestaña, para no perder lo escrito ni un error que llegue después. */}
+        <TabsContent value="usuarios" forceMount className="data-[state=inactive]:hidden">
+          <NuevoUsuario />
+        </TabsContent>
+
         <TabsContent value="evidencias">
           <div className="rounded-lg border bg-card p-4">
             <h2 className="font-semibold">Exportación de evidencias</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {sim.vuelos.length} vuelos y {cambios} cambios de estado registrados en esta sesión de
-              prueba.
-            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button onClick={() => exportar("vuelos")}>
                 <Download className="size-4" aria-hidden />

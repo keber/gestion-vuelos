@@ -141,6 +141,11 @@ jobs:
       - run: npm run test:humo
         env:
           VERSION_ESPERADA: ${{ github.sha }}
+          # Usuarios y contraseñas públicas de backend/db/seed.sql. Aquí se usan solo contra la base limpia del contenedor.
+          QA_ADMIN_USUARIO: admin.qa
+          QA_ADMIN_CLAVE: Adm1n-Simulador-26
+          QA_CONSULTA_USUARIO: consulta.uno
+          QA_CONSULTA_CLAVE: Consulta-Uno-26x
       - name: Show the app logs
         if: failure()
         run: docker logs app

@@ -2,7 +2,7 @@ import { useId, type Ref } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { horarioUtcYLocal } from "@/lib/fechas";
+import { horaLocal } from "@/lib/fechas";
 
 /** Lo que muestra `datetime-local`, con año de cuatro cifras y segundos opcionales. */
 const FECHA_Y_HORA = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/;
@@ -45,10 +45,7 @@ export function CampoHorarioUtc({
   const id = useId();
   const idLocal = `${id}-local`;
   const idError = `${id}-error`;
-  const local =
-    valor >= PRIMER_ANIO && zona && codigo
-      ? horarioUtcYLocal(valor, zona, codigo).local
-      : undefined;
+  const local = valor >= PRIMER_ANIO && zona && codigo ? horaLocal(valor, zona, codigo) : null;
   const descripcion = [local && idLocal, error && idError].filter(Boolean).join(" ");
 
   return (

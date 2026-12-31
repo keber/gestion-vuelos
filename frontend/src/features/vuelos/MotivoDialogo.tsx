@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,11 +18,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type Estado, MOTIVO_PENDIENTE, type Vuelo } from "@/features/vuelos/vuelo";
-import { useSim } from "@/app/store";
 
 import { VERBO } from "@/components/piezas";
 
-/** Pide el motivo antes de retrasar o cancelar un vuelo (solo Administrador). */
+/** Pide el motivo antes de retrasar o cancelar un vuelo (solo Administrador). Todavía no guarda. */
 export function MotivoDialogo({
   vuelo,
   estado,
@@ -33,39 +31,35 @@ export function MotivoDialogo({
   estado: Estado;
   alCerrar: () => void;
 }) {
-  const sim = useSim();
   const [motivo, setMotivo] = useState("");
-  const confirmar = () => {
-    if (!motivo) return;
-    sim.cambiar(vuelo.id, estado, motivo);
-    toast(`${vuelo.numero} pasó a ${estado}`);
-    alCerrar();
-  };
   return (
     <Dialog open onOpenChange={(o) => !o && alCerrar()}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {VERBO[estado]}: {vuelo.numero}
+            {VERBO[estado]}: {vuelo.operation_id}
           </DialogTitle>
-          <DialogDescription>Para pasar a {estado} debe indicar el motivo.</DialogDescription>
+          <DialogDescription>Para pasar a {estado} debes indicar el motivo.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-1.5">
           <Label>Motivo</Label>
           <Select value={motivo} onValueChange={setMotivo}>
             <SelectTrigger aria-label="Motivo">
-              <SelectValue placeholder="Seleccione un motivo" />
+              <SelectValue placeholder="Selecciona un motivo" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={MOTIVO_PENDIENTE}>{MOTIVO_PENDIENTE}</SelectItem>
             </SelectContent>
           </Select>
         </div>
+        <p id="aviso-confirmar" className="text-sm text-muted-foreground">
+          Cambiar el estado aún no está disponible.
+        </p>
         <DialogFooter>
           <Button variant="outline" onClick={alCerrar}>
             Volver
           </Button>
-          <Button disabled={!motivo} onClick={confirmar}>
+          <Button disabled aria-describedby="aviso-confirmar">
             Confirmar
           </Button>
         </DialogFooter>
