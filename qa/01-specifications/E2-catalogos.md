@@ -29,7 +29,7 @@ Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a prop
 | Nombres, ciudad y modelo | Dentro del largo del contrato | Fuera de ese largo | 400 | Contrato | CP-100 |
 | Espacios en los extremos | Se quitan en códigos, nombres, ciudad y modelo antes de validar y guardar | Texto formado solo por espacios | 400 | PO, 30/12/2026 | CP-098, 099, 100 |
 | Zona horaria | Nombre IANA que existe | Cualquier otro valor | 400 | RN-AER-06, contrato | CP-101 |
-| Sin repetidos | Código o modelo nuevo | Repetido, aunque esté inactivo. En los modelos no se distinguen mayúsculas | 409 `duplicate_value` | GV-32 | CP-099 |
+| Sin repetidos | Código y nombre nuevos, o modelo nuevo | Código, nombre o modelo que ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos. También al editar | 409 `duplicate_value` | GV-32; PO, 30/12/2026 | CP-099 |
 | Editar | Todo menos el código | Cambiar el código | 400 | Contrato | CP-102 |
 | Registro | Existe | No existe | 404 | GV-59 | CP-102 |
 | Desactivar | Sin vuelos vigentes. No importan los Cancelados ni los Aterrizados | Con vuelos Programados, En Horario o Retrasados | 409 `catalog_in_use` | GV-32, contrato | CP-103, 104 |
@@ -59,11 +59,5 @@ Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
 ## Situación al 30 de diciembre de 2026
 
 - **API:** ninguna ruta de catálogos existe (GV-32). Todos los casos quedan en `PENDING-CODE`.
-- **Base de datos:** ya exige el formato, los valores únicos y que no se desactive un registro con vuelos vigentes. No comprueba que la zona horaria exista.
+- **Base de datos:** ya exige el formato, los valores únicos y que no se desactive un registro con vuelos vigentes. No comprueba que la zona horaria exista ni que el nombre de un aeródromo o de una aerolínea sea único: ambos dependen de la API.
 - **Pantalla (GV-31):** es la de la maqueta. Usa otros catálogos, solo activa y desactiva aerolíneas y aeronaves, no permite crear ni editar, y no hay vista para Consulta.
-
-## Pendientes
-
-| Pregunta | Qué dicen las fuentes | Mientras tanto |
-| --- | --- | --- |
-| ¿Se puede repetir el nombre de un aeródromo o de una aerolínea? | GV-32 pide que sea único el código. El contrato habla de "código o nombre" | Ningún caso lo comprueba |

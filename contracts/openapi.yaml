@@ -274,7 +274,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerodromo
       summary: Editar, activar o desactivar un aeródromo
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado).
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado). El 409 también cubre un nombre que ya usa otro aeródromo (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -358,7 +358,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerolinea
       summary: Editar, activar o desactivar una aerolínea
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes.
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes. El 409 también cubre un nombre que ya usa otra aerolínea (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -927,7 +927,7 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
           example: { code: not_found, message: Recurso no encontrado }
     ValorDuplicado:
-      description: El código o el nombre ya existe, sin distinguir mayúsculas.
+      description: El código, el nombre o el modelo ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
