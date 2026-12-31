@@ -2,6 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { FastifyInstance } from "fastify";
 
 import { registrarAuditoria } from "../auditoria/registro.ts";
+import type { Entorno } from "../config.ts";
 
 import {
   iniciarSesion,
@@ -19,6 +20,12 @@ import {
 } from "./validaciones.ts";
 
 import { extraerToken, exigirAutenticacion, exigirAdministrador } from "./middleware.ts";
+
+/**
+ * Intentos de ingreso por minuto desde una IP. Cada uno calcula un hash que ocupa el procesador.
+ * Fuera de producción es mayor: la colección de API hace 39 ingresos seguidos.
+ */
+const INGRESOS_POR_MINUTO = { prod: 20, otros: 100 };
 
 const ERRORES_HTTP: Record<number, { code: string; message: string }> = {
   400: {
@@ -55,11 +62,11 @@ const ERRORES_HTTP: Record<number, { code: string; message: string }> = {
   },
   429: {
     code: "too_many_requests",
-    message: "Se han realizado demasiadas solicitudes.",
+    message: "Demasiados intentos de ingreso. Espera un minuto e inténtalo de nuevo.",
   },
 };
 
-export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void {
+export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync, entorno: Entorno): void {
   // Manejo de errores
   app.setErrorHandler((error, _peticion, respuesta) => {
     respuesta.header("Cache-Control", "no-store");
@@ -112,7 +119,9 @@ export function registrarRutasAuth(app: FastifyInstance, db: DatabaseSync): void
   });
 
   // Inicio de sesión
-  app.post("/api/auth/login", async (peticion, respuesta) => {
+  const max = entorno === "prod" ? INGRESOS_POR_MINUTO.prod : INGRESOS_POR_MINUTO.otros;
+  const config = { rateLimit: { max, timeWindow: 60_000 } };
+  app.post("/api/auth/login", { config }, async (peticion, respuesta) => {
     respuesta.header("Cache-Control", "no-store");
 
     const errores = validarLogin(peticion.body);

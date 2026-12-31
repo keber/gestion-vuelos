@@ -129,6 +129,16 @@ describe("ingreso", () => {
     expect(await panel()).toBeInTheDocument();
   });
 
+  test("con 429 muestra el mensaje de la API y no informa una cuenta bloqueada", async () => {
+    fetchSimulado.mockResolvedValueOnce(
+      json(429, { code: "too_many_requests", message: "Espera un minuto." }),
+    );
+    abrir();
+    await ingresar("consulta.uno", "Una-Clave-26");
+    expect((await screen.findByRole("alert")).textContent).toBe("Espera un minuto.");
+    expect(boton()).toBeEnabled();
+  });
+
   test("con 400 muestra cada error en su campo", async () => {
     fetchSimulado.mockResolvedValueOnce(
       json(400, {
