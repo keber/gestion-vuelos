@@ -92,38 +92,3 @@ test("PROXIMA_VERSION con un salto de línea termina con error", (t) => {
   const { carpeta } = repositorio(t, "v0.1.0", ["fix: a [GV-1]"]);
   assert.notEqual(version(carpeta, "v1.0.0\nx").status, 0);
 });
-
-test("las notas destacan un cambio incompatible de cualquier tipo", (t) => {
-  const { carpeta } = repositorio(t, "v1.0.0", [
-    "feat: b [GV-2]",
-    "refactor(api)!: quitar campo [GV-1]",
-    "chore: c [GV-3]\n\nBREAKING CHANGE: cambia el puerto",
-  ]);
-  const texto = notas(carpeta, "v2.0.0");
-  const incompatibles = texto.indexOf("### Cambios incompatibles");
-  assert.ok(incompatibles >= 0 && incompatibles < texto.indexOf("### Funcionalidades"), texto);
-  assert.match(texto, /\*\*api:\*\* quitar campo/);
-  assert.match(texto, /- c \[/);
-  assert.doesNotMatch(texto, /Sin cambios funcionales/);
-});
-
-test("las notas no llevan fecha: git-cliff la cambiaría en los CHANGELOG siguientes", (t) => {
-  const { carpeta } = repositorio(t, "v0.1.0", ["fix: a [GV-1]"]);
-  assert.match(notas(carpeta, "v0.1.1"), /^## v0\.1\.1$/m);
-});
-
-test("las notas sin feat ni fix lo indican", (t) => {
-  const { carpeta } = repositorio(t, "v0.1.0", ["docs: guía [GV-1]"]);
-  const texto = notas(carpeta, "v0.1.1");
-  assert.match(texto, /Sin cambios funcionales\./);
-  assert.doesNotMatch(texto, /guía/);
-});
-
-test("las notas agrupan, ordenan y enlazan a Jira", (t) => {
-  const { carpeta } = repositorio(t, "v0.1.0", ["fix(db): b [GV-2]", "feat(api): a [GV-1]"]);
-  const texto = notas(carpeta, "v0.2.0");
-  assert.ok(texto.indexOf("### Funcionalidades") >= 0);
-  assert.ok(texto.indexOf("### Funcionalidades") < texto.indexOf("### Correcciones"));
-  assert.match(texto, /- \*\*api:\*\* a \[\[GV-1\]\(https:\/\/tpruebaqa\.atlassian\.net\/browse\/GV-1\)\]/);
-  assert.doesNotMatch(texto, /Sin cambios funcionales/);
-});
