@@ -265,7 +265,7 @@ Catálogo de aeródromos. Incluye la zona horaria para mostrar el horario local.
 |---------------|----------|------------------------------------------------------------------------------------|-----------|------------|-----------|------------------------------------------------------------------------|
 | **id**        | INTEGER  | Entero positivo autoincremental                                                    | —         | Sí         | Sí        | Clave primaria.                                                        |
 | **code** [Modificado v0.4] | TEXT     | Código OACI: ^\[A-Z\]{3}\[A-Z0-9\]\$ (los ficticios llevan un dígito, p. ej. SCF9) | 4         | Sí         | Sí        | RN-AER-01.                                                             |
-| **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos                                           | 3–80      | Sí         | No        | No vacío. RN-AER-01.                                                   |
+| **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos                                           | 3–80      | Sí         | No        | No vacío. La API exige que no se repita; la base no lo controla. RN-AER-01.                                                   |
 | **city** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos                                           | 2–60      | Sí         | No        | No vacío. RN-AER-01.                                                   |
 | **timezone** [Modificado v0.4] | TEXT     | Nombre IANA, p. ej. America/Santiago                                               | 3–40      | Sí         | No        | RN-AER-06.                                                             |
 | **node_type** [Modificado v0.5] | TEXT | Lista: referencia, enlace, destino | 6–10 | Sí | Parcial | SCTB = referencia y SCLC = enlace, uno solo de cada tipo. Por defecto, destino. Con este dato se valida la ruta (P-08). |
@@ -279,7 +279,7 @@ Catálogo ficticio de aerolíneas.
 |-------------|----------|------------------------------------------|-----------|------------|-----------|----------------------------------------------------------------|
 | **id**      | INTEGER  | Entero positivo autoincremental          | —         | Sí         | Sí        | Clave primaria.                                                |
 | **code** [Modificado v0.4] | TEXT     | Tres letras mayúsculas: ^\[A-Z\]{3}\$    | 3         | Sí         | Sí        | RN-AER-01.                                                     |
-| **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos | 3–60      | Sí         | No        | No vacío.                                                      |
+| **name** [Modificado v0.4] | TEXT     | Texto libre sin espacios en los extremos | 3–60      | Sí         | No        | No vacío. La API exige que no se repita; la base no lo controla.                                                      |
 | **active**  | INTEGER  | 0 o 1                                    | 1         | Sí         | No        | Por defecto 1. No se desactiva con vuelos vigentes. |
 
 ### aircraft_types
@@ -416,7 +416,7 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 | **400** | Solicitud inválida | Formato, longitud o campo obligatorio; retraso sin motivo o sin nueva salida posterior; llegada anterior a la salida; ruta, prefijo o catálogo no válidos |
 | **401**    | No autenticado     | Credenciales inválidas, token ausente, expirado o revocado                                        |
 | **403**    | Sin permiso        | Rol consulta intenta crear o modificar un vuelo (RN-AER-05)                                       |
-| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó |
+| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó; usuario, correo o registro de catálogo repetido; desactivar un catálogo con vuelos vigentes |
 | **423**    | Cuenta bloqueada   | Acceso durante el bloqueo temporal (incluye Retry-After)                                          |
 
 *Los códigos siguen el [contrato de la API](../../contracts/openapi.yaml).*

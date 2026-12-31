@@ -256,7 +256,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerodromo" }
+            schema: { $ref: "#/components/schemas/NuevoAerodromo" }
             example: { code: SCF1, name: Aeródromo Lago Azul, city: Lago Azul, timezone: America/Santiago, active: true }
       responses:
         "201":
@@ -277,7 +277,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerodromo
       summary: Editar, activar o desactivar un aeródromo
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado).
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado). El 409 también cubre un nombre que ya usa otro aeródromo (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -340,7 +340,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerolinea" }
+            schema: { $ref: "#/components/schemas/NuevaAerolinea" }
             example: { code: LJT, name: Lago Jet, active: true }
       responses:
         "201":
@@ -361,7 +361,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerolinea
       summary: Editar, activar o desactivar una aerolínea
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes.
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes. El 409 también cubre un nombre que ya usa otra aerolínea (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -947,7 +947,7 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
           example: { code: not_found, message: Recurso no encontrado }
     ValorDuplicado:
-      description: El código o el nombre ya existe, sin distinguir mayúsculas.
+      description: El código, el nombre o el modelo ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos. En los nombres de aeródromos y aerolíneas tampoco se distinguen las tildes; la ñ sí es distinta de la n.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -956,11 +956,18 @@ components:
             message: El código ya está registrado
             errors: [{ field: code, message: Ya está registrado }]
     CatalogoEnUso:
-      description: No se puede desactivar porque tiene vuelos vigentes.
+      description: Tiene vuelos vigentes y no se puede desactivar, o el nombre o modelo ya existe en otro registro. Si ocurren ambas cosas, puede informar cualquiera de las dos.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+          examples:
+            enUso:
+              value: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+            repetido:
+              value:
+                code: duplicate_value
+                message: El nombre ya está registrado
+                errors: [{ field: name, message: Ya está registrado }]
 
   schemas:
     Error:
@@ -1039,10 +1046,10 @@ components:
     CodigoAerolinea:
       type: string
       pattern: "^[A-Z]{3}$"
-    NombreAerodromo: { type: string, minLength: 3, maxLength: 80 }
-    NombreAerolinea: { type: string, minLength: 3, maxLength: 60 }
-    Ciudad: { type: string, minLength: 2, maxLength: 60 }
-    ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
+    NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
+    NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
+    Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
+    ZonaHoraria: { type: string, description: "Nombre IANA que existe, con el formato `Región/Ciudad`, o `UTC`.", minLength: 3, maxLength: 40, pattern: '^(UTC|[A-Za-z]+/[A-Za-z0-9_+/-]+)$', example: America/Santiago }
     Estado:
       type: string
       enum: [Programado, En Horario, Retrasado, Cancelado, Aterrizado]
@@ -1077,6 +1084,24 @@ components:
         email: { type: string, format: email }
         role: { type: string, enum: [consulta, administrador] }
 
+    NuevoAerodromo:
+      type: object
+      additionalProperties: false
+      required: [code, name, city, timezone, active]
+      properties:
+        code: { type: string, description: "Código OACI. Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}[A-Z0-9]\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerodromo" }
+        city: { $ref: "#/components/schemas/Ciudad" }
+        timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+        active: { type: boolean }
+    NuevaAerolinea:
+      type: object
+      additionalProperties: false
+      required: [code, name, active]
+      properties:
+        code: { type: string, description: "Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerolinea" }
+        active: { type: boolean }
     Aerodromo:
       type: object
       additionalProperties: false
@@ -1100,7 +1125,7 @@ components:
       additionalProperties: false
       required: [model, active]
       properties:
-        model: { type: string, minLength: 3, maxLength: 40 }
+        model: { type: string, description: "De 3 a 40 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,38}\S\s*$' }
         active: { type: boolean }
     ModeloAeronave:
       type: object

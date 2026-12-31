@@ -207,9 +207,11 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Consulta | La pantalla abre con todos los vuelos; el panel administrativo, con los de hoy | 29/12/2026 |
 | Postergar la salida | Solo con Retrasar, para que siempre quede el motivo. Editar permite adelantarla | 30/12/2026 |
 | Motivo al cancelar | Obligatorio, exigido por la API. Precisa lo que P-02 pide registrar | 30/12/2026 |
-| Espacios en el motivo | Se quitan los de los extremos, en lugar de rechazarlo | 30/12/2026 |
+| Espacios en el motivo y en los catálogos | Se quitan los de los extremos, en lugar de rechazarlos | 30/12/2026 |
 | Auditoría de rechazos | Los 400 y los 409 no se auditan | 30/12/2026 |
+| Nombres de los catálogos | No se repiten en aeródromos, aerolíneas ni modelos; lo exige la API. Un nombre que solo cambia en tildes cuenta como repetido | 31/12/2026 |
 | Intentos sin permiso | Se auditan como `access_denied`, salvo en vuelos y usuarios, que llevan la acción de la operación | 31/12/2026 |
+| Zona horaria de un aeródromo | `Región/Ciudad` o `UTC` | 31/12/2026 |
 | Auditoría de catálogos | Fuera del MVP; queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93) | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
