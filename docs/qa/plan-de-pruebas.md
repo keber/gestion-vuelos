@@ -60,9 +60,9 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Rutas | SCTB o SCLC en un extremo. SCSN ↔ SCVM responde 400 | P-08 |
 | Aeronave | Opcional; si se indica, el modelo debe estar activo | P-11 |
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
-| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47 |
-| Motivo | De 5 a 200 caracteres, sin contar los espacios de los extremos, que se quitan al guardar | GV-59 |
-| Cancelación | Exige motivo. Conserva el vuelo y su historial | P-02 |
+| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47, GV-50 |
+| Motivo | De 5 a 200 caracteres, sin contar los espacios de los extremos, que se quitan al guardar | GV-50, GV-59 |
+| Cancelación | Exige motivo. Conserva el vuelo y su historial | P-02, GV-50 |
 | Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |

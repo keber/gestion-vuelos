@@ -631,7 +631,7 @@ paths:
       summary: Modificar horarios o modelo de aeronave
       description: |
         Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual.
-        La salida se puede adelantar, pero no postergar: una salida posterior a la vigente responde 400 y se registra como retraso, con su motivo (GV-47).
+        La salida se puede adelantar, pero no postergar: una salida posterior a la vigente responde 400 y se registra como retraso, con su motivo (GV-50).
         El resto del vuelo no se edita. Para cambiar el estado o registrar un retraso se usa `/vuelos/{operation_id}/estado`.
       requestBody:
         required: true
@@ -688,7 +688,7 @@ paths:
         Cualquier otra combinación responde 409, incluido repetir el estado actual, salvo Retrasado.
 
         **Retrasado** exige `reason`, `departure_utc` y `arrival_utc`. La nueva salida debe ser posterior a la vigente y la llegada, posterior a la salida; si no, responde 400.
-        **Cancelado** exige `reason` (P-02); si falta, responde 400. Conserva el vuelo y su historial (RN-AER-07).
+        **Cancelado** exige `reason` (P-02, GV-50); si falta, responde 400. Conserva el vuelo y su historial (RN-AER-07).
         En los demás estados, `reason` es opcional. Solo Retrasado admite horarios; en los otros se rechazan con 400.
       requestBody:
         required: true
@@ -1000,7 +1000,7 @@ components:
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
     Motivo:
       type: string
-      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar.
+      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar. Se cuentan puntos de código Unicode: un emoji simple vale uno. No admite el carácter nulo.
       pattern: '^\s*\S[\s\S]{3,198}\S\s*$'
     OperationId:
       type: string
