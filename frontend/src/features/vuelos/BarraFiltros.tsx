@@ -30,11 +30,14 @@ const DE_ESTADO: Opcion[] = ESTADOS.map((e) => ({ valor: e, texto: e }));
 /** Filtros de la consulta. Los de catálogo incluyen registros inactivos: también se consultan. */
 export function BarraFiltros({
   filtros,
+  exigeAerodromo,
   conError,
   alCambiar,
   alLimpiar,
 }: {
   filtros: Filtros;
+  /** Quita la opción «Todos» del aeródromo. */
+  exigeAerodromo: boolean;
   /** Filtros que la API rechazó. */
   conError: string[];
   alCambiar: (nombre: NombreFiltro, valor: string | undefined) => void;
@@ -58,7 +61,7 @@ export function BarraFiltros({
         <CampoFecha key={limpiezas} {...propiedades("date")} />
         <Lista
           {...propiedades("airport")}
-          todos="Todos"
+          todos={exigeAerodromo ? null : "Todos"}
           opciones={aerodromos.datos?.map((a) => opcion(a, "inactivo")) ?? []}
           className="w-72"
         />
@@ -160,7 +163,12 @@ function Lista({
   todos,
   opciones,
   className,
-}: PropiedadesFiltro & { todos: string; opciones: Opcion[]; className: string }) {
+}: PropiedadesFiltro & {
+  /** Texto de la opción que quita el filtro, o `null` si el filtro es obligatorio. */
+  todos: string | null;
+  opciones: Opcion[];
+  className: string;
+}) {
   // Un valor de la dirección que no está en la lista se muestra tal como llegó.
   const ajeno = valor && !opciones.some((o) => o.valor === valor) ? valor : null;
   return (
@@ -175,7 +183,7 @@ function Lista({
           <SelectValue placeholder="Sin valor" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={TODOS}>{todos}</SelectItem>
+          {todos ? <SelectItem value={TODOS}>{todos}</SelectItem> : null}
           {ajeno ? <SelectItem value={ajeno}>{ajeno}</SelectItem> : null}
           {opciones.map((o) => (
             <SelectItem key={o.valor} value={o.valor}>

@@ -112,6 +112,6 @@ export function abrirConSesion(
     routeTree,
     history: createMemoryHistory({ initialEntries: [ruta] }),
   });
-  render(<RouterProvider router={router} />);
-  return { router, pedidos };
+  const { unmount: cerrar } = render(<RouterProvider router={router} />);
+  return { router, pedidos, cerrar };
 }

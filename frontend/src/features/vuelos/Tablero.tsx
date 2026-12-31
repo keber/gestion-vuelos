@@ -8,6 +8,7 @@ import { listarVuelos } from "@/features/vuelos/api-vuelos";
 import { BarraFiltros } from "@/features/vuelos/BarraFiltros";
 import {
   armarConsulta,
+  type Direccion,
   type Filtros,
   type NombreFiltro,
   NOMBRES_FILTRO,
@@ -19,13 +20,13 @@ import { VueloDialogo } from "@/features/vuelos/VueloDialogo";
 import { ErrorApi } from "@/lib/api";
 import { useCarga } from "@/lib/useCarga";
 
-export type Direccion = "llegada" | "salida";
+const AERODROMO_PRINCIPAL = "SCTB";
 
 /** El tablero: la misma tabla para el panel general, las llegadas y las salidas. */
 export function Tablero({
   titulo,
   direccion,
-  filtros,
+  filtros: deLaDireccion,
   alFiltrar,
 }: {
   titulo: string;
@@ -38,7 +39,10 @@ export function Tablero({
   const [nuevo, setNuevo] = useState(false);
   const [accion, setAccion] = useState<{ vuelo: Vuelo; estado: Estado } | null>(null);
 
-  const consulta = direccion ? `?airport=SCTB&direction=${direccion}` : armarConsulta(filtros);
+  const filtros = direccion
+    ? { ...deLaDireccion, airport: deLaDireccion.airport ?? AERODROMO_PRINCIPAL }
+    : deLaDireccion;
+  const consulta = armarConsulta(filtros, direccion);
   // Al cerrar la sesión, esta pantalla sigue montada un instante: sin usuario no consulta.
   const { datos, error, cargando, reintentar } = useCarga(usuario && consulta, (senal) =>
     listarVuelos(consulta, senal),
@@ -65,14 +69,13 @@ export function Tablero({
         ) : null}
       </div>
 
-      {direccion ? null : (
-        <BarraFiltros
-          filtros={filtros}
-          conError={rechazados.map((e) => e.field)}
-          alCambiar={(nombre, valor) => alFiltrar((vigentes) => ({ ...vigentes, [nombre]: valor }))}
-          alLimpiar={() => alFiltrar(() => ({}))}
-        />
-      )}
+      <BarraFiltros
+        filtros={filtros}
+        exigeAerodromo={direccion !== undefined}
+        conError={rechazados.map((e) => e.field)}
+        alCambiar={(nombre, valor) => alFiltrar((vigentes) => ({ ...vigentes, [nombre]: valor }))}
+        alLimpiar={() => alFiltrar(() => ({}))}
+      />
 
       <p role="status" className="mt-5 text-sm text-muted-foreground">
         {cargando

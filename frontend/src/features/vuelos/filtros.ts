@@ -26,12 +26,16 @@ export function leerFiltros(parametros: Record<string, unknown>): Filtros {
   return filtros;
 }
 
+/** Limita el aeródromo a destino (`llegada`) u origen (`salida`). La API exige indicar uno. */
+export type Direccion = "llegada" | "salida";
+
 /** Arma los parámetros de `GET /vuelos`, con `?`, o vacío si no hay filtros. */
-export function armarConsulta(filtros: Filtros): string {
+export function armarConsulta(filtros: Filtros, direccion?: Direccion): string {
   const parametros = new URLSearchParams();
   for (const nombre of NOMBRES) {
     const valor = filtros[nombre];
     if (valor !== undefined) parametros.set(nombre, valor);
   }
+  if (direccion) parametros.set("direction", direccion);
   return parametros.size > 0 ? `?${parametros}` : "";
 }
