@@ -326,7 +326,7 @@ Vuelo simulado. Horarios en UTC como texto ISO 8601.
 | **departure_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | RN-AER-06.                                                             |
 | **arrival_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                                 | 20        | Sí          | No        | Posterior a departure_utc. RN-AER-06.                       |
 | **status** [Modificado v0.4] | TEXT     | Referencia a flight_statuses.code                                    | 3–20      | Sí          | No        | Por defecto Programado. Solo cambia por la matriz. RF-AER-08.          |
-| **status_reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Motivo de la operación en curso. Obligatorio en cada retraso y opcional en otro cambio de estado. El disparador lo copia al historial y lo deja en nulo. |
+| **status_reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Motivo de la operación en curso. Obligatorio en cada retraso y al cancelar; opcional en otro cambio de estado. La base solo lo exige al pasar a Retrasado: en un segundo retraso y al cancelar lo exige la API (GV-50). El disparador lo copia al historial y lo deja en nulo. |
 | **revision** [Nuevo v0.5] | INTEGER | Entero desde 1 | — | Sí | No | Número de la última operación. Cada cambio lo aumenta en 1. RN-AER-04, GV-53. |
 | **created_by**       | INTEGER  | Referencia a users.id                                                | —         | Sí          | No        | RN-AER-04.                                                             |
 | **updated_by**       | INTEGER  | Referencia a users.id                                                | —         | Sí          | No        | Se informa en cada UPDATE. RN-AER-04.                                  |
@@ -345,7 +345,7 @@ Historial inmutable de cambios de estado, horarios y aeronave.
 | **field** [Modificado v0.4] | TEXT     | Lista: status, departure_utc, arrival_utc, aircraft_type | 6–13      | Sí          | No        | RF-AER-10.                                             |
 | **previous_value** [Modificado v0.5] | TEXT | Valor anterior como texto | 1–40 | Condicional | No | Nulo en la creación o si el vuelo no tenía modelo. RN-AER-04. |
 | **new_value** [Modificado v0.5] | TEXT | Valor nuevo como texto | 1–40 | Condicional | No | Nulo solo si se quitó el modelo. RN-AER-04. |
-| **reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Obligatorio en cada retraso. Se repite en todas las filas de la operación. |
+| **reason** [Modificado v0.5] | TEXT | Texto libre sin espacios en los extremos | 5–200 | Condicional | No | Obligatorio en cada retraso y al cancelar. Se repite en todas las filas de la operación. |
 | **author_id**      | INTEGER  | Referencia a users.id                                    | —         | Sí          | No        | RN-AER-04.                                             |
 | **changed_at_utc** [Modificado v0.4] | TEXT     | AAAA-MM-DDThh:mm:ssZ                                     | 20        | Sí          | No        | RN-AER-04.                                             |
 
@@ -500,7 +500,7 @@ stateDiagram-v2
 | **flight_status_transitions**      | Las 9 transiciones válidas. La columna requires_reason vale 1 en Programado→Retrasado y En Horario→Retrasado.                         |
 | **Disparador de bloqueo terminal** | Rechaza el cambio de estado, horario, aeronave, aerolínea o ruta si el estado actual es terminal (la API lo traduce a 409). |
 | **Disparador de transición**       | Rechaza un cambio de estado que no figure en flight_status_transitions (409).                                                         |
-| **Disparadores de retraso** | Rechazan un primer o segundo retraso sin motivo nuevo o sin una salida posterior a la vigente (400). |
+| **Disparadores de retraso** | Rechazan el paso a Retrasado sin motivo o sin una salida posterior a la vigente (400). Un segundo retraso sin motivo se guarda como una modificación: debe rechazarlo la API. |
 | **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. |
 | **flight_history.reason** | El disparador de historial copia `status_reason` en cada fila de la operación y luego lo deja en nulo. |
 
@@ -665,7 +665,7 @@ Se ejecutó db/verificar_modelo.py sobre SQLite 3.45 con la semilla de la v0.3 c
 | **DB-47** | Un segundo retraso guarda su motivo y sus horarios | GV-47 |
 | **DB-48** | Segundo retraso con salida anterior a la vigente | GV-47 |
 | **DB-49** | Volver a Retrasado sin un motivo nuevo | CA-03, GV-47 |
-| **DB-50** | El motivo opcional de una cancelación queda en el historial | GV-53 |
+| **DB-50** | El motivo de una cancelación queda en el historial | GV-53 |
 | **DB-51** | Cambiar la aeronave de un vuelo Cancelado | GV-47 |
 | **DB-52** | Motivo en una modificación que no es retraso ni cambio de estado | GV-53 |
 | **DB-53** | Dos operaciones en el mismo segundo son eventos distintos | GV-53 |

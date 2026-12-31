@@ -250,7 +250,7 @@ def motivo_opcional():
     op = vuelo_en('Programado'); operar(op, status='Cancelado', status_reason='Mantenimiento preventivo')
     assert historial(op)[-1] == (2,'status','Programado','Cancelado','Mantenimiento preventivo')
     return 'motivo de la cancelación guardado'
-expect_ok('DB-50','GV-53','El motivo opcional de una cancelación queda en el historial',motivo_opcional)
+expect_ok('DB-50','GV-53','El motivo de una cancelación queda en el historial',motivo_opcional)
 expect_rechazo('DB-51','GV-47','Cambiar la aeronave de un vuelo Cancelado',intento('Cancelado', aircraft_type_id=2),'estado terminal')
 expect_rechazo('DB-52','GV-53','Motivo en una modificación que no es retraso ni cambio de estado',
                intento('Programado', aircraft_type_id=2, status_reason='Cambio de equipo'),'motivo')
