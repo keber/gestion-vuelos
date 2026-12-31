@@ -1,9 +1,4 @@
-import {
-  ACCESO_INICIAL,
-  estaBloqueada,
-  registrarFallo,
-  sesionVencida,
-} from "@/features/acceso/acceso";
+import { sesionVencida } from "@/features/acceso/acceso";
 import {
   AERODROMOS,
   aerodromoTexto,
@@ -23,15 +18,6 @@ test("un vuelo Programado no puede pasar directo a Aterrizado", () => {
 
 test("Retrasado y Cancelado exigen motivo", () => {
   expect(ESTADOS.filter(requiereMotivo)).toEqual(["Retrasado", "Cancelado"]);
-});
-
-test("la cuenta se bloquea 15 minutos al quinto intento fallido", () => {
-  let a = ACCESO_INICIAL;
-  for (let i = 0; i < 4; i++) a = registrarFallo(a, 0);
-  expect(estaBloqueada(a, 0)).toBe(false);
-  a = registrarFallo(a, 0);
-  expect(estaBloqueada(a, 14 * 60_000)).toBe(true);
-  expect(estaBloqueada(a, 15 * 60_000)).toBe(false);
 });
 
 test("la sesión vence a los 30 minutos sin actividad o a las 8 horas", () => {

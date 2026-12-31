@@ -3,41 +3,52 @@ import { PlaneTakeoff } from "lucide-react";
 import { useState } from "react";
 
 import { EtiquetaProyecto } from "@/app/Marco";
-import { Ficticio } from "@/components/piezas";
+import { CampoTexto } from "@/components/CampoTexto";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   BLOQUEO_MIN,
-  estaBloqueada,
   INACTIVIDAD_MIN,
   MAX_INTENTOS,
   SESION_MAX_HORAS,
 } from "@/features/acceso/acceso";
+import { iniciarSesion } from "@/features/acceso/autenticacion";
 import { useSesion } from "@/features/acceso/sesion";
-import { useSim } from "@/app/store";
+import { ErrorApi } from "@/lib/api";
+import { erroresDeFormulario, type ErroresFormulario } from "@/lib/errores";
+import { useFocoTrasEnvio } from "@/lib/foco";
+
+type Errores = ErroresFormulario<"username" | "password">;
+const SIN_ERRORES: Errores = { campos: {}, general: null };
 
 export function Ingreso() {
-  const sim = useSim();
   const sesion = useSesion();
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [errores, setErrores] = useState(SIN_ERRORES);
+  const [bloqueada, setBloqueada] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const formulario = useFocoTrasEnvio(errores, enviando);
 
   if (sesion.usuario) return <Navigate to="/vuelos" />;
 
-  const acceso = sim.acceso(usuario);
-  const bloqueada = estaBloqueada(acceso, Date.now());
+  const entrar = async () => {
+    if (enviando) return;
+    setBloqueada(false);
+    const campos: Errores["campos"] = {};
+    if (!usuario.trim()) campos.username = "El nombre de usuario es obligatorio.";
+    if (!clave) campos.password = "La contraseña es obligatoria.";
+    setErrores({ campos, general: null });
+    if (Object.keys(campos).length > 0) return;
 
-  const entrar = () => {
-    if (!usuario.trim() || !clave) return setError("Escriba el usuario y la contraseña.");
-    const r = sim.ingresar(usuario, clave);
-    setError(r === "fallo" ? "Usuario o contraseña incorrectos." : null);
-  };
-  const usar = (u: string) => {
-    setUsuario(u);
-    setClave("Demo1234");
-    setError(null);
+    setEnviando(true);
+    try {
+      sesion.abrirSesion(await iniciarSesion({ username: usuario, password: clave }));
+    } catch (error) {
+      if (error instanceof ErrorApi && error.estado === 423) setBloqueada(true);
+      else setErrores(erroresDeFormulario(error, ["username", "password"]));
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -66,10 +77,12 @@ export function Ingreso() {
 
       <div className="flex items-center justify-center p-6 md:p-12">
         <form
+          ref={formulario}
           className="w-full max-w-sm"
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            entrar();
+            void entrar();
           }}
         >
           <EtiquetaProyecto />
@@ -77,75 +90,43 @@ export function Ingreso() {
           {sesion.avisoSesion ? (
             <p className="mt-2 text-sm text-muted-foreground">{sesion.avisoSesion}</p>
           ) : null}
-          <div className="mt-5 grid gap-4">
-            <div className="grid gap-1.5">
-              <Label htmlFor="usuario">Usuario</Label>
-              <Input
-                id="usuario"
-                autoComplete="username"
-                value={usuario}
-                onChange={(e) => setUsuario(e.target.value)}
-              />
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="clave">Contraseña</Label>
-              <Input
-                id="clave"
-                type="password"
-                autoComplete="current-password"
-                value={clave}
-                onChange={(e) => setClave(e.target.value)}
-              />
-            </div>
+          <fieldset disabled={enviando} className="mt-5 grid min-w-0 gap-4">
+            <CampoTexto
+              rotulo="Usuario"
+              autoComplete="username"
+              valor={usuario}
+              alCambiar={setUsuario}
+              error={errores.campos.username}
+            />
+            <CampoTexto
+              rotulo="Contraseña"
+              type="password"
+              autoComplete="current-password"
+              valor={clave}
+              alCambiar={setClave}
+              error={errores.campos.password}
+            />
             {bloqueada ? (
               <div role="alert" className="rounded-md bg-destructive/10 p-3 text-sm">
                 <p className="font-semibold text-destructive">Cuenta bloqueada</p>
                 <p className="mt-1">
-                  Se registraron {MAX_INTENTOS} intentos fallidos. Podrá volver a intentarlo en{" "}
-                  {BLOQUEO_MIN} minutos.
+                  Se registraron {MAX_INTENTOS} intentos fallidos seguidos. El bloqueo dura{" "}
+                  {BLOQUEO_MIN} minutos; después podrás volver a intentarlo.
                 </p>
               </div>
-            ) : error ? (
+            ) : errores.general ? (
               <p role="alert" className="text-sm text-destructive">
-                {error}
-                {acceso.fallos > 0 ? ` Intento fallido ${acceso.fallos} de ${MAX_INTENTOS}.` : ""}
+                {errores.general}
               </p>
             ) : null}
-            <Button type="submit" disabled={bloqueada}>
-              Iniciar sesión
-            </Button>
-            {bloqueada ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  sim.reiniciarAcceso();
-                  setError(null);
-                }}
-              >
-                Reiniciar bloqueo de la demostración
-              </Button>
-            ) : null}
-          </div>
+            <Button type="submit">Iniciar sesión</Button>
+          </fieldset>
 
-          <div className="mt-8 border-t pt-5">
-            <p className="flex items-center gap-2 text-sm font-semibold">
-              Usuarios de demostración <Ficticio />
-            </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Button type="button" variant="secondary" onClick={() => usar("admin.demo")}>
-                Usar admin.demo
-              </Button>
-              <Button type="button" variant="secondary" onClick={() => usar("consulta.demo")}>
-                Usar consulta.demo
-              </Button>
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              La sesión se cierra tras {INACTIVIDAD_MIN} minutos sin actividad y dura como máximo{" "}
-              {SESION_MAX_HORAS} horas. La cuenta se bloquea {BLOQUEO_MIN} minutos tras{" "}
-              {MAX_INTENTOS} intentos fallidos.
-            </p>
-          </div>
+          <p className="mt-8 border-t pt-5 text-xs text-muted-foreground">
+            La sesión se cierra tras {INACTIVIDAD_MIN} minutos sin actividad y dura como máximo{" "}
+            {SESION_MAX_HORAS} horas. La cuenta se bloquea {BLOQUEO_MIN} minutos tras {MAX_INTENTOS}{" "}
+            intentos fallidos.
+          </p>
         </form>
       </div>
     </div>
