@@ -22,7 +22,7 @@
 
 1. `develop` avanza mientras qa valida, y su candidato vence al publicarse el anterior: se renumera, no se reutiliza (tarea 1).
 2. Un commit tiene un candidato vencido y otro vigente: qa elige el vigente (tarea 1).
-3. Alguien promueve con *squash*, o cambia `qa` directamente: falla antes de construir la imagen (tarea 1).
+3. Alguien promueve con *squash*, antes de tiempo, o cambia `qa` directamente: falla antes de construir la imagen y el error dice qué hacer en cada caso (tarea 1).
 4. Se reejecuta un despliegue de `main` ya publicado: vuelve a desplegar y no crea otro release (tareas 1 y 3).
 5. `/api/health` falla o responde sin `version`: el ingreso funciona y no muestra textos vacíos (tarea 4).
 
@@ -71,17 +71,18 @@
 | Coinciden `rc.9` y `rc.10` | `rc.10` |
 | Solo coincide `v0.3.0-rc.2`, vencido | error: contiene `v0.3.0-rc.2`, `venció` y `Deploy en develop` |
 | Coincide `v0.2.1-rc.1`, nunca publicado, y la base es `v0.3.0` | error: `venció` |
-| Un commit directo en qa cambia un archivo | error: `no tiene candidato` |
-| Promoción con `git merge --squash` | error: `no tiene candidato` |
-| Qa recibió un commit de `develop` todavía sin tag | error: `no tiene candidato` |
+| Un commit directo en qa cambia un archivo | error: `no está en develop` y `develop → qa → main` |
+| Promoción con `git merge --squash` | error: `merge commit` |
+| Qa recibió un commit de `develop` todavía sin tag | error: `todavía no tiene candidato` y `Deploy en develop` |
+| Qa tiene `v0.3.0-rc.1` y `develop` ya avanzó a `v0.3.0-rc.2` | `v0.3.0-rc.1` |
 | `main` ya tiene `v0.3.0`, que salió de ese candidato | el mismo candidato, código 0 |
 | `comprobar v0.3.0-rc.1` si `v0.3.0` apareció después y salió de otro candidato | error: `venció` |
 | `comprobar` con un nombre inexistente o mal formado | error |
 
-Los commits de estas pruebas deben cambiar archivos: con commits vacíos todos los *tree* coinciden.
+Los commits de estas pruebas deben cambiar archivos: con commits vacíos todos los *tree* coinciden. `elegir` busca el contenido de `develop` en `refs/remotes/origin/develop`, que `actions/checkout` trae con `fetch-depth: 0`; las pruebas crean esa referencia con `git update-ref`.
 
 - [ ] **Step 3:** `node --test "scripts/test/*.test.mjs"` → fallan las nuevas porque no existe `candidato.mjs`.
-- [ ] **Step 4: Implementar `candidato.mjs`.** Una sola función `estaVigente(candidato)` para los tres comandos. Orden de `asignar`:
+- [ ] **Step 4: Implementar `candidato.mjs`.** Una sola función `estaVigente(candidato)` para los tres comandos. Si `elegir` no encuentra uno vigente, busca la causa en el orden de la tabla de la regla 3 del diseño. Orden de `asignar`:
   1. validar `PROXIMA_VERSION`;
   2. si `HEAD` tiene candidatos vigentes, devolver el más alto;
   3. si `base..HEAD` está vacío, hacer lo mismo que `elegir`;
@@ -142,7 +143,9 @@ Orden: `target` y `ci` → `version` → `image` → `candidate` → `deploy` �
 
 - [ ] **Step 1: Job `version`** (`needs: target`, `contents: read`, `fetch-depth: 0`, Node 22). En `develop` ejecuta `asignar` con `PROXIMA_VERSION: ${{ vars.PROXIMA_VERSION }}`; en `qa` y `main`, `elegir`. Escribe en `$GITHUB_STEP_SUMMARY` el entorno, el candidato, la versión y el commit. No espera a `ci`, para informar pronto una promoción sin candidato.
 - [ ] **Step 2: Job `image`.** Necesita `ci`, `target` y `version`. `build-args`: `CANDIDATO` y `COMMIT=${{ github.sha }}`.
-- [ ] **Step 3: Job `candidate`** (`needs: [version, image]`, `contents: write`, sin checkout ni `npx`). Corre en todas las ramas para que `deploy` pueda depender de él, pero su único paso tiene `if: github.ref == 'refs/heads/develop'`. Con `gh api`, busca `git/ref/tags/<candidato>`: si no existe, lo crea sobre `$GITHUB_SHA`; si apunta a `$GITHUB_SHA`, termina bien; si apunta a otro commit, falla. Caso especial: si `asignar` devolvió un candidato de un ancestro (paso 3 de `asignar`), el tag ya existe en otro commit con el mismo *tree*; comparar el *tree* de ambos commits y aceptar si coincide.
+- [ ] **Step 3: Job `candidate`** (`needs: [version, image]`, `contents: write` y `packages: write`, sin checkout ni `npx`). Corre en todas las ramas para que `deploy` pueda depender de él, pero sus pasos tienen `if: github.ref == 'refs/heads/develop'`. Con `gh api`, busca `git/ref/tags/<candidato>`: si no existe, lo crea sobre `$GITHUB_SHA`; si apunta a `$GITHUB_SHA`, termina bien; si apunta a otro commit, falla con `Otro commit tomó <candidato>. Usa "Re-run all jobs"`. Caso especial: si `asignar` devolvió un candidato de un ancestro (paso 3 de `asignar`), el tag ya existe en otro commit con el mismo *tree*; comparar el *tree* de ambos commits y aceptar si coincide.
+
+  Después, si el tag apunta a `$GITHUB_SHA`, agregar en GHCR la etiqueta `<candidato>` a la imagen `sha-$GITHUB_SHA` con `docker buildx imagetools create`. Va después del tag de Git para que un nombre sin confirmar no quede en otra imagen. En el caso especial no se mueve, y qa y `main` no la cambian: sus imágenes son otras.
 - [ ] **Step 4: Job `deploy`.** Necesita además `version` y `candidate`, y recibe `contents: read`. Antes de `Point the environment tag`, agregar checkout con `fetch-depth: 0` y `node scripts/candidato.mjs comprobar "$CANDIDATO"`. Este job empieza después de la aprobación manual, así que ve los tags de ese momento. La comprobación final exige `estado`, `entorno`, `commit`, `candidato` y `version`.
 - [ ] **Step 5: Job `release`.** Usa la versión del job `version` y no calcula nada:
   1. si `gh release view "$VERSION"` existe, termina sin cambios;
@@ -152,7 +155,7 @@ Orden: `target` y `ci` → `version` → `image` → `candidate` → `deploy` �
   Mantener separados el paso con `npx` y los pasos con token.
 - [ ] **Step 6:** Borrar `version-siguiente.sh` y su prueba. `git grep version-siguiente -- ':!docs/superpowers'` → sin resultados.
 - [ ] **Step 7:** Validar con `actionlint` → sin errores. En un clon temporal, simular `develop → qa → main`, publicar `v0.3.0` como tag local y repetir los comandos → mismos resultados que en la tarea 1.
-- [ ] **Step 8: Documentar** en `docs/despliegue.md`: el recorrido de un candidato, qué hacer con cada error (`venció`, `no tiene candidato`), que una promoción prematura se resuelve esperando el despliegue de dev y reejecutando, `PROXIMA_VERSION` (crearla antes de integrar en `develop`), las urgencias y el uso obligatorio de *merge commit* al promover. En `CONTRIBUTING.md`, una línea que enlace a esa sección.
+- [ ] **Step 8: Documentar** en `docs/despliegue.md`: el recorrido de un candidato, qué hacer con cada causa de la regla 3 del diseño, cuándo usar **Re-run all jobs** en vez de **Re-run failed jobs**, cómo encontrar en GHCR la imagen de un candidato, `PROXIMA_VERSION` (crearla antes de integrar en `develop`), las urgencias y el uso obligatorio de *merge commit* al promover. En `CONTRIBUTING.md`, una línea que enlace a esa sección.
 - [ ] **Step 9:** `git commit -m "feat(release): promover el mismo candidato de dev a producción [GV-92]"`
 
 ### Task 4: Versión visible en la aplicación
@@ -190,11 +193,13 @@ Orden: `target` y `ci` → `version` → `image` → `candidate` → `deploy` �
 
 Requiere al responsable: aprobaciones, promociones y acceso al servidor.
 
-- [ ] **Step 1: Integrar el PR de las tareas 1 a 3.** Esperado: tag `v0.3.0-rc.1` en `develop`, y `/api/health` de dev con ese candidato. **Riesgo por comprobar aquí:** GitHub puede rechazar que `GITHUB_TOKEN` cree un tag sobre un commit que cambia archivos de `.github/workflows` respecto de la rama por defecto (`main`), como este. Si ocurre, dev queda en la versión anterior; detenerse y decidir con el responsable cómo autorizarlo.
+- [ ] **Step 1: Integrar el PR de las tareas 1 a 3.** Esperado: tag `v0.3.0-rc.1` en `develop`, la imagen con ese nombre en GHCR y `/api/health` de dev con ese candidato. **Riesgo por comprobar aquí:** GitHub puede rechazar que `GITHUB_TOKEN` cree un tag sobre un commit que cambia archivos de `.github/workflows` respecto de la rama por defecto (`main`), como este. Si ocurre, dev queda en la versión anterior; detenerse y decidir con el responsable cómo autorizarlo.
 - [ ] **Step 2: Reejecutar ese despliegue.** Esperado: el mismo candidato y ningún tag nuevo.
 - [ ] **Step 3: Integrar el PR de la tarea 4.** Esperado: `v0.3.0-rc.2` y dos banners en dev, el nuevo y el de nginx. Retirar el de nginx en dev y recargar el sitio.
 - [ ] **Step 4: Promover a qa.** Esperado: `v0.3.0-rc.2`, sin tags nuevos. Retirar allí el banner de nginx.
-- [ ] **Step 5: Promover a producción.** Esperado: `version` `v0.3.0`, `candidato` `v0.3.0-rc.2`, el release `v0.3.0` con el candidato en sus notas y ningún banner.
-- [ ] **Step 6: Reejecutar el despliegue de `main`.** Esperado: termina bien y sigue habiendo un solo release `v0.3.0`.
+- [ ] **Step 5: Avanzar dev mientras qa valida.** Integrar en `develop` el siguiente cambio real del equipo, sin promoverlo. Esperado: dev pasa a `v0.3.0-rc.3` y qa sigue en `v0.3.0-rc.2`.
+- [ ] **Step 6: Promover a producción.** Esperado: `version` `v0.3.0`, `candidato` `v0.3.0-rc.2` (no `rc.3`), el release `v0.3.0` con el candidato en sus notas y ningún banner.
+- [ ] **Step 7: Reejecutar el despliegue de `main`.** Esperado: termina bien y sigue habiendo un solo release `v0.3.0`.
+- [ ] **Step 8: Reejecutar `Deploy` en `develop`.** `v0.3.0-rc.3` ya venció. Esperado: el mismo commit recibe un candidato de la versión siguiente, `v0.3.1-rc.1` o `v0.4.0-rc.1` según el tipo del cambio.
 
-Los números suponen que no se integra nada más entre medio.
+Los números suponen que solo se integra lo indicado.

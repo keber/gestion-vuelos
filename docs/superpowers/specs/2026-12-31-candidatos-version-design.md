@@ -18,9 +18,17 @@ Que un mismo código conserve su nombre en dev, qa y producción, y que ese nomb
 
 ## Reglas
 
-1. **Asignación (solo `develop`).** Recibe un candidato cada integración que completa CI y publica su imagen. El número objetivo sale de los commits de `base..HEAD`; `N` es el mayor existente para ese objetivo, más uno. El número se calcula antes de construir la imagen y el tag se crea después de publicarla.
-2. **Reejecución.** Un commit con un candidato vigente lo reutiliza. Si solo tiene candidatos vencidos, recibe otro y conserva los anteriores.
-3. **Elección (`qa` y `main`).** Entre los candidatos alcanzables desde `HEAD`, se elige el que tiene el mismo *tree* y está vigente; si hay varios, el más alto. Si solo hay vencidos, el flujo falla y pide reejecutar `Deploy` en `develop`. Si ninguno coincide, falla e indica que el contenido no tiene candidato.
+1. **Asignación (solo `develop`).** Recibe un candidato cada integración que completa CI y publica su imagen. El número objetivo sale de los commits de `base..HEAD`; `N` es el mayor existente para ese objetivo, más uno. El número se calcula antes de construir la imagen y el tag se crea después de publicarla. Con el tag creado, la imagen recibe en GHCR ese mismo nombre.
+2. **Reejecución.** Un commit con un candidato vigente lo reutiliza. Si solo tiene candidatos vencidos, recibe otro y conserva los anteriores. Si el tag no se pudo crear y otro commit tomó ese número, hay que reejecutar el workflow completo: el nombre ya va dentro de la imagen, así que no basta con repetir el job.
+3. **Elección (`qa` y `main`).** Entre los candidatos alcanzables desde `HEAD`, se elige el que tiene el mismo *tree* y está vigente; si hay varios, el más alto. Si no hay ninguno, el flujo falla antes de construir la imagen e indica la causa:
+
+   | Causa | Qué pide |
+   | --- | --- |
+   | Solo hay candidatos vencidos | Reejecutar `Deploy` en `develop` y luego este |
+   | Hay un candidato con el mismo contenido, pero no en el historial (*squash* o *rebase*) | Promover con *merge commit* |
+   | El contenido está en `develop`, pero sin candidato | Esperar a que termine `Deploy` en `develop`, o reejecutarlo si falló, y luego este |
+   | El contenido no está en `develop` | Llevar el cambio por `develop → qa → main` |
+
 4. **Revalidación.** Después de la aprobación y antes de mover la etiqueta del entorno, se comprueba que el candidato siga vigente. Si la versión final ya salió de él, continúa sin crear otro release. Si salió de otro, falla antes de desplegar.
 5. **Versión final.** Es el candidato sin `-rc.N`; `main` no calcula números. Las notas incluyen `Candidato aprobado: vX.Y.Z-rc.N`.
 6. **`PROXIMA_VERSION`** se aplica solo en `develop`. Mal escrita, es un error. Si no supera la base, se ignora con un aviso, para no bloquear `develop` después de publicarla.
