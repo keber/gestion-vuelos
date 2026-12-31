@@ -1242,6 +1242,7 @@ components:
           description: |
             Accesos: `login_ok`, `login_fail`, `account_locked` y `logout`. Usuarios: `user_create`. Entorno: `seed_restore`.
             Vuelos: `flight_create`, `flight_update` (horarios o modelo), `flight_status` (En Horario o Aterrizado), `flight_delay` y `flight_cancel`.
+            Intento sin permiso: en vuelos y usuarios lleva la acción de esa operación, y en los demás recursos, `access_denied`. En `/vuelos/{operation_id}/estado` es siempre `flight_status`, porque el permiso se revisa antes de leer los datos.
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }
         entity_id: { type: string, nullable: true }

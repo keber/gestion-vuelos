@@ -209,6 +209,7 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Espacios en el motivo y en los catálogos | Se quitan los de los extremos, en lugar de rechazarlos | 30/12/2026 |
 | Auditoría de rechazos | Los 400 y los 409 no se auditan | 30/12/2026 |
 | Nombres de los catálogos | No se repiten en aeródromos, aerolíneas ni modelos; lo exige la API | 30/12/2026 |
+| Intentos sin permiso | Se auditan como `access_denied`, salvo en vuelos y usuarios, que llevan la acción de la operación | 31/12/2026 |
 | Auditoría de catálogos | Fuera del MVP; queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93) | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |

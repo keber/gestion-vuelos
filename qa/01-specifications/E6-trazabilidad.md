@@ -30,7 +30,7 @@
 | Todo o nada | Si falla un registro, no queda ningún cambio | GV-59 | CP-096 |
 | Auditoría de vuelos | Un evento por operación, con autor, vuelo, resultado y el nombre de acción del contrato | GV-53; PO, 30/12/2026 | CP-091 |
 | Auditoría de accesos | Ingresos, fallos, bloqueos y cierres de sesión | GV-53, modelo de datos (AUT-06) | CP-092 |
-| Auditoría de permisos | Todo intento administrativo de Consulta queda como rechazo, con su motivo | GV-53 | CP-049, 093 |
+| Auditoría de permisos | Todo intento administrativo de Consulta queda como rechazo, con su motivo. En vuelos y usuarios lleva la acción de la operación; en lo demás, `access_denied` | GV-53; PO, 31/12/2026 | CP-049, 093 |
 | Rechazos que no se auditan | Datos inválidos (400) y conflictos (409), también al crear usuarios | PO, 30/12/2026 | CP-049, 088 |
 | Auditoría de la restauración | Queda un evento `seed_restore`, con quién la hizo en `entity_id` | PO, 30/12/2026 (GV-53, GV-59) | CP-106 (E2) |
 | Cambios en catálogos | No se auditan en el MVP | PO, 30/12/2026 ([GV-93](https://tpruebaqa.atlassian.net/browse/GV-93)) | |

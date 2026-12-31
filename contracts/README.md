@@ -28,6 +28,7 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Edición de vuelos | Solo horarios y modelo de aeronave. Para cambiar la ruta o la aerolínea se cancela el vuelo y se programa otro. Confirmado por el PO el 29/12/2026 | GV-49, GV-62 |
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
 | Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
+| Auditoría de intentos sin permiso | `access_denied`, con el recurso en `entity`. En vuelos y usuarios se usa la acción de la operación. Confirmado por el PO el 31/12/2026 | GV-53 |
 | Auditoría de rechazos | Solo accesos fallidos e intentos sin permiso. No se auditan los 400 ni los 409. Confirmado por el PO el 30/12/2026 | GV-53 |
 | Nombres de los catálogos | Únicos en cada catálogo, además del código, sin distinguir mayúsculas. En aeródromos y aerolíneas lo exige la API; la base no. Confirmado por el PO el 30/12/2026 | GV-32 |
 | Textos de los catálogos | La API quita los espacios de los extremos en códigos, nombres, ciudad y modelo. Las minúsculas en un código responden 400. Confirmado por el PO el 30/12/2026 | GV-32 |
