@@ -1,18 +1,13 @@
-// Reglas de estado de un vuelo. Se trasladarán al backend cuando exista la API.
+// Vuelo según contracts/openapi.yaml y sus reglas de estado. La API es la que valida los cambios.
 
-import type { CodigoAerodromo } from "@/features/catalogos/catalogos";
-
-export type Estado = "Programado" | "En Horario" | "Retrasado" | "Cancelado" | "Aterrizado";
-
-export type Tipo = "Llegada" | "Salida";
-
-export const ESTADOS: Estado[] = [
+export const ESTADOS = [
   "Programado",
   "En Horario",
   "Retrasado",
   "Cancelado",
   "Aterrizado",
-];
+] as const;
+export type Estado = (typeof ESTADOS)[number];
 
 // Cambios válidos desde cada estado. Cancelado y Aterrizado son finales.
 export const TRANSICIONES: Record<Estado, Estado[]> = {
@@ -28,46 +23,33 @@ export const requiereMotivo = (e: Estado) => e === "Retrasado" || e === "Cancela
 
 export const MOTIVO_PENDIENTE = "[Listado de motivos: pendiente de definir]";
 
-export interface Cambio {
-  estado: Estado;
-  fechaHora: string;
-  usuario: string;
-  motivo?: string;
+/** Origen o destino de un vuelo. */
+export interface Extremo {
+  code: string;
+  name: string;
+  timezone: string;
 }
 
 export interface Vuelo {
-  id: string;
-  numero: string;
-  tipo: Tipo;
-  /** Aeródromo del simulador donde opera el vuelo: siempre SCTB o SCLC. */
-  aerodromo: CodigoAerodromo;
-  /** El otro extremo: destino de una salida u origen de una llegada (código base o nombre de un destino). */
-  otro: string;
-  aerolinea: string;
-  aeronave: string;
-  fechaHora: string;
-  estado: Estado;
-  historial: Cambio[];
+  operation_id: string;
+  airline: { code: string; name: string };
+  origin: Extremo;
+  destination: Extremo;
+  aircraft_type: { id: number; model: string } | null;
+  departure_utc: string;
+  arrival_utc: string;
+  status: Estado;
+  /** Aumenta con cada operación. Se envía al modificar el vuelo para detectar cambios simultáneos. */
+  revision: number;
+  updated_at_utc: string;
 }
 
-/** Aplica un cambio de estado; rechaza los no válidos y los que piden motivo sin traerlo. */
-export function cambiarEstado(
-  v: Vuelo,
-  nuevo: Estado,
-  usuario: string,
-  ahora: Date,
-  motivo?: string,
-): Vuelo {
-  if (!TRANSICIONES[v.estado].includes(nuevo)) {
-    throw new Error(`Cambio no válido: ${v.estado} → ${nuevo}`);
-  }
-  if (requiereMotivo(nuevo) && !motivo) throw new Error("Falta el motivo");
-  return {
-    ...v,
-    estado: nuevo,
-    historial: [
-      ...v.historial,
-      { estado: nuevo, fechaHora: ahora.toISOString(), usuario, ...(motivo ? { motivo } : {}) },
-    ],
-  };
+export interface ResultadoVuelos {
+  total: number;
+  count_by_status: Record<Estado, number>;
+  /** «No se encontraron vuelos» si la lista está vacía. */
+  message: string | null;
+  items: Vuelo[];
 }
+
+export const modeloTexto = (v: Vuelo) => v.aircraft_type?.model ?? "Sin asignar";

@@ -36,13 +36,44 @@
 
 El permiso se revisa antes que los datos: 401, 403, 400, 404 y 409 (contrato). Casos: CP-020.
 
+## Textos de los errores
+
+Aprobados por el PO el 30/12/2026 en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36), con trato de "tú". Se comprueban completos, sin punto final.
+
+En un 400, `message` es "Hay campos con errores" y cada elemento de `errors` lleva el texto del campo. La interfaz lo muestra bajo ese campo, sin reescribirlo.
+
+| Situación | Campo | Texto | Casos |
+| --- | --- | --- | --- |
+| Falta o está vacío | El que corresponda | Es obligatorio | CP-004 |
+| Formato del identificador | `operation_id` | Debe tener tres letras, guion y tres dígitos, como AND-104 | CP-009 |
+| Prefijo distinto | `operation_id` | Debe comenzar con el código de la aerolínea: AND | CP-010 |
+| No existe en el catálogo | Aeródromo, aerolínea o modelo | El aeródromo SCXX no existe. La aerolínea ZZZ no existe. El modelo de aeronave no existe | CP-006 |
+| Está inactivo | Aeródromo, aerolínea o modelo | El aeródromo SCF9 está inactivo. La aerolínea QAX está inactiva. El modelo de aeronave está inactivo | CP-007 |
+| Origen igual a destino | `destination_code` | Debe ser distinto del origen | CP-005 |
+| Ruta no permitida | `destination_code` | La ruta debe incluir SCTB o SCLC | CP-008 |
+| Llegada igual o anterior | `arrival_utc` | Debe ser posterior a la salida | CP-017 |
+| Horario inválido, en la API | `departure_utc` o `arrival_utc` | Debe estar en UTC, con el formato AAAA-MM-DDThh:mm:ssZ | CP-019 |
+| Horario inválido, en el formulario | Salida o llegada | Indica una fecha y hora válidas | CP-019 |
+
+| Código | `message` | En la interfaz | Casos |
+| --- | --- | --- | --- |
+| 409 `duplicate_operation` | Ya existe una operación con el identificador AND-104 | "Ya está registrado", bajo el identificador. Es también el texto de `operation_id` en `errors` | CP-011, 012, 018, 022, 023 |
+| 401 `unauthenticated` | Inicia sesión para continuar | Lleva al ingreso | CP-020 (API). El ingreso, en CP-033 |
+| 403 `forbidden` | No tienes permiso para esta operación | Aviso general | CP-020 (API). El aviso en la interfaz no tiene caso: a Consulta no se le ofrece la acción |
+| 500 `internal_error` | No se pudo completar la operación. Inténtalo de nuevo | Aviso general, sin detalles técnicos | Sin caso: no hay una forma prevista de provocarlo |
+
+- **Valores que cambian:** en el prefijo va el código de la aerolínea enviada; en los catálogos, el código enviado; en el 409, el identificador normalizado, sin espacios en los extremos y en mayúsculas. En el texto del formato, `AND-104` es fijo.
+- **Horario del formulario:** vacío muestra "Es obligatorio"; a medio llenar, por ejemplo con fecha y sin hora, "Indica una fecha y hora válidas" (PO, 31/12/2026).
+- GV-36 da el ejemplo de los aeródromos. Los de aerolínea y modelo quedaron aceptados en la aprobación del 30/12/2026, que solo pide quitar el punto final.
+- No hay un texto aprobado para un campo no permitido (CP-021).
+
 ## Horarios
 
 Decisión del PO del 28/12/2026, registrada en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36):
 
 - **Se escriben en UTC.** El formulario rotula los campos "Salida (UTC)" y "Llegada (UTC)" y muestra al lado la hora local.
 - **Se guardan y se envían en UTC.**
-- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "15/03/2027 18:00 UTC · 15:00 hora local (SCTB)".
+- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "15/03/2027 18:00 UTC · 15:00 hora local (SCTB)". La fecha local se agrega solo cuando el día es distinto al de UTC: "16/03/2027 01:30 UTC · 15/03/2027 22:30 hora local (SCLC)". Decisión del PO del 31/12/2026 (GV-104).
 - La zona sale del campo `timezone` del aeródromo, nunca del equipo del usuario ni de un desfase fijo.
 
 No se usa "hora de Chile", porque el país tiene más de una:
@@ -85,10 +116,6 @@ CP-001 a CP-015 parten de la matriz de Mariela Hurtado adjunta en GV-39 (`CP-01`
 - **Formulario:** es el de la maqueta y todavía no cumple estas reglas. No pide la llegada, exige aeronave, no valida formato ni prefijo del identificador, acepta duplicados y usa catálogos distintos de los aprobados. Tampoco cumple la regla de horarios: interpreta lo escrito en la zona del equipo y muestra una sola hora, sin zona. Mariela Hurtado ya lo informó en [GV-39](https://tpruebaqa.atlassian.net/browse/GV-39), con ejecución y capturas.
 
 Esa ejecución fue sobre la maqueta sin backend, así que sirve como antecedente y no como ejecución formal.
-
-## Pendiente
-
-**Textos exactos de los errores.** Hay una propuesta en [GV-36](https://tpruebaqa.atlassian.net/browse/GV-36), por acordar con el equipo. Mientras tanto, los casos comprueban código HTTP, `code` y campo, no el texto.
 
 ## Fuera del alcance
 

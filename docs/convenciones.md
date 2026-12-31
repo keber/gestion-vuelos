@@ -33,7 +33,9 @@ La [Guía de contribución](../CONTRIBUTING.md) es la fuente de verdad de la con
 
 Las claves GV adicionales, el identificador de la tarea del backlog (`T-XX`) y los identificadores RF/RN o DEF pueden indicarse en el cuerpo cuando aporten trazabilidad.
 
-El hook local opt-in y el job informativo de CI comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. Los avisos no impiden un commit ni un PR.
+El hook local opt-in y CI, en el job `QA smoke`, comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. El hook solo avisa; en los PR a `develop`, un commit que no cumple impide integrarlos.
+
+Los tipos determinan la [versión de cada release](despliegue.md#releases), así que importa elegir el correcto. Para corregir el mensaje del último commit de tu rama, usa `git commit --amend` y `git push --force-with-lease`; para uno anterior, `git rebase -i`.
 
 ## Pull requests
 
@@ -48,6 +50,17 @@ Checklist mínimo (refleja la Definition of Done):
 - [ ] Evidencias guardadas.
 
 Utiliza la [plantilla de PR](../.github/pull_request_template.md).
+
+### Resultados de las pruebas
+
+En cada PR, CI muestra cuántas pruebas pasaron, fallaron y se omitieron, y el nombre de las que fallaron:
+
+- **En la ejecución de CI:** en el resumen del job `Test report`.
+- **En el PR:** en un comentario que se actualiza con cada push. Lo publica `test-report.yml` cuando termina CI.
+
+"Sin reporte" indica que la suite no llegó a ejecutarse, por ejemplo porque antes falló el lint. Los reportes completos se descargan desde la ejecución durante 30 días.
+
+El comentario usa la versión de `test-report.yml` y de `scripts/` que está en `main`, así que un cambio en ellos se ve en los comentarios solo después de promoverlo. Ese workflow puede escribir en los PR: no debe descargar ni ejecutar código del PR. El repositorio es público, por lo que el nombre de una prueba no debe incluir datos sensibles.
 
 ## Versionamiento de escenarios y casos
 
