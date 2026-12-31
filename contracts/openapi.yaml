@@ -1000,7 +1000,7 @@ components:
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
     Motivo:
       type: string
-      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar. Se cuentan puntos de código Unicode: un emoji simple vale uno. No admite el carácter nulo.
+      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar. Se cuentan puntos de código Unicode, así que un emoji simple vale uno. No admite el carácter nulo.
       pattern: '^\s*\S[\s\S]{3,198}\S\s*$'
     OperationId:
       type: string
