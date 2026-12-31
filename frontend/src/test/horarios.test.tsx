@@ -146,3 +146,12 @@ test("un año de más de cuatro cifras no se entrega como horario", () => {
   escribir("20277-03-15T13:00");
   expect(alCambiar).toHaveBeenLastCalledWith("");
 });
+
+test("un año a medio reescribir se conserva, pero es inválido y no muestra la hora local", () => {
+  const alCambiar = vi.fn();
+  render(<Campo zona="America/Santiago" codigo="SCTB" alCambiar={alCambiar} />);
+  escribir("0202-03-15T18:00");
+  expect(entrada()).toHaveValue("0202-03-15T18:00");
+  expect(errorDeHorario(entrada())).toBe("Indica una fecha y hora válidas");
+  expect(screen.queryByText(/hora local/)).not.toBeInTheDocument();
+});

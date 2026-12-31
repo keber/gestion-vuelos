@@ -7,13 +7,17 @@ import { horarioUtcYLocal } from "@/lib/fechas";
 /** Lo que muestra `datetime-local`, con año de cuatro cifras y segundos opcionales. */
 const FECHA_Y_HORA = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/;
 
+/** Al reescribir el año, el navegador entrega valores intermedios, como 0202. */
+const PRIMER_ANIO = "2000";
+
 /**
  * Error del horario escrito en el campo, o `undefined` si está completo. El navegador entrega un
  * valor vacío tanto si no hay nada como si está a medias; `validity.badInput` los distingue. Como
  * no siempre avisa del cambio, consulta esta función al guardar.
  */
 export const errorDeHorario = (entrada: HTMLInputElement) => {
-  if (entrada.validity.badInput) return "Indica una fecha y hora válidas";
+  if (entrada.validity.badInput || entrada.validity.rangeUnderflow)
+    return "Indica una fecha y hora válidas";
   if (!entrada.value) return "Es obligatorio";
   return undefined;
 };
@@ -41,7 +45,10 @@ export function CampoHorarioUtc({
   const id = useId();
   const idLocal = `${id}-local`;
   const idError = `${id}-error`;
-  const local = valor && zona && codigo ? horarioUtcYLocal(valor, zona, codigo).local : undefined;
+  const local =
+    valor >= PRIMER_ANIO && zona && codigo
+      ? horarioUtcYLocal(valor, zona, codigo).local
+      : undefined;
   const descripcion = [local && idLocal, error && idError].filter(Boolean).join(" ");
 
   return (
@@ -52,6 +59,7 @@ export function CampoHorarioUtc({
           ref={ref}
           id={id}
           type="datetime-local"
+          min={`${PRIMER_ANIO}-01-01T00:00`}
           max="9999-12-31T23:59"
           className="w-auto"
           value={valor.slice(0, 16)}
