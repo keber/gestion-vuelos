@@ -185,7 +185,7 @@ El cronograma se lleva en Jira. Los sprints siguen la modalidad de 10 semanas de
 | 3 | 11/01 al 22/01 | **Suite automatizada** | Regresión, performance, ejecución integral y defectos |
 | 4 | 25/01 al 05/02 | **Informe final y defensa** | Informe de hasta 10 páginas, matriz de trazabilidad y presentación de 15 a 20 minutos |
 
-La matriz de riesgos y este plan se entregan después de las fechas previstas para los Sprints 0 y 1.
+La matriz de riesgos y este plan se entregaron después de lo previsto. El [registro del cronograma](../cronograma.md) compara lo planificado con lo real.
 
 ## 11. Riesgos
 
