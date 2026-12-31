@@ -66,6 +66,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
+| Auditoría | Operaciones sobre vuelos, creación de usuarios, accesos e intentos sin permiso. No se auditan los rechazos por datos inválidos (400) ni por conflicto (409), ni los cambios en catálogos | GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 
 ## 4. Estrategia
@@ -206,6 +207,9 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Postergar la salida | Solo con Retrasar, para que siempre quede el motivo. Editar permite adelantarla | 30/12/2026 |
 | Motivo al cancelar | Obligatorio, exigido por la API. Precisa lo que P-02 pide registrar | 30/12/2026 |
 | Espacios en el motivo | Se quitan los de los extremos, en lugar de rechazarlo | 30/12/2026 |
+| Auditoría de rechazos | Los 400 y los 409 no se auditan | 30/12/2026 |
+| Intentos sin permiso | Se auditan como `access_denied`, salvo en vuelos y usuarios, que llevan la acción de la operación | 31/12/2026 |
+| Auditoría de catálogos | Fuera del MVP; queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93) | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 
