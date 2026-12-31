@@ -12,7 +12,7 @@ Estas convenciones se aplican a las contribuciones nuevas; no se reescribe el hi
 
 La rama `qa` comparte nombre con la carpeta `qa/`. Usa `git switch qa` y `origin/qa` para referirte a la rama.
 
-Flujo de promoción: `develop → qa → main`. GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
+Flujo de promoción: `develop → qa → main`, siempre con *merge commit* ([por qué](despliegue.md#versiones)). GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
 
 ### Borrado de ramas
 
@@ -35,7 +35,7 @@ Las claves GV adicionales, el identificador de la tarea del backlog (`T-XX`) y l
 
 El hook local opt-in y CI, en el job `QA smoke`, comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. El hook solo avisa; en los PR a `develop`, un commit que no cumple impide integrarlos.
 
-Los tipos determinan la [versión de cada release](despliegue.md#releases), así que importa elegir el correcto. Para corregir el mensaje del último commit de tu rama, usa `git commit --amend` y `git push --force-with-lease`; para uno anterior, `git rebase -i`.
+Los tipos determinan la [versión que se publica](despliegue.md#versiones), así que importa elegir el correcto. Para corregir el mensaje del último commit de tu rama, usa `git commit --amend` y `git push --force-with-lease`; para uno anterior, `git rebase -i`.
 
 ## Pull requests
 

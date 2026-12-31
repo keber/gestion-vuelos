@@ -1,4 +1,3 @@
 /.githooks/* text eol=lf
 /scripts/check-commit-message.sh text eol=lf
 /deploy/*.sh text eol=lf
-/scripts/version-siguiente.sh text eol=lf

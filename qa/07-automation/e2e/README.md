@@ -35,15 +35,15 @@ npx playwright show-report reportes/html
 
 Solo son obligatorias las contraseñas de los perfiles que usa la prueba.
 
-| Variable              | Uso                                     | Por defecto               |
-| --------------------- | --------------------------------------- | ------------------------- |
-| `BASE_URL`            | Sitio que se prueba                     | `http://127.0.0.1:3000`   |
-| `COMMIT_ESPERADO`     | Commit que debe informar `/api/health`  | No se comprueba           |
-| `QA_ADMIN_USUARIO`    | Usuario Administrador                   | `admin.qa`                |
-| `QA_ADMIN_CLAVE`      | Su contraseña                           | Sin valor: es obligatoria |
-| `QA_CONSULTA_USUARIO` | Usuario Consulta                        | `consulta.uno`            |
-| `QA_CONSULTA_CLAVE`   | Su contraseña                           | Sin valor: es obligatoria |
-| `CHROMIUM_PATH`       | Chromium ya instalado en el equipo      | El de Playwright          |
+| Variable              | Uso                                    | Por defecto               |
+| --------------------- | -------------------------------------- | ------------------------- |
+| `BASE_URL`            | Sitio que se prueba                    | `http://127.0.0.1:3000`   |
+| `COMMIT_ESPERADO`     | Commit que debe informar `/api/health` | No se comprueba           |
+| `QA_ADMIN_USUARIO`    | Usuario Administrador                  | `admin.qa`                |
+| `QA_ADMIN_CLAVE`      | Su contraseña                          | Sin valor: es obligatoria |
+| `QA_CONSULTA_USUARIO` | Usuario Consulta                       | `consulta.uno`            |
+| `QA_CONSULTA_CLAVE`   | Su contraseña                          | Sin valor: es obligatoria |
+| `CHROMIUM_PATH`       | Chromium ya instalado en el equipo     | El de Playwright          |
 
 ## Organización
 

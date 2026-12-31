@@ -39,9 +39,51 @@ jobs:
           echo "entorno=$entorno" >> "$GITHUB_OUTPUT"
           echo "dominio=$dominio" >> "$GITHUB_OUTPUT"
 
+  # develop asigna el candidato; qa y main usan el que corresponde al contenido que recibieron.
+  # No espera a CI, para avisar pronto si una promoción no puede desplegarse.
+  version:
+    name: Resolve version
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      candidato: ${{ steps.candidato.outputs.candidato }}
+      version: ${{ steps.candidato.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # El candidato sale del historial, los tags y el contenido de develop.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - id: candidato
+        env:
+          COMANDO: ${{ github.ref == 'refs/heads/develop' && 'asignar' || 'elegir' }}
+          PROXIMA_VERSION: ${{ github.ref == 'refs/heads/develop' && vars.PROXIMA_VERSION || '' }}
+          ENTORNO: ${{ needs.target.outputs.entorno }}
+        run: |
+          if ! salida=$(node scripts/candidato.mjs "$COMANDO" 2> "$RUNNER_TEMP/avisos"); then
+            cat "$RUNNER_TEMP/avisos"
+            echo "::error::$(tail -n 1 "$RUNNER_TEMP/avisos")"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/avisos"
+          echo "$salida" | tee -a "$GITHUB_OUTPUT"
+          {
+            echo "### Versión para $ENTORNO"
+            echo '```text'
+            echo "$salida"
+            echo "commit=$GITHUB_SHA"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   image:
     name: Publish image
-    needs: [ci, target]
+    needs: [ci, target, version]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -62,15 +104,65 @@ jobs:
         with:
           context: .
           push: true
-          build-args: VERSION=${{ github.sha }}
+          build-args: |
+            CANDIDATO=${{ needs.version.outputs.candidato }}
+            COMMIT=${{ github.sha }}
           tags: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # El tag se crea cuando la imagen ya existe. En qa y main no hace nada: el candidato ya tiene su tag.
+  candidate:
+    name: Register candidate
+    needs: [version, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      packages: write
+    env:
+      CANDIDATO: ${{ needs.version.outputs.candidato }}
+    steps:
+      - name: Create the tag
+        id: tag
+        if: github.ref == 'refs/heads/develop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/git"
+          commit=$(gh api "$api/matching-refs/tags/$CANDIDATO" \
+            --jq '.[] | select(.ref == "refs/tags/" + env.CANDIDATO) | .object.sha')
+          if [[ -z "$commit" ]]; then
+            gh api "$api/refs" -f "ref=refs/tags/$CANDIDATO" -f "sha=$GITHUB_SHA" --silent
+            commit=$GITHUB_SHA
+          fi
+          if [[ "$commit" == "$GITHUB_SHA" ]]; then
+            echo "propio=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Sin cambios desde el último release, el candidato es el de un commit anterior con el mismo contenido.
+          if [[ "$(gh api "$api/commits/$commit" --jq .tree.sha)" != "$(gh api "$api/commits/$GITHUB_SHA" --jq .tree.sha)" ]]; then
+            echo "::error::Otro commit tomó $CANDIDATO. Usa \"Re-run all jobs\" para asignar otro a este."
+            exit 1
+          fi
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: steps.tag.outputs.propio == 'true'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Después del tag, para que un nombre sin confirmar no quede en otra imagen.
+      - name: Name the image after the candidate
+        if: steps.tag.outputs.propio == 'true'
+        run: |
+          docker buildx imagetools create \
+            --tag "ghcr.io/$GITHUB_REPOSITORY:$CANDIDATO" \
+            "ghcr.io/$GITHUB_REPOSITORY:sha-$GITHUB_SHA"
+
   deploy:
     name: Deploy to ${{ needs.target.outputs.entorno }}
-    needs: [target, image]
+    needs: [target, version, image, candidate]
     # Lista de entornos ya preparados en el servidor, por ejemplo "dev qa".
     if: contains(vars.ENTORNOS_ACTIVOS, needs.target.outputs.entorno)
     runs-on: ubuntu-latest
@@ -79,11 +171,25 @@ jobs:
       name: ${{ needs.target.outputs.entorno }}
       url: https://${{ needs.target.outputs.dominio }}
     permissions:
+      contents: read
       packages: write
     env:
       ENTORNO: ${{ needs.target.outputs.entorno }}
       DOMINIO: ${{ needs.target.outputs.dominio }}
+      CANDIDATO: ${{ needs.version.outputs.candidato }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Entre la elección y la aprobación manual pudo publicarse otra versión.
+      - name: Check that the candidate can still be published
+        run: node scripts/candidato.mjs comprobar "$CANDIDATO"
+
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -116,57 +222,66 @@ jobs:
 
       - name: Check the published version
         run: |
+          # En producción se informa la versión final; en dev y qa, el candidato.
+          if [[ "$ENTORNO" == prod ]]; then esperada=$VERSION; else esperada=$CANDIDATO; fi
           for intento in $(seq 1 12); do
             salud=$(curl -sS --max-time 10 "https://$DOMINIO/api/health" || true)
-            if jq -e --arg v "$GITHUB_SHA" --arg e "$ENTORNO" \
-              '.estado == "ok" and .version == $v and .entorno == $e' <<<"$salud" >/dev/null 2>&1; then
+            if jq -e --arg e "$ENTORNO" --arg v "$esperada" --arg c "$CANDIDATO" --arg s "$GITHUB_SHA" \
+              '.estado == "ok" and .entorno == $e and .version == $v and .candidato == $c and .commit == $s' \
+              <<<"$salud" >/dev/null 2>&1; then
               echo "Publicado: $salud"
               exit 0
             fi
             echo "Intento $intento: ${salud:0:200}"
             sleep 5
           done
-          echo "::error::https://$DOMINIO/api/health no responde con la versión $GITHUB_SHA"
+          echo "::error::https://$DOMINIO/api/health no responde con $esperada ($CANDIDATO, commit $GITHUB_SHA)"
           exit 1
 
-  # Solo corre si producción ya responde con este commit. Ver docs/despliegue.md#releases
+  # Solo corre si producción ya responde con este commit. Ver docs/despliegue.md#versiones
   release:
     name: Publish release
-    needs: deploy
+    needs: [version, deploy]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    env:
+      CANDIDATO: ${{ needs.version.outputs.candidato }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
+      - name: Check whether the release already exists
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$VERSION" > /dev/null; then
+            echo "$VERSION ya tiene release."
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # La versión y las notas salen del historial y los tags.
+          # Las notas salen del historial y los tags.
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Calculate the version and write the notes
-        id: notas
-        env:
-          PROXIMA_VERSION: ${{ vars.PROXIMA_VERSION }}
+      - name: Write the notes
+        if: steps.release.outputs.existe != 'true'
         run: |
-          version=$(sh scripts/version-siguiente.sh)
-          if [[ -z "$version" ]]; then
-            echo "Este código ya tiene release."
-            exit 0
-          fi
-          npx --yes git-cliff@2.14.2 --unreleased --strip header --tag "$version" --output "$RUNNER_TEMP/notas.md"
-          npx --yes git-cliff@2.14.2 --tag "$version" --output "$RUNNER_TEMP/CHANGELOG.md"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          npx --yes git-cliff@2.14.2 --unreleased --strip header --tag "$VERSION" --output "$RUNNER_TEMP/notas.md"
+          npx --yes git-cliff@2.14.2 --tag "$VERSION" --output "$RUNNER_TEMP/CHANGELOG.md"
+          echo "
+          Candidato aprobado: \`$CANDIDATO\`" >> "$RUNNER_TEMP/notas.md"
       # Paso aparte para que el token con escritura no quede al alcance de npx.
       - name: Create the tag and the release
-        if: steps.notas.outputs.version != ''
+        if: steps.release.outputs.existe != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ steps.notas.outputs.version }}
         run: |
           gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" \
             --notes-file "$RUNNER_TEMP/notas.md" "$RUNNER_TEMP/CHANGELOG.md"
