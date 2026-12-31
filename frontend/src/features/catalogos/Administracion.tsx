@@ -172,7 +172,8 @@ export function Administracion() {
           </div>
         </TabsContent>
 
-        <TabsContent value="usuarios">
+        {/* Sigue montada al cambiar de pestaña, para no perder lo escrito ni un error que llegue después. */}
+        <TabsContent value="usuarios" forceMount className="data-[state=inactive]:hidden">
           <NuevoUsuario />
         </TabsContent>
 

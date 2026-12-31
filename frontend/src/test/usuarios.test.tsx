@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { type DatosUsuario, validarNuevoUsuario } from "@/features/usuarios/usuarios";
 import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
@@ -93,9 +93,47 @@ describe("formulario", () => {
     escribir("Contraseña", VALIDO.password);
     fireEvent.click(campo("Consulta"));
   };
-  const crear = () => fireEvent.click(screen.getByRole("button", { name: "Crear usuario" }));
+  const crear = () => {
+    const boton = screen.getByRole("button", { name: "Crear usuario" });
+    // Al hacer clic, el navegador enfoca el botón; fireEvent no.
+    boton.focus();
+    fireEvent.click(boton);
+  };
   const valores = () =>
     ["Nombre", "Usuario", "Correo electrónico", "Contraseña"].map((r) => campo(r).value);
+
+  // Radix cambia de pestaña con mousedown, no con click.
+  const abrirPestana = async (name: string) =>
+    fireEvent.mouseDown(await screen.findByRole("tab", { name }), { button: 0 });
+  const enEspera = () => {
+    let responder!: (r: Response) => void;
+    fetchSimulado.mockReturnValueOnce(new Promise((r) => (responder = r)));
+    return (r: Response) => act(async () => responder(r));
+  };
+  const DUPLICADO = "El nombre de usuario ya está registrado.";
+  const duplicado = () =>
+    json(409, {
+      code: "duplicate_value",
+      message: "General",
+      errors: [{ field: "username", message: DUPLICADO }],
+    });
+  const entrarComo = async (user: object) => {
+    fetchSimulado.mockResolvedValueOnce(
+      json(200, {
+        token: "otro",
+        expires_at_utc: new Date(Date.now() + 3_600_000).toISOString(),
+        user,
+      }),
+    );
+    fireEvent.change(await screen.findByLabelText("Usuario"), { target: { value: "otra.cuenta" } });
+    escribir("Contraseña", "Una-Clave-26");
+    fireEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
+  };
+  const cerrarSesion = async () => {
+    fetchSimulado.mockResolvedValueOnce(json(200, { message: "Sesión cerrada" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    await screen.findByRole("button", { name: "Iniciar sesión" });
+  };
 
   beforeEach(async () => {
     fetchSimulado.mockReset();
@@ -113,8 +151,7 @@ describe("formulario", () => {
         })}
       />,
     );
-    // Radix cambia de pestaña con mousedown, no con click.
-    fireEvent.mouseDown(await screen.findByRole("tab", { name: "Usuarios" }), { button: 0 });
+    await abrirPestana("Usuarios");
     await screen.findByLabelText("Nombre");
     fetchSimulado.mockClear();
   });
@@ -131,9 +168,9 @@ describe("formulario", () => {
   test("vacío no se envía y cada campo muestra su mensaje", () => {
     crear();
     expect(campo("Nombre")).toHaveAccessibleDescription(NOMBRE);
-    expect(campo("Usuario")).toHaveAccessibleDescription(USUARIO);
+    expect(campo("Usuario")).toHaveAccessibleDescription(expect.stringContaining(USUARIO));
     expect(campo("Correo electrónico")).toHaveAccessibleDescription(CORREO);
-    expect(campo("Contraseña")).toHaveAccessibleDescription(CLAVE);
+    expect(campo("Contraseña")).toHaveAccessibleDescription(expect.stringContaining(CLAVE));
     expect(screen.getByRole("radiogroup", { name: "Rol" })).toHaveAccessibleDescription(ROL);
     expect(fetchSimulado).not.toHaveBeenCalled();
   });
@@ -142,7 +179,7 @@ describe("formulario", () => {
     llenar();
     escribir("Contraseña", "Abcdefg12");
     crear();
-    expect(campo("Contraseña")).toHaveAccessibleDescription(CLAVE);
+    expect(campo("Contraseña")).toHaveAccessibleDescription(expect.stringContaining(CLAVE));
     expect(fetchSimulado).not.toHaveBeenCalled();
   });
 
@@ -178,7 +215,7 @@ describe("formulario", () => {
     llenar();
     crear();
     expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(campo("Usuario")).toHaveAccessibleDescription(message);
+    expect(campo("Usuario")).toHaveAccessibleDescription(expect.stringContaining(message));
     expect(screen.queryByText("General")).not.toBeInTheDocument();
     expect(valores()).toEqual([VALIDO.full_name, VALIDO.username, VALIDO.email, VALIDO.password]);
     expect(campo("Consulta")).toBeChecked();
@@ -200,5 +237,100 @@ describe("formulario", () => {
     crear();
     expect(await screen.findByText(/Tu sesión venció o se cerró/)).toBeInTheDocument();
     expect(leerSesion()).toBeNull();
+  });
+
+  test("si cambió la sesión, ignora la confirmación tardía", async () => {
+    const responder = enEspera();
+    llenar();
+    crear();
+    await cerrarSesion();
+    await entrarComo({ ...ADMIN, username: "consulta.uno", role: "consulta" });
+    await screen.findByRole("heading", { name: "Panel de vuelos" });
+    await responder(json(201, { ...ADMIN, username: "tardia.qa", role: "consulta" }));
+    // sonner agrega el aviso en otro ciclo.
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(screen.queryByText(/tardia\.qa creado/)).not.toBeInTheDocument();
+  });
+
+  test("con la sesión cerrada, un 401 tardío no borra lo escrito en el ingreso", async () => {
+    const responder = enEspera();
+    llenar();
+    crear();
+    await cerrarSesion();
+    escribir("Usuario", "a medio escribir");
+    await responder(json(401, { code: "unauthenticated", message: "Inicia sesión" }));
+    expect(campo("Usuario")).toHaveValue("a medio escribir");
+  });
+
+  test("al cambiar de pestaña conserva lo escrito y muestra el error que llegó", async () => {
+    const responder = enEspera();
+    llenar();
+    crear();
+    await abrirPestana("Aeronaves");
+    await responder(duplicado());
+    await abrirPestana("Usuarios");
+    expect(screen.getByText(DUPLICADO)).toBeInTheDocument();
+    expect(valores()).toEqual([VALIDO.full_name, VALIDO.username, VALIDO.email, VALIDO.password]);
+  });
+
+  test("al cerrar la sesión no queda la contraseña", async () => {
+    llenar();
+    await abrirPestana("Aeronaves");
+    await cerrarSesion();
+    expect(campo("Contraseña")).toHaveValue("");
+    await entrarComo(ADMIN);
+    fireEvent.click(await screen.findByRole("link", { name: "Administración" }));
+    await abrirPestana("Usuarios");
+    await screen.findByLabelText("Nombre");
+    expect(valores()).toEqual(["", "", "", ""]);
+  });
+
+  test("mientras se envía, los campos quedan deshabilitados", async () => {
+    const responder = enEspera();
+    llenar();
+    crear();
+    const campos = ["Nombre", "Usuario", "Correo electrónico", "Contraseña", "Consulta"];
+    for (const c of campos) expect(campo(c)).toBeDisabled();
+    await responder(duplicado());
+    for (const c of campos) expect(campo(c)).toBeEnabled();
+  });
+
+  test("tras un error, el foco va al primer campo inválido", async () => {
+    llenar();
+    escribir("Correo electrónico", "no-es-correo");
+    escribir("Contraseña", "corta");
+    crear();
+    expect(campo("Correo electrónico")).toHaveFocus();
+
+    escribir("Correo electrónico", VALIDO.email);
+    escribir("Contraseña", VALIDO.password);
+    fetchSimulado.mockResolvedValueOnce(duplicado());
+    crear();
+    await waitFor(() => expect(campo("Usuario")).toHaveFocus());
+  });
+
+  test("si solo falta el rol, el foco va a su primera opción", () => {
+    escribir("Nombre", VALIDO.full_name);
+    escribir("Usuario", VALIDO.username);
+    escribir("Correo electrónico", VALIDO.email);
+    escribir("Contraseña", VALIDO.password);
+    crear();
+    expect(campo("Consulta")).toHaveFocus();
+  });
+
+  test("tras un error general, el foco vuelve al botón", async () => {
+    fetchSimulado.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    llenar();
+    crear();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Crear usuario" })).toHaveFocus(),
+    );
+  });
+
+  test("el error no oculta la ayuda del campo", () => {
+    crear();
+    expect(campo("Contraseña")).toHaveAccessibleDescription(
+      `De 10 a 64 caracteres, con mayúsculas, minúsculas y dígitos, sin contener el usuario. ${CLAVE}`,
+    );
   });
 });
