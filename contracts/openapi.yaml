@@ -947,7 +947,7 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
           example: { code: not_found, message: Recurso no encontrado }
     ValorDuplicado:
-      description: El código, el nombre o el modelo ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos.
+      description: El código, el nombre o el modelo ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos. En los nombres de aeródromos y aerolíneas tampoco se distinguen las tildes; la ñ sí es distinta de la n.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
