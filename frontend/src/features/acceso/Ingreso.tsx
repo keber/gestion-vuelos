@@ -15,6 +15,7 @@ import { iniciarSesion } from "@/features/acceso/autenticacion";
 import { useSesion } from "@/features/acceso/sesion";
 import { ErrorApi } from "@/lib/api";
 import { erroresDeFormulario, type ErroresFormulario } from "@/lib/errores";
+import { useFocoTrasEnvio } from "@/lib/foco";
 
 type Errores = ErroresFormulario<"username" | "password">;
 const SIN_ERRORES: Errores = { campos: {}, general: null };
@@ -26,6 +27,7 @@ export function Ingreso() {
   const [errores, setErrores] = useState(SIN_ERRORES);
   const [bloqueada, setBloqueada] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const formulario = useFocoTrasEnvio(errores, enviando);
 
   if (sesion.usuario) return <Navigate to="/vuelos" />;
 
@@ -75,6 +77,7 @@ export function Ingreso() {
 
       <div className="flex items-center justify-center p-6 md:p-12">
         <form
+          ref={formulario}
           className="w-full max-w-sm"
           noValidate
           onSubmit={(e) => {
@@ -87,7 +90,7 @@ export function Ingreso() {
           {sesion.avisoSesion ? (
             <p className="mt-2 text-sm text-muted-foreground">{sesion.avisoSesion}</p>
           ) : null}
-          <div className="mt-5 grid gap-4">
+          <fieldset disabled={enviando} className="mt-5 grid min-w-0 gap-4">
             <CampoTexto
               rotulo="Usuario"
               autoComplete="username"
@@ -116,10 +119,8 @@ export function Ingreso() {
                 {errores.general}
               </p>
             ) : null}
-            <Button type="submit" disabled={enviando}>
-              Iniciar sesión
-            </Button>
-          </div>
+            <Button type="submit">Iniciar sesión</Button>
+          </fieldset>
 
           <p className="mt-8 border-t pt-5 text-xs text-muted-foreground">
             La sesión se cierra tras {INACTIVIDAD_MIN} minutos sin actividad y dura como máximo{" "}

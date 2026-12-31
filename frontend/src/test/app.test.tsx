@@ -1,5 +1,5 @@
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import type { Usuario } from "@/features/acceso/autenticacion";
 import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
@@ -173,10 +173,28 @@ describe("ingreso", () => {
     abrir();
     await ingresar("admin.qa", "Una-Clave-26");
     expect(boton()).toBeDisabled();
+    expect(screen.getByLabelText("Usuario")).toBeDisabled();
+    expect(screen.getByLabelText("Contraseña")).toBeDisabled();
     fireEvent.submit(boton().closest("form")!);
     expect(fetchSimulado).toHaveBeenCalledTimes(1);
     await act(async () => responder(sesionPara(ADMIN)));
     expect(await panel()).toBeInTheDocument();
+  });
+
+  test("tras un error, el foco va al campo inválido o vuelve al botón", async () => {
+    abrir();
+    await ingresar("consulta.uno", "");
+    expect(screen.getByLabelText("Contraseña")).toHaveFocus();
+
+    for (const [estado, code] of [
+      [401, "invalid_credentials"],
+      [423, "account_locked"],
+    ] as const) {
+      fetchSimulado.mockResolvedValueOnce(json(estado, { code, message: "Mensaje" }));
+      await ingresar("consulta.uno", "incorrecta");
+      await waitFor(() => expect(boton()).toHaveFocus());
+      screen.getByLabelText("Usuario").focus();
+    }
   });
 
   test("no ofrece usuarios de demostración ni registrarse", async () => {
