@@ -51,3 +51,7 @@ qa/**/.auth/
 qa/**/test-results/
 qa/**/playwright-report/
 qa/**/reportes/
+
+# Reportes de pruebas de backend y frontend
+backend/reportes/
+frontend/reportes/

@@ -51,6 +51,17 @@ Checklist mínimo (refleja la Definition of Done):
 
 Utiliza la [plantilla de PR](../.github/pull_request_template.md).
 
+### Resultados de las pruebas
+
+En cada PR, CI muestra cuántas pruebas pasaron, fallaron y se omitieron, y el nombre de las que fallaron:
+
+- **En la ejecución de CI:** en el resumen del job `Test report`.
+- **En el PR:** en un comentario que se actualiza con cada push. Lo publica `test-report.yml` cuando termina CI.
+
+"Sin reporte" indica que la suite no llegó a ejecutarse, por ejemplo porque antes falló el lint. Los reportes completos se descargan desde la ejecución durante 30 días.
+
+El comentario usa la versión de `test-report.yml` y de `scripts/` que está en `main`, así que un cambio en ellos se ve en los comentarios solo después de promoverlo. Ese workflow puede escribir en los PR: no debe descargar ni ejecutar código del PR. El repositorio es público, por lo que el nombre de una prueba no debe incluir datos sensibles.
+
 ## Versionamiento de escenarios y casos
 
 - Casos en `qa/03-test-cases/`, un archivo por caso, con identificador `CP-XXX`.
