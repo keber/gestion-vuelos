@@ -1,27 +1,16 @@
 import { createContext, type ReactNode, useContext, useMemo, useRef, useState } from "react";
 
-import {
-  type Acceso,
-  ACCESO_INICIAL,
-  estaBloqueada,
-  registrarFallo,
-  USUARIOS,
-} from "@/features/acceso/acceso";
 import { useSesion } from "@/features/acceso/sesion";
 import { AEROLINEAS, AERONAVES } from "@/features/catalogos/catalogos";
 import { generarVuelos } from "@/features/vuelos/datos-ejemplo";
 import { cambiarEstado, type Estado, type Vuelo } from "@/features/vuelos/vuelo";
 
-type ResultadoIngreso = "ok" | "fallo" | "bloqueada";
 export type DatosVuelo = Pick<
   Vuelo,
   "numero" | "tipo" | "aerodromo" | "otro" | "aerolinea" | "aeronave" | "fechaHora"
 >;
 
 interface Sim {
-  ingresar: (usuario: string, clave: string) => ResultadoIngreso;
-  acceso: (usuario: string) => Acceso;
-  reiniciarAcceso: () => void;
   vuelos: Vuelo[];
   crearVuelo: (d: DatosVuelo) => string;
   editarVuelo: (id: string, d: DatosVuelo) => void;
@@ -43,9 +32,8 @@ export function useSim(): Sim {
 const todas = (claves: string[]) => Object.fromEntries(claves.map((k) => [k, true]));
 
 export function SimProvider({ children }: { children: ReactNode }) {
-  const { usuario, abrirSimulada, tocar } = useSesion();
+  const { usuario, tocar } = useSesion();
   const autor = usuario?.username ?? "";
-  const [accesos, setAccesos] = useState<Record<string, Acceso>>({});
   const [vuelos, setVuelos] = useState<Vuelo[]>(() => generarVuelos(new Date()));
   const [aerolineasActivas, setAl] = useState(() => todas(AEROLINEAS.map((a) => a.codigo)));
   const [aeronavesActivas, setAn] = useState(() => todas(AERONAVES.map((a) => a.modelo)));
@@ -53,23 +41,6 @@ export function SimProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Sim>(
     () => ({
-      acceso: (u) => accesos[u.trim().toLowerCase()] ?? ACCESO_INICIAL,
-      reiniciarAcceso: () => setAccesos({}),
-      ingresar: (u, clave) => {
-        const nombre = u.trim().toLowerCase();
-        const ahora = Date.now();
-        const actual = accesos[nombre] ?? ACCESO_INICIAL;
-        if (estaBloqueada(actual, ahora)) return "bloqueada";
-        const cuenta = USUARIOS[nombre];
-        if (!cuenta || cuenta.clave !== clave) {
-          const nuevo = registrarFallo(actual, ahora);
-          setAccesos({ ...accesos, [nombre]: nuevo });
-          return estaBloqueada(nuevo, ahora) ? "bloqueada" : "fallo";
-        }
-        setAccesos({ ...accesos, [nombre]: ACCESO_INICIAL });
-        abrirSimulada(nombre, cuenta.rol);
-        return "ok";
-      },
       vuelos,
       crearVuelo: (d) => {
         const id = `v${siguiente.current++}`;
@@ -101,7 +72,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
       alternarAerolinea: (codigo, activo) => setAl((m) => ({ ...m, [codigo]: activo })),
       alternarAeronave: (modelo, activo) => setAn((m) => ({ ...m, [modelo]: activo })),
     }),
-    [autor, abrirSimulada, accesos, vuelos, aerolineasActivas, aeronavesActivas, tocar],
+    [autor, vuelos, aerolineasActivas, aeronavesActivas, tocar],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

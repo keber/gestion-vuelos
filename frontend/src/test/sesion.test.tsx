@@ -270,12 +270,4 @@ describe("abrirSesion", () => {
     const opciones = fetchSimulado.mock.calls[0]![1];
     expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer nuevo");
   });
-
-  test("con el almacenamiento bloqueado, la sesión simulada también se cierra", () => {
-    bloquearAlmacenamiento();
-    const sesion = montar();
-    act(() => sesion().abrirSimulada("admin.demo", "Administrador"));
-    act(() => sesion().cerrarSesion());
-    expect(sesion().fase).toBe("cerrada");
-  });
 });
