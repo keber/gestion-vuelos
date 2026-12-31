@@ -5,8 +5,8 @@
 Desde la raíz del repositorio:
 
 ```sh
-# Validar el contrato y sus ejemplos
-npx @redocly/cli@latest lint contracts/openapi.yaml
+# Validar el contrato y sus ejemplos, igual que en CI
+npx @redocly/cli@2.99.0 lint contracts/openapi.yaml
 
 # Opcional: responder con los ejemplos del contrato en http://127.0.0.1:4010
 npx @stoplight/prism-cli@5 mock contracts/openapi.yaml
