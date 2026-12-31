@@ -26,6 +26,7 @@ import { type Estado, ESTADOS, type Tipo, TRANSICIONES, type Vuelo } from "@/fea
 import { ETIQUETA_HORA } from "@/lib/etiquetas";
 import { fechaHoraCorta, mismoDia } from "@/lib/fechas";
 import { useSim } from "@/app/store";
+import { useSesion } from "@/features/acceso/sesion";
 
 import { aFecha, Codigo, EstadoChip, hoyTexto } from "@/components/piezas";
 import { MotivoDialogo } from "./MotivoDialogo";
@@ -61,7 +62,8 @@ export function Tablero({
   filtros: Filtros;
   alFiltrar: (f: Filtros) => void;
 }) {
-  const { vuelos, rol } = useSim();
+  const { vuelos } = useSim();
+  const { rol } = useSesion();
   const [nuevo, setNuevo] = useState(false);
   const [accion, setAccion] = useState<{ vuelo: Vuelo; estado: Estado } | null>(null);
   const [cargando, setCargando] = useState(true);
