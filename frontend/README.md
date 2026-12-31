@@ -83,7 +83,6 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 
 Vienen de la maqueta y se resuelven con el backend o requieren una definición del equipo:
 
-- El selector de rol permite que `consulta.demo` actúe como Administrador. Solo aparece con los usuarios de demostración. Los permisos deben validarse en la API.
 - Se pueden crear vuelos con fecha pasada o número repetido, y editar vuelos cancelados o aterrizados.
 - La exportación de evidencias y el tiempo de consulta son simulados.
 - Están pendientes el listado de motivos, la zona horaria y los códigos de los 12 destinos.

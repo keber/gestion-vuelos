@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation } from "@tanstack/react-router";
+import { Link, Navigate, useLocation, useMatches } from "@tanstack/react-router";
 import { ClipboardList, LogOut, PlaneLanding, PlaneTakeoff, Settings } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -28,10 +28,15 @@ export function EtiquetaProyecto() {
 export function Marco({ children }: { children: ReactNode }) {
   const { fase, usuario, rol, cerrarSesion, tocar } = useSesion();
   const { pathname } = useLocation();
+  const paginaDibujada = useMatches({ select: (rutas) => rutas.at(-1)?.routeId });
 
   if (fase === "comprobando" || fase === "sin-comprobar") return <ComprobarSesion />;
+  if (!usuario) {
+    if (pathname !== "/") return <Navigate to="/" />;
+    // La dirección cambia antes que la página: sin sesión, la anterior no debe seguir dibujada.
+    return paginaDibujada === "/" ? <>{children}</> : null;
+  }
   if (pathname === "/") return <>{children}</>;
-  if (!usuario) return <Navigate to="/" />;
 
   const enlaces = ENLACES.filter((e) => !e.soloAdmin || rol === "Administrador");
 

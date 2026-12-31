@@ -1,8 +1,8 @@
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 import type { Usuario } from "@/features/acceso/autenticacion";
-import { borrarSesion, leerSesion } from "@/lib/sesion-guardada";
+import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
 import { routeTree } from "@/routeTree.gen";
 
 const ADMIN: Usuario = {
@@ -184,5 +184,102 @@ describe("ingreso", () => {
     await screen.findByLabelText("Usuario");
     expect(screen.getAllByRole("button")).toEqual([boton()]);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+});
+
+describe("permisos por rol", () => {
+  const abrirComo = (usuario: Usuario, ruta: string) => {
+    guardarSesion({
+      token: "abc123",
+      expires_at_utc: new Date(Date.now() + 8 * 3_600_000).toISOString(),
+    });
+    fetchSimulado.mockResolvedValueOnce(json(200, usuario));
+    return abrir(ruta);
+  };
+  const acciones = () =>
+    screen
+      .queryAllByRole("button")
+      .map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "")
+      .filter((nombre) => /nuevo|crear|editar|retrasar|cancelar|marcar|programar/i.test(nombre));
+  /** Espera el listado y entrega la fila de un vuelo Programado. */
+  const filaProgramada = async () =>
+    (await screen.findAllByRole("row", { name: /Programado/ }))[0]!;
+
+  test.each([
+    ["Administrador", ADMIN, ["Panel de vuelos", "Llegadas", "Salidas", "Administración"]],
+    ["Consulta", CONSULTA, ["Panel de vuelos", "Llegadas", "Salidas"]],
+  ])("menú de %s", async (_rol, usuario, esperado) => {
+    abrirComo(usuario, "/vuelos");
+    const menu = await screen.findByRole("navigation", { name: "Principal" });
+    const enlaces = within(menu).getAllByRole("link");
+    expect(enlaces.map((e) => e.textContent)).toEqual(esperado);
+  });
+
+  test("Consulta vuelve al panel si abre /admin", async () => {
+    const router = abrirComo(CONSULTA, "/admin");
+    expect(await panel()).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/vuelos");
+    expect(screen.queryByRole("heading", { name: "Administración" })).not.toBeInTheDocument();
+  });
+
+  test("el Administrador puede abrir /admin", async () => {
+    abrirComo(ADMIN, "/admin");
+    expect(await screen.findByRole("heading", { name: "Administración" })).toBeInTheDocument();
+  });
+
+  test.each(["/vuelos", "/llegadas", "/salidas"])(
+    "en %s solo actúa el Administrador",
+    async (r) => {
+      abrirComo(ADMIN, r);
+      await filaProgramada();
+      expect(acciones()).toContain("Nuevo vuelo");
+      if (r !== "/vuelos") expect(acciones().join()).toMatch(/Retrasar .*Cancelar /);
+      cleanup();
+
+      abrirComo(CONSULTA, r);
+      await filaProgramada();
+      expect(acciones()).toEqual([]);
+    },
+  );
+
+  test("en el detalle solo actúa el Administrador", async () => {
+    const abrirDetalle = async (usuario: Usuario) => {
+      abrirComo(usuario, "/vuelos");
+      fireEvent.click(within(await filaProgramada()).getByRole("link"));
+      await screen.findByRole("heading", { name: "Historial de cambios de estado" });
+    };
+    await abrirDetalle(ADMIN);
+    expect(acciones()).toEqual(
+      expect.arrayContaining(["Editar vuelo", "Marcar En Horario", "Retrasar", "Cancelar vuelo"]),
+    );
+    cleanup();
+
+    await abrirDetalle(CONSULTA);
+    expect(acciones()).toEqual([]);
+  });
+
+  test.each(["/vuelos", "/llegadas", "/salidas", "/admin", "/vuelo/AND-101"])(
+    "sin sesión, %s lleva al ingreso",
+    async (ruta) => {
+      const router = abrir(ruta);
+      expect(await screen.findByLabelText("Usuario")).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe("/");
+    },
+  );
+
+  test.each([
+    ["/vuelos", "Panel de vuelos"],
+    ["/admin", "Administración"],
+  ])("tras cerrar sesión en %s, Atrás no muestra datos", async (ruta, titulo) => {
+    const router = abrirComo(ADMIN, ruta);
+    await screen.findByRole("heading", { name: titulo });
+    fetchSimulado.mockResolvedValueOnce(json(200, { message: "Sesión cerrada" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    await screen.findByLabelText("Usuario");
+
+    act(() => router.history.back());
+    expect(await screen.findByLabelText("Usuario")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });
