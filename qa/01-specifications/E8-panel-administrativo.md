@@ -49,4 +49,4 @@ Caso: CP-111. Los permisos de la API se prueban en CP-033 y CP-038.
 ## Situación al 31 de diciembre de 2026
 
 - **Pantalla (GV-67, "En Prueba"):** en la maqueta no hay un panel propio. La sección Administración solo muestra catálogos, y las acciones están en Llegadas y Salidas. No hay indicadores por estado. Tomás Sánchez adjuntó capturas en GV-67, que son un antecedente y no una ejecución formal.
-- **API:** `GET /vuelos` y las rutas de gestión no existen (GV-44, GV-38 y GV-50). Todos los casos quedan en `PENDING-CODE`.
+- **API:** `GET /vuelos` ya existe, con los totales por estado (GV-44). Faltan las rutas de gestión y el historial (GV-38, GV-50 y GV-56). Todos los casos quedan en `PENDING-CODE`.
