@@ -40,7 +40,7 @@ Los comandos leen las instrucciones de [`.github/skills/`](../.github/skills), q
 | [Playwright](07-automation/e2e/README.md) y su ejecución en CI | Prueba de humo lista |
 | Casos `CP-XXX` | Todas las épicas diseñadas: 113 casos, a la espera de la API |
 | Validación de casos en CI | Lista |
-| Colección Postman y Newman | Pendiente |
+| [Postman y Newman](07-automation/api/README.md) y su ejecución en CI | Acceso y consulta de vuelos listos. Se agregan las demás rutas cuando existan |
 | Xray | Pendiente |
 | JMeter y k6 | Pendiente |
 
