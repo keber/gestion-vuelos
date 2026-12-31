@@ -31,6 +31,7 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Auditoría de intentos sin permiso | `access_denied`, con el recurso en `entity`. En vuelos y usuarios se usa la acción de la operación. Confirmado por el PO el 31/12/2026 | GV-53 |
 | Auditoría de rechazos | Solo accesos fallidos e intentos sin permiso. No se auditan los 400 ni los 409. Confirmado por el PO el 30/12/2026 | GV-53 |
 | Nombres de los catálogos | Únicos en cada catálogo, además del código, sin distinguir mayúsculas. En aeródromos y aerolíneas tampoco se distinguen las tildes, y lo exige la API; la base no. Confirmado por el PO el 30 y el 31/12/2026 | GV-32 |
+| Zona horaria | `Región/Ciudad`, como `America/Santiago`, o `UTC`. La base v0.5 todavía rechaza `UTC`. Confirmado por el PO el 31/12/2026 | GV-32 |
 | Textos de los catálogos | La API quita los espacios de los extremos en códigos, nombres, ciudad y modelo. Las minúsculas en un código responden 400. Confirmado por el PO el 30/12/2026 | GV-32 |
 | Motivo de un cambio | La API quita los espacios de los extremos y luego cuenta de 5 a 200 caracteres. Confirmado por el PO el 30/12/2026 | GV-50, GV-59 |
 | Motivo al cancelar | Obligatorio. Lo exige la API; la base no. Confirmado por el PO el 30/12/2026 | P-02, GV-50 |
