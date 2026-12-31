@@ -1049,7 +1049,7 @@ components:
     NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
     NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
     Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
-    ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
+    ZonaHoraria: { type: string, description: "Nombre IANA que existe, con el formato `Región/Ciudad`, o `UTC`.", minLength: 3, maxLength: 40, pattern: '^(UTC|[A-Za-z]+/[A-Za-z0-9_+/-]+)$', example: America/Santiago }
     Estado:
       type: string
       enum: [Programado, En Horario, Retrasado, Cancelado, Aterrizado]
