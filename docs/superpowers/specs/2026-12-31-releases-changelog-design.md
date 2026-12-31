@@ -19,7 +19,7 @@ Que cada código nuevo publicado en producción tenga su release en GitHub, para
 
 3. El primer release es `v0.1.0`. La variable de GitHub `PROXIMA_VERSION` (por ejemplo `v1.0.0`) fija el siguiente número si es mayor que la última versión; después se ignora.
 4. Repetir el despliegue de un commit ya publicado, o de uno anterior al último release, no crea nada.
-5. Las notas listan funcionalidades y correcciones con enlace a Jira, o "Sin cambios funcionales". El release adjunta `CHANGELOG.md` con todas las versiones.
+5. Las notas listan cambios incompatibles, funcionalidades y correcciones con enlace a Jira, o "Sin cambios funcionales". El release adjunta `CHANGELOG.md` con todas las versiones.
 6. La convención de commits es obligatoria en los PR a `develop` y admite `!`.
 
 ## Alternativas

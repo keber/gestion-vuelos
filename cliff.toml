@@ -2,7 +2,7 @@
 [changelog]
 header = "# Changelog\n\n"
 body = """
-## {{ version | default(value="Sin publicar") }}{% if timestamp %} - {{ timestamp | date(format="%Y-%m-%d") }}{% endif %}
+## {{ version | default(value="Sin publicar") }}
 {% set_global visibles = 0 %}\
 {% for grupo, cambios in commits | group_by(attribute="group") %}\
 {% if grupo is not containing("Otros") %}\
@@ -28,8 +28,9 @@ commit_preprocessors = [
 ]
 # El número al inicio del grupo fija el orden y no se muestra.
 commit_parsers = [
-  { message = "^feat", group = "<!-- 0 -->Funcionalidades" },
-  { message = "^fix", group = "<!-- 1 -->Correcciones" },
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Cambios incompatibles" },
+  { message = "^feat", group = "<!-- 1 -->Funcionalidades" },
+  { message = "^fix", group = "<!-- 2 -->Correcciones" },
   # No se listan, pero con "skip" tampoco subirían el parche.
   { message = ".*", group = "<!-- 9 -->Otros" },
 ]

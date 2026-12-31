@@ -26,7 +26,7 @@ Las contraseñas de `seed.sql` son públicas. Producción exige `ADMIN_PASSWORD`
 
 ## Releases
 
-Cuando producción responde con el commit nuevo, `deploy.yml` crea en GitHub el tag y el release de ese commit. Las notas listan las funcionalidades y correcciones de la versión, y el archivo adjunto `CHANGELOG.md` reúne las de todas las versiones. Si el despliegue falla, no hay release; repetir uno ya publicado no crea otro.
+Cuando producción responde con el commit nuevo, `deploy.yml` crea en GitHub el tag y el release de ese commit. Las notas listan los cambios incompatibles, las funcionalidades y las correcciones de la versión, y el archivo adjunto `CHANGELOG.md` reúne las de todas las versiones. Si el despliegue falla, no hay release; repetir uno ya publicado no crea otro.
 
 El número sale de los tipos de los commits incluidos desde el release anterior. El primero es `v0.1.0`.
 
@@ -38,7 +38,7 @@ El número sale de los tipos de los commits incluidos desde el release anterior.
 
 - **Fijar el número**, por ejemplo para pasar a `v1.0.0`: antes de desplegar, crea la variable de repositorio `PROXIMA_VERSION` con ese valor. Se ignora si no es mayor que la última versión, así que no hace falta borrarla después.
 - **Integra las promociones con *merge commit*.** Con *squash* se pierden los commits que determinan la versión y las notas.
-- **Si falla solo el job `Publish release`**, producción ya quedó actualizada: corrige la causa y usa **Re-run failed jobs**.
+- **Si falla solo el job `Publish release`**, producción ya quedó actualizada. Si la causa es pasajera o de configuración, usa **Re-run failed jobs**. Si hay que cambiar archivos del repositorio, la corrección llega con la siguiente promoción, cuyo release incluirá también estos cambios.
 
 ## Volver a una versión anterior
 

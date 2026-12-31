@@ -88,6 +88,30 @@ test("PROXIMA_VERSION mal escrita termina con error", (t) => {
   assert.match(r.stderr, /PROXIMA_VERSION/);
 });
 
+test("PROXIMA_VERSION con un salto de línea termina con error", (t) => {
+  const { carpeta } = repositorio(t, "v0.1.0", ["fix: a [GV-1]"]);
+  assert.notEqual(version(carpeta, "v1.0.0\nx").status, 0);
+});
+
+test("las notas destacan un cambio incompatible de cualquier tipo", (t) => {
+  const { carpeta } = repositorio(t, "v1.0.0", [
+    "feat: b [GV-2]",
+    "refactor(api)!: quitar campo [GV-1]",
+    "chore: c [GV-3]\n\nBREAKING CHANGE: cambia el puerto",
+  ]);
+  const texto = notas(carpeta, "v2.0.0");
+  const incompatibles = texto.indexOf("### Cambios incompatibles");
+  assert.ok(incompatibles >= 0 && incompatibles < texto.indexOf("### Funcionalidades"), texto);
+  assert.match(texto, /\*\*api:\*\* quitar campo/);
+  assert.match(texto, /- c \[/);
+  assert.doesNotMatch(texto, /Sin cambios funcionales/);
+});
+
+test("las notas no llevan fecha: git-cliff la cambiaría en los CHANGELOG siguientes", (t) => {
+  const { carpeta } = repositorio(t, "v0.1.0", ["fix: a [GV-1]"]);
+  assert.match(notas(carpeta, "v0.1.1"), /^## v0\.1\.1$/m);
+});
+
 test("las notas sin feat ni fix lo indican", (t) => {
   const { carpeta } = repositorio(t, "v0.1.0", ["docs: guía [GV-1]"]);
   const texto = notas(carpeta, "v0.1.1");

@@ -147,9 +147,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Create the tag and the release
+      - name: Calculate the version and write the notes
+        id: notas
         env:
-          GH_TOKEN: ${{ github.token }}
           PROXIMA_VERSION: ${{ vars.PROXIMA_VERSION }}
         run: |
           version=$(sh scripts/version-siguiente.sh)
@@ -159,5 +159,14 @@ jobs:
           fi
           npx --yes git-cliff@2.14.2 --unreleased --strip header --tag "$version" --output "$RUNNER_TEMP/notas.md"
           npx --yes git-cliff@2.14.2 --tag "$version" --output "$RUNNER_TEMP/CHANGELOG.md"
-          gh release create "$version" --target "$GITHUB_SHA" --title "$version" \
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Paso aparte para que el token con escritura no quede al alcance de npx.
+      - name: Create the tag and the release
+        if: steps.notas.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.notas.outputs.version }}
+        run: |
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" \
             --notes-file "$RUNNER_TEMP/notas.md" "$RUNNER_TEMP/CHANGELOG.md"

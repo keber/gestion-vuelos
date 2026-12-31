@@ -6,7 +6,8 @@ set -eu
 es_version() { printf '%s\n' "$1" | grep -Eqx 'v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)'; }
 
 proxima="${PROXIMA_VERSION:-}"
-if [ -n "$proxima" ] && ! es_version "$proxima"; then
+# grep valida línea por línea, así que aparte se exige que haya una sola.
+if [ -n "$proxima" ] && { ! es_version "$proxima" || [ "$(printf '%s\n' "$proxima" | wc -l)" -ne 1 ]; }; then
   echo "PROXIMA_VERSION debe tener la forma vX.Y.Z y es '$proxima'" >&2
   exit 1
 fi
