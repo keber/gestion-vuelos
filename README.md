@@ -41,7 +41,10 @@ Sirve datos y guarda cambios, pero no valida ni aplica reglas. El [README del mo
 
 ## Capas del backend
 
-Cuando se implemente **programar un vuelo**, se propone agrupar el código por funcionalidad y separar estas responsabilidades dentro del módulo de vuelos:
+La funcionalidad de **programar un vuelo** (GV-38) está implementada en el backend mediante el endpoint `POST /api/vuelos`.
+
+El código se agrupa por funcionalidad dentro del módulo
+de vuelos, separando las siguientes responsabilidades:
 
 - **HTTP** recibe y valida la forma de la petición y convierte el resultado en una respuesta de la API.
 - **Aplicación** coordina el caso de uso, las consultas necesarias y el guardado.
@@ -78,6 +81,20 @@ por el Product Owner.
 
 Consulta el [README del backend](backend/README.md)
 para conocer los detalles técnicos y las pruebas automatizadas.
+
+## Creación de vuelos
+
+El backend permite crear vuelos mediante una sesión de
+Administrador, validando los datos, los catálogos, las rutas,
+los horarios UTC y la unicidad del identificador.
+
+La creación genera el vuelo, su historial inicial, una
+confirmación, una notificación simulada y un evento de
+auditoría dentro de una única transacción SQLite.
+
+Consulta el [README del backend](backend/README.md)
+para conocer las reglas, respuestas HTTP, pruebas
+automatizadas y limitaciones de GV-38.
 
 ## Contribuir al proyecto
 
