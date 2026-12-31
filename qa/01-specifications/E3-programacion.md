@@ -48,7 +48,7 @@ En un 400, `message` es "Hay campos con errores" y cada elemento de `errors` lle
 | Formato del identificador | `operation_id` | Debe tener tres letras, guion y tres dígitos, como AND-104 | CP-009 |
 | Prefijo distinto | `operation_id` | Debe comenzar con el código de la aerolínea: AND | CP-010 |
 | No existe en el catálogo | Aeródromo, aerolínea o modelo | El aeródromo SCXX no existe. La aerolínea ZZZ no existe. El modelo de aeronave no existe | CP-006 |
-| Está inactivo | Aeródromo, aerolínea o modelo | El aeródromo SCF9 está inactivo. La aerolínea XXX está inactiva. El modelo de aeronave está inactivo | CP-007 |
+| Está inactivo | Aeródromo, aerolínea o modelo | El aeródromo SCF9 está inactivo. La aerolínea QAX está inactiva. El modelo de aeronave está inactivo | CP-007 |
 | Origen igual a destino | `destination_code` | Debe ser distinto del origen | CP-005 |
 | Ruta no permitida | `destination_code` | La ruta debe incluir SCTB o SCLC | CP-008 |
 | Llegada igual o anterior | `arrival_utc` | Debe ser posterior a la salida | CP-017 |
@@ -58,12 +58,13 @@ En un 400, `message` es "Hay campos con errores" y cada elemento de `errors` lle
 | Código | `message` | En la interfaz | Casos |
 | --- | --- | --- | --- |
 | 409 `duplicate_operation` | Ya existe una operación con el identificador AND-104 | "Ya está registrado", bajo el identificador. Es también el texto de `operation_id` en `errors` | CP-011, 012, 018, 022, 023 |
-| 401 `unauthenticated` | Inicia sesión para continuar | Lleva al ingreso | CP-020 |
-| 403 `forbidden` | No tienes permiso para esta operación | Aviso general | CP-020 |
+| 401 `unauthenticated` | Inicia sesión para continuar | Lleva al ingreso | CP-020 (API). El ingreso, en CP-033 |
+| 403 `forbidden` | No tienes permiso para esta operación | Aviso general | CP-020 (API). El aviso en la interfaz no tiene caso: a Consulta no se le ofrece la acción |
 | 500 `internal_error` | No se pudo completar la operación. Inténtalo de nuevo | Aviso general, sin detalles técnicos | Sin caso: no hay una forma prevista de provocarlo |
 
-- `AND`, `AND-104` y los códigos de catálogo son ejemplos: va el valor de cada petición.
-- GV-36 da el ejemplo de los aeródromos. Los textos de aerolínea y modelo siguen ese patrón y son los del [PR #33](https://github.com/keber/gestion-vuelos/pull/33), sin su punto final.
+- **Valores que cambian:** en el prefijo va el código de la aerolínea enviada; en los catálogos, el código enviado; en el 409, el identificador normalizado, sin espacios en los extremos y en mayúsculas. En el texto del formato, `AND-104` es fijo.
+- **Horario del formulario:** vacío muestra "Es obligatorio"; a medio llenar, por ejemplo con fecha y sin hora, "Indica una fecha y hora válidas" (PO, 31/12/2026).
+- GV-36 da el ejemplo de los aeródromos. Los de aerolínea y modelo quedaron aceptados en la aprobación del 30/12/2026, que solo pide quitar el punto final.
 - No hay un texto aprobado para un campo no permitido (CP-021).
 
 ## Horarios
