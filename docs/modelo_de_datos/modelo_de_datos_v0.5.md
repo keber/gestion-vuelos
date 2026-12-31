@@ -416,7 +416,7 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 | **400** | Solicitud inválida | Formato, longitud o campo obligatorio; retraso sin motivo o sin nueva salida posterior; llegada anterior a la salida; ruta, prefijo o catálogo no válidos |
 | **401**    | No autenticado     | Credenciales inválidas, token ausente, expirado o revocado                                        |
 | **403**    | Sin permiso        | Rol consulta intenta crear o modificar un vuelo (RN-AER-05)                                       |
-| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó |
+| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó; usuario, correo o registro de catálogo repetido; desactivar un catálogo con vuelos vigentes |
 | **423**    | Cuenta bloqueada   | Acceso durante el bloqueo temporal (incluye Retry-After)                                          |
 
 *Los códigos siguen el [contrato de la API](../../contracts/openapi.yaml).*
