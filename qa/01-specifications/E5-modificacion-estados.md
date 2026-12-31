@@ -7,7 +7,7 @@
 | Historias | [GV-47](https://tpruebaqa.atlassian.net/browse/GV-47) (reglas), [GV-48](https://tpruebaqa.atlassian.net/browse/GV-48) (revisión), [GV-49](https://tpruebaqa.atlassian.net/browse/GV-49) (pantallas), [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (servicio), [GV-51](https://tpruebaqa.atlassian.net/browse/GV-51) y [GV-52](https://tpruebaqa.atlassian.net/browse/GV-52) (pruebas) |
 | Riesgos | R-07 (horarios, 6), R-09 (historial, 6), R-10 (permisos, 6), R-17 (catálogos y rutas, 6) y R-12 (estados, 4) |
 | Contrato | `PATCH /vuelos/{operation_id}` y `PATCH /vuelos/{operation_id}/estado`, en [`openapi.yaml`](../../contracts/openapi.yaml) |
-| Casos | CP-066 a CP-084 |
+| Casos | CP-066 a CP-084 y CP-107 |
 
 ## Modificar un vuelo
 
@@ -37,13 +37,23 @@ Las transiciones están en el [contrato](../../contracts/openapi.yaml): 9 válid
 | En Horario y Aterrizado | Motivo opcional | Motivo fuera de largo | 400 | Contrato | CP-072, 078 |
 | Horarios sin retraso | | Enviarlos al pasar a otro estado | 400 | Contrato | CP-078 |
 | Cancelación | Conserva el vuelo, sus horarios y su historial. Sigue apareciendo en las consultas | | 200 | RN-AER-07 | CP-079 |
-| Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida. Falta definir qué ocurre con dos ediciones a la vez (GV-50) | 409 | P-03, GV-48 | CP-081 |
 
 **El motivo** se guarda sin espacios en los extremos y su largo se cuenta después de quitarlos (PO, 30/12/2026). Casos: CP-076 y CP-079.
 
 **Toda operación aceptada** genera una confirmación y un solo evento de historial con todos sus cambios (GV-53). **Todo rechazo** deja el vuelo y su historial como estaban (GV-59).
 
 Las notificaciones, la auditoría y el detalle del historial se prueban en E6.
+
+## Cambios simultáneos
+
+Cada modificación o cambio de estado envía la `revision` que se leyó (PO, 31/12/2026, GV-50).
+
+| Situación | Respuesta | Casos |
+| --- | --- | --- |
+| `revision` vigente | 200, y el vuelo vuelve con la revisión siguiente | CP-107 |
+| El vuelo cambió y sigue Programado, En Horario o Retrasado | 409 `flight_changed`, aunque la transición tampoco sea válida | CP-081, 107 |
+| El vuelo cambió y quedó Cancelado o Aterrizado | 409 `terminal_status` | CP-081 |
+| Falta `revision` o no es un entero desde 1 | 400 en `revision` | CP-107 |
 
 ## Permisos
 
@@ -70,7 +80,8 @@ Acciones por estado (GV-65). Caso: CP-082.
 
 ## Datos
 
-- Cada caso crea sus vuelos, de AND-941 a AND-988, y los lleva al estado que necesita. No usa los de la semilla.
+- Cada caso crea sus vuelos, de AND-941 a AND-988, y los lleva al estado que necesita. No usa los de la semilla. CP-107 usa AND-906 y AND-907.
+- Cada cambio lleva la `revision` vigente del vuelo, salvo que el caso pruebe otra. Si falta, la API responde 400 por eso y no por lo que se quiere probar.
 - El mock no aplica transiciones ni validaciones: estos casos solo se ejecutan contra la API.
 
 ## Prioridad

@@ -11,6 +11,9 @@ info:
     - Una operación rechazada no deja cambios de negocio, historial ni confirmación. La auditoría sí la registra cuando corresponde.
 
     Orden de validación: 401, 403, 400 por formato o campos faltantes, 404, 409 y, por último, 400 por reglas que dependen de datos guardados.
+
+    **Cambios simultáneos (GV-50):** cada vuelo trae su `revision`, que aumenta en 1 con cada operación. Toda modificación o cambio de estado envía la `revision` que se leyó. Si ya no es la vigente, responde 409 `flight_changed` y no guarda nada: hay que volver a cargar el vuelo.
+    Orden entre los 409 de un vuelo: `terminal_status`, `flight_changed` e `invalid_transition`.
 servers:
   - url: http://127.0.0.1:3000/api
     description: Local
@@ -524,6 +527,7 @@ paths:
                         departure_utc: "2026-12-28T13:00:00Z"
                         arrival_utc: "2026-12-28T14:00:00Z"
                         status: Programado
+                        revision: 1
                         updated_at_utc: "2026-12-24T15:00:00Z"
                 sinResultados:
                   summary: Sin coincidencias
@@ -630,7 +634,7 @@ paths:
       operationId: modificarVuelo
       summary: Modificar horarios o modelo de aeronave
       description: |
-        Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual.
+        Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual. Siempre se envía `revision`, que no cuenta como cambio.
         La salida se puede adelantar, pero no postergar: una salida posterior a la vigente responde 400 y se registra como retraso, con su motivo (GV-50).
         El resto del vuelo no se edita. Para cambiar el estado o registrar un retraso se usa `/vuelos/{operation_id}/estado`.
       requestBody:
@@ -638,7 +642,7 @@ paths:
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CambiosVuelo" }
-            example: { aircraft_type_id: 3 }
+            example: { revision: 1, aircraft_type_id: 3 }
       responses:
         "200":
           description: Vuelo modificado.
@@ -655,6 +659,7 @@ paths:
                   departure_utc: "2026-12-28T13:00:00Z"
                   arrival_utc: "2026-12-28T14:00:00Z"
                   status: Programado
+                  revision: 2
                   updated_at_utc: "2026-12-24T16:00:00Z"
                 confirmation: { code: C-0006, operation_id: AND-104, action: modificacion, created_at_utc: "2026-12-24T16:00:00Z" }
         "400": { $ref: "#/components/responses/DatosInvalidos" }
@@ -662,11 +667,15 @@ paths:
         "403": { $ref: "#/components/responses/SinPermiso" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
         "409":
-          description: El vuelo está Cancelado o Aterrizado.
+          description: El vuelo está Cancelado o Aterrizado, o cambió desde que se leyó.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+              examples:
+                estadoFinal:
+                  value: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+                vueloCambiado:
+                  value: { code: flight_changed, message: El vuelo cambió desde que lo abriste. Vuelve a cargarlo }
 
   /vuelos/{operation_id}/estado:
     parameters:
@@ -698,14 +707,15 @@ paths:
             examples:
               retrasar:
                 value:
+                  revision: 2
                   status: Retrasado
                   reason: Visibilidad reducida en el origen
                   departure_utc: "2026-12-28T13:30:00Z"
                   arrival_utc: "2026-12-28T14:30:00Z"
               cancelar:
-                value: { status: Cancelado, reason: Mantenimiento preventivo }
+                value: { revision: 2, status: Cancelado, reason: Mantenimiento preventivo }
               enHorario:
-                value: { status: En Horario }
+                value: { revision: 2, status: En Horario }
       responses:
         "200":
           description: Estado actualizado.
@@ -722,6 +732,7 @@ paths:
                   departure_utc: "2026-12-28T13:30:00Z"
                   arrival_utc: "2026-12-28T14:30:00Z"
                   status: Retrasado
+                  revision: 3
                   updated_at_utc: "2026-12-28T12:00:00Z"
                 confirmation: { code: C-0007, operation_id: AND-104, action: retraso, created_at_utc: "2026-12-28T12:00:00Z" }
         "400":
@@ -737,13 +748,15 @@ paths:
         "403": { $ref: "#/components/responses/SinPermiso" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
         "409":
-          description: Transición no permitida o vuelo en estado final.
+          description: Transición no permitida, vuelo en estado final o vuelo que cambió desde que se leyó.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               examples:
                 transicion:
                   value: { code: invalid_transition, message: Un vuelo Programado no puede pasar a Aterrizado }
+                vueloCambiado:
+                  value: { code: flight_changed, message: El vuelo cambió desde que lo abriste. Vuelve a cargarlo }
                 estadoFinal:
                   value: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
 
@@ -965,6 +978,7 @@ components:
             - duplicate_value
             - invalid_transition
             - terminal_status
+            - flight_changed
             - catalog_in_use
             - payload_too_large
             - unsupported_media_type
@@ -1100,19 +1114,26 @@ components:
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: Opcional (P-11). }
+    Revision:
+      type: integer
+      minimum: 1
+      description: Número de la última operación del vuelo. Vale 1 al crearlo y aumenta en 1 con cada cambio.
     CambiosVuelo:
       type: object
       additionalProperties: false
-      minProperties: 1
+      required: [revision]
+      minProperties: 2
       properties:
+        revision: { $ref: "#/components/schemas/Revision" }
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: "`null` quita el modelo asignado." }
     CambioEstado:
       type: object
       additionalProperties: false
-      required: [status]
+      required: [revision, status]
       properties:
+        revision: { $ref: "#/components/schemas/Revision" }
         status: { $ref: "#/components/schemas/Estado" }
         reason: { $ref: "#/components/schemas/Motivo" }
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
@@ -1126,7 +1147,7 @@ components:
         timezone: { $ref: "#/components/schemas/ZonaHoraria" }
     Vuelo:
       type: object
-      required: [operation_id, airline, origin, destination, aircraft_type, departure_utc, arrival_utc, status, updated_at_utc]
+      required: [operation_id, airline, origin, destination, aircraft_type, departure_utc, arrival_utc, status, revision, updated_at_utc]
       properties:
         operation_id: { $ref: "#/components/schemas/OperationId" }
         airline:
@@ -1148,6 +1169,7 @@ components:
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         status: { $ref: "#/components/schemas/Estado" }
+        revision: { $ref: "#/components/schemas/Revision" }
         updated_at_utc: { $ref: "#/components/schemas/FechaUtc" }
     ResultadoVuelos:
       type: object

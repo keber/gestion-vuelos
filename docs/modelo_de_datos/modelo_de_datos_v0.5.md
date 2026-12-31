@@ -501,7 +501,7 @@ stateDiagram-v2
 | **Disparador de bloqueo terminal** | Rechaza el cambio de estado, horario, aeronave, aerolínea o ruta si el estado actual es terminal (la API lo traduce a 409). |
 | **Disparador de transición**       | Rechaza un cambio de estado que no figure en flight_status_transitions (409).                                                         |
 | **Disparadores de retraso** | Rechazan el paso a Retrasado sin motivo o sin una salida posterior a la vigente (400). Un segundo retraso sin motivo se guarda como una modificación: debe rechazarlo la API. |
-| **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. |
+| **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. La API la compara con la que envió el cliente y, si no coincide, responde 409 (GV-50). |
 | **flight_history.reason** | El disparador de historial copia `status_reason` en cada fila de la operación y luego lo deja en nulo. |
 
 SQLite no devuelve códigos HTTP: los disparadores abortan con un mensaje y la capa de API lo traduce a 400 o 409. El detalle está en schema.sql.
@@ -512,9 +512,11 @@ La API aplica cada operación en una transacción. El cambio va en un solo `UPDA
 UPDATE flights
    SET status = 'Retrasado', status_reason = 'Visibilidad reducida en el origen',
        departure_utc = '2026-12-28T13:30:00Z', arrival_utc = '2026-12-28T14:30:00Z',
-       revision = revision + 1, updated_by = 1, updated_at_utc = '2026-12-28T12:00:00Z'
- WHERE operation_id = 'AND-104';
+       revision = 3, updated_by = 1, updated_at_utc = '2026-12-28T12:00:00Z'
+ WHERE operation_id = 'AND-104' AND revision = 2;
 ```
+
+El 2 es la revisión que envió el cliente. Si la sentencia no cambia ninguna fila, otra operación modificó antes el vuelo: la API responde 409 `flight_changed`. No se debe usar `revision = revision + 1`, porque sobrescribiría ese cambio.
 
 Un segundo retraso usa la misma sentencia. Una modificación simple no envía `status_reason`. La base no exige que `updated_at_utc` sea distinta de la anterior, porque dos operaciones pueden ocurrir en el mismo segundo; las separa la revisión.
 
