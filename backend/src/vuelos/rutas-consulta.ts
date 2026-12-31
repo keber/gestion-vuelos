@@ -40,8 +40,8 @@ export function registrarRutasConsulta(
     opciones,
     async (peticion, respuesta) => {
       respuesta.header("cache-control", "no-store");
-      const operationId = peticion.params.operation_id.trim().toUpperCase();
-      if (!/^[A-Z]{3}-[0-9]{3}$/.test(operationId)) {
+      const operationId = peticion.params.operation_id.trim();
+      if (!/^[A-Za-z]{3}-[0-9]{3}$/.test(operationId)) {
         return respuesta.code(400).send({
           code: "validation_error",
           message: "Hay campos con errores",
@@ -53,7 +53,7 @@ export function registrarRutasConsulta(
           ],
         });
       }
-      const vuelo = buscarVuelo(db, operationId);
+      const vuelo = buscarVuelo(db, operationId.toUpperCase());
       if (!vuelo) {
         return respuesta.code(404).send({ code: "not_found", message: "Recurso no encontrado" });
       }

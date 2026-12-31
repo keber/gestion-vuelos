@@ -38,7 +38,7 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
 | R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla ya sigue el catálogo y CI comprueba que coincida con el mock. El frontend todavía usa aerolíneas de ejemplo | 2 | 2 | 4 Medio |
 | R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | La base ya bloquea las 11 transiciones prohibidas y todo cambio en un estado final. Falta que la API responda 409 | 2 | 2 | 4 Medio |
-| R-19 | Producto | La consulta omite vuelos o muestra otros que no corresponden (RF-AER-03, RF-AER-04) | La pantalla no filtra por aerolínea ni permite quitar la fecha, y `GET /vuelos` no está implementado | 2 | 2 | 4 Medio |
+| R-19 | Producto | La consulta omite vuelos o muestra otros que no corresponden (RF-AER-03, RF-AER-04) | La pantalla no filtra por aerolínea ni permite quitar la fecha. `GET /vuelos` ya funciona (GV-44), pero falta ejecutar los casos de QA | 2 | 2 | 4 Medio |
 | R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
 | R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
 | R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |

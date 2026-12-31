@@ -14,6 +14,16 @@ import { rangoDelDia, type FiltrosVuelos } from "../src/vuelos/filtros.ts";
 import { registrarRutasConsulta } from "../src/vuelos/rutas-consulta.ts";
 
 const SIN_SESION = { code: "unauthenticated", message: "Inicia sesión para continuar" };
+const ID_INVALIDO = {
+  code: "validation_error",
+  message: "Hay campos con errores",
+  errors: [
+    {
+      field: "operation_id",
+      message: "Debe tener tres letras, guion y tres dígitos, como AND-104",
+    },
+  ],
+};
 const SEMILLA = ["AND-101", "PSU-204", "CEX-308", "ACW-412", "AND-109", "PSU-215", "CEX-319"];
 const LISTA_ESTADOS = "Debe ser Programado, En Horario, Retrasado, Cancelado o Aterrizado";
 
@@ -141,6 +151,18 @@ test("sin coincidencias responde 200 con el mensaje acordado (CP-056)", async (t
   }
 });
 
+test("los vuelos de una aerolínea inactiva se pueden consultar", async (t) => {
+  const { app, db } = preparar(t);
+  db.exec("INSERT INTO airlines (code, name) VALUES ('XAA', 'Aerolínea de prueba')");
+  agregarVuelo(db, "XAA-100", "2027-01-10T12:00:00Z");
+  // Solo se puede desactivar si no tiene vuelos vigentes.
+  db.exec(`UPDATE flights SET status = 'Cancelado', status_reason = 'Prueba de consulta',
+             revision = revision + 1 WHERE operation_id = 'XAA-100';
+           UPDATE airlines SET active = 0 WHERE code = 'XAA'`);
+  assert.deepEqual(await identificadores(app, { airline: "XAA" }), ["XAA-100"]);
+  assert.deepEqual(await identificadores(app), [...SEMILLA, "XAA-100"]);
+});
+
 test("cuenta el total y los vuelos por estado (CP-064)", async (t) => {
   const { app } = preparar(t);
   const casos: [Record<string, string>, number[]][] = [
@@ -248,6 +270,9 @@ test("la fecha es el día de Chile, también en los cambios de hora (CP-060)", a
   for (const date of ["0000-01-01", "0001-01-01", "9999-12-31"]) {
     assert.deepEqual(await identificadores(app, { date }), [], date);
   }
+  // El límite final del último día cae en el año 10000, que no cabe en el formato de la base.
+  agregarVuelo(db, "AND-999", "9999-12-31T23:30:00Z");
+  assert.deepEqual(await identificadores(app, { date: "9999-12-31" }), ["AND-999"]);
 });
 
 test("a igual salida ordena por identificador (CP-061)", async (t) => {
@@ -277,18 +302,12 @@ test("devuelve un vuelo por su identificador normalizado", async (t) => {
   assert.equal(falta.statusCode, 404);
   assert.deepEqual(falta.json(), { code: "not_found", message: "Recurso no encontrado" });
 
-  const invalido = await pedir(app, "/api/vuelos/AND104");
-  assert.equal(invalido.statusCode, 400);
-  assert.deepEqual(invalido.json(), {
-    code: "validation_error",
-    message: "Hay campos con errores",
-    errors: [
-      {
-        field: "operation_id",
-        message: "Debe tener tres letras, guion y tres dígitos, como AND-104",
-      },
-    ],
-  });
+  // "ſ" se convierte en "S" al pasar a mayúsculas, pero el contrato solo admite letras de la A a la Z.
+  for (const id of ["AND104", "p%C5%BFu-204"]) {
+    const invalido = await pedir(app, `/api/vuelos/${id}`);
+    assert.equal(invalido.statusCode, 400, id);
+    assert.deepEqual(invalido.json(), ID_INVALIDO);
+  }
 });
 
 test("sin sesión responde 401, antes de validar los datos", async (t) => {
@@ -311,7 +330,8 @@ test("la aplicación exige una sesión real y admite ambos roles", async (t) => 
   // La base la cierra preparar(); esta aplicación no la usa al cerrarse.
   t.after(() => app.close());
 
-  for (const url of ["/api/vuelos", "/api/vuelos?date=ayer", "/api/vuelos/AND-101"]) {
+  const idLargo = `/api/vuelos/${"A".repeat(5000)}`;
+  for (const url of ["/api/vuelos", "/api/vuelos?date=ayer", "/api/vuelos/AND-101", idLargo]) {
     for (const headers of [{}, { authorization: `Bearer ${"a".repeat(64)}` }]) {
       const respuesta = await app.inject({ url, headers });
       assert.equal(respuesta.statusCode, 401, url);
@@ -334,6 +354,24 @@ test("la aplicación exige una sesión real y admite ambos roles", async (t) => 
     assert.equal(lista.json().total, SEMILLA.length);
     const detalle = await app.inject({ url: "/api/vuelos/AND-101", headers });
     assert.equal(detalle.json().operation_id, "AND-101");
+    const largo = await app.inject({ url: idLargo, headers });
+    assert.equal(largo.statusCode, 400);
+    assert.deepEqual(largo.json(), ID_INVALIDO);
+  }
+});
+
+test("una dirección mal codificada responde con el formato de error del contrato", async (t) => {
+  const { db } = preparar(t);
+  const app = await crearApp({ entorno: "local", version: "abc", carpetaWeb: undefined }, db);
+  t.after(() => app.close());
+  for (const url of ["/api/vuelos/%ZZ", "/api/health%ZZ"]) {
+    const respuesta = await app.inject(url);
+    assert.equal(respuesta.statusCode, 400, url);
+    assert.equal(respuesta.headers["cache-control"], "no-store");
+    assert.deepEqual(respuesta.json(), {
+      code: "validation_error",
+      message: "La solicitud no es válida.",
+    });
   }
 });
 

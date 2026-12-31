@@ -95,7 +95,11 @@ const DIA_CHILE = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-const aTextoUtc = (ms: number) => new Date(ms).toISOString().slice(0, 19) + "Z";
+const FIN_9999 = Date.UTC(10_000, 0, 1);
+
+/** Las fechas se comparan como texto, así que el año 10000 se expresa como el final de 9999. */
+const aTextoUtc = (ms: number) =>
+  ms < FIN_9999 ? new Date(ms).toISOString().slice(0, 19) + "Z" : "9999-12-31T24:00:00Z";
 
 /**
  * Intervalo UTC [desde, hasta) de un día de `America/Santiago`. Se calcula cada extremo por

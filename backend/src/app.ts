@@ -15,7 +15,19 @@ export async function crearApp(
   db: DatabaseSync,
   { logger = false } = {},
 ): Promise<FastifyInstance> {
-  const app = Fastify({ logger });
+  const app = Fastify({
+    logger,
+    // Un identificador largo llega a su ruta, que revisa la sesión y luego el formato.
+    // Sin esto, Fastify responde 414 desde los 101 caracteres; Node ya limita el largo total.
+    routerOptions: { maxParamLength: 16_384 },
+    // Direcciones mal codificadas, como /api/%ZZ: Fastify las rechaza antes de buscar la ruta.
+    frameworkErrors: (_error, _peticion, respuesta) => {
+      respuesta
+        .code(400)
+        .header("cache-control", "no-store")
+        .send({ code: "validation_error", message: "La solicitud no es válida." });
+    },
+  });
 
   // Registrar las rutas de autenticación y creación de usuarios.
   registrarRutasAuth(app, db);
