@@ -105,6 +105,11 @@ La contraseña se verifica exactamente como fue ingresada.
   durante 15 minutos.
 - El quinto intento fallido devuelve HTTP 423.
 - Los intentos durante el bloqueo no extienden su duración.
+- Cada dirección IP puede hacer 20 intentos de ingreso por minuto
+  en producción y 100 en los demás entornos. Al superarlos, la API
+  responde 429 sin revisar las credenciales ni registrar el intento.
+- La IP se obtiene de `X-Forwarded-For` solo si la conexión viene de
+  un proxy de la red privada.
 - Una autenticación exitosa reinicia el contador de intentos.
 - Las sesiones vencen después de 30 minutos de inactividad
   o al alcanzar una duración máxima de 8 horas.
@@ -235,6 +240,7 @@ Se incorporaron las siguientes correcciones:
 | 413    | `payload_too_large`      | Solicitud demasiado grande.         |
 | 415    | `unsupported_media_type` | Tipo de contenido no admitido.      |
 | 423    | `account_locked`         | Cuenta bloqueada temporalmente.     |
+| 429    | `too_many_requests`      | Demasiados intentos de ingreso.     |
 | 500    | `internal_error`         | Error interno inesperado.           |
 
 Los códigos `payload_too_large` y `unsupported_media_type`
@@ -253,7 +259,7 @@ Ejemplo:
 }
 ```
 
-Las respuestas de bloqueo generadas por el servicio incluyen
+Las respuestas 423 y 429 incluyen
 el encabezado `Retry-After`, expresado en segundos.
 
 #### Mensajes aprobados por el Product Owner

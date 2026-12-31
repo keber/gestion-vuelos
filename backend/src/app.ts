@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
+import limiteSolicitudes from "@fastify/rate-limit";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 
@@ -18,6 +19,9 @@ export async function crearApp(
 ): Promise<FastifyInstance> {
   const app = Fastify({
     logger,
+    // La IP de la persona llega en X-Forwarded-For. Solo se cree a los proxies de la red privada
+    // (nginx): sin esto, todas las solicitudes parecerían venir de la misma IP.
+    trustProxy: ["loopback", "linklocal", "uniquelocal"],
     // Un identificador largo llega a su ruta, que revisa la sesión y luego el formato.
     // Sin esto, Fastify responde 414 desde los 101 caracteres; Node ya limita el largo total.
     routerOptions: { maxParamLength: 16_384 },
@@ -32,7 +36,8 @@ export async function crearApp(
   });
 
   // Registrar las rutas de autenticación y creación de usuarios.
-  registrarRutasAuth(app, db);
+  await app.register(limiteSolicitudes, { global: false });
+  registrarRutasAuth(app, db, config.entorno);
 
   // Consultar vuelos: ambos roles, con sesión.
   registrarRutasConsulta(app, db, exigirAutenticacion(db));
