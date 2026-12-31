@@ -23,6 +23,7 @@ import {
 } from "@/features/catalogos/catalogos";
 import { useSim } from "@/app/store";
 import { useSesion } from "@/features/acceso/sesion";
+import { NuevoUsuario } from "@/features/usuarios/NuevoUsuario";
 
 export function Administracion() {
   const sim = useSim();
@@ -41,10 +42,11 @@ export function Administracion() {
       </p>
 
       <Tabs defaultValue="aeronaves" className="mt-5">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="aeronaves">Aeronaves</TabsTrigger>
           <TabsTrigger value="aerolineas">Aerolíneas</TabsTrigger>
           <TabsTrigger value="aerodromos">Aeródromos</TabsTrigger>
+          <TabsTrigger value="usuarios">Usuarios</TabsTrigger>
           <TabsTrigger value="evidencias">Evidencias</TabsTrigger>
         </TabsList>
 
@@ -168,6 +170,10 @@ export function Administracion() {
               </TableBody>
             </Table>
           </div>
+        </TabsContent>
+
+        <TabsContent value="usuarios">
+          <NuevoUsuario />
         </TabsContent>
 
         <TabsContent value="evidencias">

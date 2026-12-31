@@ -46,7 +46,10 @@ export interface Sesion {
   abrirSesion: (respuesta: RespuestaLogin) => void;
   /** Borra el token de inmediato y pide a la API que lo revoque, sin esperar su respuesta. */
   cerrarSesion: () => void;
-  /** Vuelve a consultar la API cuando la fase es `sin-comprobar`. */
+  /**
+   * Vuelve a comprobar la sesión con la API. Úsalo en la fase `sin-comprobar` o si una petición
+   * responde 401: si el token ya no sirve, lleva al ingreso con un aviso.
+   */
   reintentar: () => void;
   /** Registra actividad del usuario. */
   tocar: () => void;

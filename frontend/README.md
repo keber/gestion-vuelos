@@ -2,7 +2,7 @@
 
 Interfaz web del simulador de gestión de vuelos. Parte de la maqueta hecha en Lovable, adaptada a una aplicación React con Vite que no depende de esa plataforma.
 
-La conexión con la [API](../backend/README.md) está en curso: el ingreso y la sesión ya la usan, pero los vuelos y los catálogos todavía son datos ficticios que viven en memoria y se reinician al recargar la página.
+La conexión con la [API](../backend/README.md) está en curso: el ingreso, la sesión y la creación de usuarios ya la usan, pero los vuelos y los catálogos todavía son datos ficticios que viven en memoria y se reinician al recargar la página.
 
 ## Uso
 
@@ -63,6 +63,8 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 - El token y su vencimiento se guardan en `sessionStorage`, solo desde `src/lib/sesion-guardada.ts`. Si el navegador bloquea ese almacenamiento, quedan en memoria y la sesión se pierde al recargar. El rol no se guarda: lo informa la API.
 - Al recargar con un token guardado se consulta `GET /auth/sesion` antes de mostrar cualquier pantalla. Con 401 se borra el token y se vuelve al ingreso.
 - Si esa consulta falla por la red o por un error del servidor, el token se conserva y se ofrece reintentar o ir al ingreso. No se muestran datos, porque no se sabe si la sesión sigue vigente.
+- Si otra petición responde 401, llama a `reintentar()` de `useSesion()`: vuelve a comprobar la sesión y, si ya no sirve, lleva al ingreso con un aviso.
+- `erroresDeFormulario()` de `src/lib/errores.ts` reparte los errores de la API entre los campos de un formulario.
 - `useSesion()` entrega el usuario, el rol y `abrirSesion(respuesta)`, que recibe la respuesta de `POST /auth/login`.
 
 ## Estructura
@@ -70,6 +72,7 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 | Ruta                      | Contenido                                                           |
 | ------------------------- | ------------------------------------------------------------------- |
 | `src/features/acceso/`    | Inicio de sesión y sesión (`sesion.tsx`)                            |
+| `src/features/usuarios/`  | Creación de usuarios, dentro de Administración                      |
 | `src/features/vuelos/`    | Tablero, detalle, formularios, reglas de estado y vuelos de ejemplo |
 | `src/features/catalogos/` | Administración, aeródromos, aerolíneas, aeronaves y reglas de ruta  |
 | `src/app/`                | Marco de navegación y estado en memoria (`store.tsx`)               |
