@@ -128,3 +128,36 @@ jobs:
           done
           echo "::error::https://$DOMINIO/api/health no responde con la versión $GITHUB_SHA"
           exit 1
+
+  # Solo corre si producción ya responde con este commit. Ver docs/despliegue.md#releases
+  release:
+    name: Publish release
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La versión y las notas salen del historial y los tags.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROXIMA_VERSION: ${{ vars.PROXIMA_VERSION }}
+        run: |
+          version=$(sh scripts/version-siguiente.sh)
+          if [[ -z "$version" ]]; then
+            echo "Este código ya tiene release."
+            exit 0
+          fi
+          npx --yes git-cliff@2.14.2 --unreleased --strip header --tag "$version" --output "$RUNNER_TEMP/notas.md"
+          npx --yes git-cliff@2.14.2 --tag "$version" --output "$RUNNER_TEMP/CHANGELOG.md"
+          gh release create "$version" --target "$GITHUB_SHA" --title "$version" \
+            --notes-file "$RUNNER_TEMP/notas.md" "$RUNNER_TEMP/CHANGELOG.md"

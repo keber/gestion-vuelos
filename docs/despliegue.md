@@ -24,9 +24,27 @@ Un cambio de `schema.sql` debe aumentar `PRAGMA user_version` y `VERSION_ESQUEMA
 
 Las contraseñas de `seed.sql` son públicas. Producción exige `ADMIN_PASSWORD` para reemplazar la de `admin.qa`; los usuarios de consulta conservan la suya. En dev y qa es opcional.
 
+## Releases
+
+Cuando producción responde con el commit nuevo, `deploy.yml` crea en GitHub el tag y el release de ese commit. Las notas listan las funcionalidades y correcciones de la versión, y el archivo adjunto `CHANGELOG.md` reúne las de todas las versiones. Si el despliegue falla, no hay release; repetir uno ya publicado no crea otro.
+
+El número sale de los tipos de los commits incluidos desde el release anterior. El primero es `v0.1.0`.
+
+| Cambios | Sube | Ejemplo |
+| --- | --- | --- |
+| Incompatibles (`feat!:`) | Mayor; menor mientras sea `0.x` | `v1.4.2` → `v2.0.0` |
+| Al menos un `feat` | Menor | `v0.1.0` → `v0.2.0` |
+| Cualquier otro | Parche | `v0.2.0` → `v0.2.1` |
+
+- **Fijar el número**, por ejemplo para pasar a `v1.0.0`: antes de desplegar, crea la variable de repositorio `PROXIMA_VERSION` con ese valor. Se ignora si no es mayor que la última versión, así que no hace falta borrarla después.
+- **Integra las promociones con *merge commit*.** Con *squash* se pierden los commits que determinan la versión y las notas.
+- **Si falla solo el job `Publish release`**, producción ya quedó actualizada: corrige la causa y usa **Re-run failed jobs**.
+
 ## Volver a una versión anterior
 
 En `/opt/gestion-vuelos/<entorno>/.env`, cambia `IMAGE_TAG` por `sha-<commit completo>` y ejecuta `sudo gestion-vuelos desplegar <entorno>`. Mientras siga fijada, los despliegues nuevos fallarán en la comprobación final; para reanudarlos, vuelve a poner el nombre del entorno.
+
+Esto no crea ni borra releases: el último release puede no ser la versión que está corriendo. La versión activa es la que informa `/api/health`.
 
 ## Preparación inicial
 
