@@ -20,6 +20,7 @@ import {
   type Vuelo,
 } from "@/features/vuelos/vuelo";
 import { VueloDialogo } from "@/features/vuelos/VueloDialogo";
+import { ErrorApi } from "@/lib/api";
 import { useCarga } from "@/lib/useCarga";
 
 export function DetalleVuelo({ id }: { id: string }) {
@@ -42,6 +43,20 @@ export function DetalleVuelo({ id }: { id: string }) {
       </Link>
       {vuelo ? (
         <Ficha vuelo={vuelo} />
+      ) : error instanceof ErrorApi && (error.estado === 404 || error.estado === 400) ? (
+        <div className="py-16 text-center">
+          <div role="alert">
+            <h1 className="text-xl font-semibold break-words">No encontramos el vuelo {id}</h1>
+            {error.errors.map(({ field, message }) => (
+              <p key={field} className="mt-2 text-sm text-muted-foreground">
+                {field === "operation_id" ? "Identificador" : field}: {message}
+              </p>
+            ))}
+          </div>
+          <Button asChild className="mt-6">
+            <Link to="/vuelos">Volver al panel de vuelos</Link>
+          </Button>
+        </div>
       ) : error ? (
         <ErrorCarga titulo="No pudimos cargar el vuelo" error={error} alReintentar={reintentar} />
       ) : (
