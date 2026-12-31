@@ -956,7 +956,7 @@ components:
             message: El código ya está registrado
             errors: [{ field: code, message: Ya está registrado }]
     CatalogoEnUso:
-      description: Tiene vuelos vigentes y no se puede desactivar, o el nombre o modelo ya existe en otro registro.
+      description: Tiene vuelos vigentes y no se puede desactivar, o el nombre o modelo ya existe en otro registro. Si ocurren ambas cosas, puede informar cualquiera de las dos.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }

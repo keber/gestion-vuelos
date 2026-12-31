@@ -38,6 +38,8 @@ Son los datos de la semilla (GV-29). SCF9 y Antonov An-2 están inactivos a prop
 
 No se borran registros: los que ya no se usan se desactivan.
 
+Si una edición falla a la vez por vuelos vigentes y por un nombre repetido, la API puede responder cualquiera de los dos 409 (PO, 31/12/2026). Ningún caso combina ambos.
+
 Los cambios en catálogos no se auditan en el MVP (PO, 30/12/2026); queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93). Los intentos de Consulta sí se auditan (CP-093).
 
 ## Permisos
@@ -59,5 +61,5 @@ Casos: CP-033 y CP-038 en la API, y CP-105 en la aplicación.
 ## Situación al 30 de diciembre de 2026
 
 - **API:** ninguna ruta de catálogos existe (GV-32). Todos los casos quedan en `PENDING-CODE`.
-- **Base de datos:** ya exige el formato, los valores únicos y que no se desactive un registro con vuelos vigentes. No comprueba que la zona horaria exista ni que el nombre de un aeródromo o de una aerolínea sea único: ambos dependen de la API. Además, rechaza `UTC` como zona: hay que cambiar el esquema para cumplir la decisión del 31/12/2026.
+- **Base de datos:** ya exige el formato, los valores únicos y que no se desactive un registro con vuelos vigentes. No comprueba que la zona horaria exista ni que el nombre de un aeródromo o de una aerolínea sea único: ambos dependen de la API. Además, rechaza `UTC` como zona: hay que cambiar el esquema para cumplir la decisión del 31/12/2026 ([GV-97](https://tpruebaqa.atlassian.net/browse/GV-97)).
 - **Pantalla (GV-31):** es la de la maqueta. Usa otros catálogos, solo activa y desactiva aerolíneas y aeronaves, no permite crear ni editar, y no hay vista para Consulta.
