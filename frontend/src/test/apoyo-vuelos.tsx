@@ -74,9 +74,19 @@ type Responder = (url: URL) => Response | Promise<Response>;
 /** Abre una ruta con sesión iniciada. `vuelos` responde todas las peticiones de `/vuelos`. */
 export function abrirConSesion(
   ruta: string,
-  { rol = "Consulta", vuelos }: { rol?: Rol; vuelos: Responder },
+  {
+    rol = "Consulta",
+    vuelos,
+    catalogosFallidos = 0,
+  }: {
+    rol?: Rol;
+    vuelos: Responder;
+    /** Cantidad de peticiones de catálogos que fallan antes de responder bien. */
+    catalogosFallidos?: number;
+  },
 ) {
   const pedidos: string[] = [];
+  let porFallar = catalogosFallidos;
   vi.stubGlobal("fetch", async (entrada: string) => {
     const url = new URL(entrada, "http://prueba");
     const camino = url.pathname.replace("/api", "");
@@ -88,6 +98,8 @@ export function abrirConSesion(
         email: "persona.qa@simulador.test",
         role: rol === "Administrador" ? "administrador" : "consulta",
       });
+    if (!camino.startsWith("/vuelos") && porFallar-- > 0)
+      return json({ code: "internal_error", message: "Error interno" }, 500);
     if (camino === "/aerodromos") return json({ items: AERODROMOS });
     if (camino === "/aerolineas") return json({ items: AEROLINEAS });
     if (camino === "/modelos-aeronave")
