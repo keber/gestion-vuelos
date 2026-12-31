@@ -24,4 +24,4 @@ export const obtenerSesion = (senal?: AbortSignal) =>
 
 /** Recibe el token porque la sesión guardada se borra sin esperar esta respuesta. */
 export const revocarSesion = (token: string) =>
-  pedir<{ message: string }>("/auth/logout", { metodo: "POST", token });
+  pedir<{ message: string }>("/auth/logout", { metodo: "POST", token, keepalive: true });

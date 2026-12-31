@@ -62,7 +62,7 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 
 - Toda petición usa `pedir()` de `src/lib/api.ts`, que agrega el token. ESLint rechaza `fetch` en el resto de `src/`.
 - Si la API responde con un error, `pedir()` lanza `ErrorApi` (estado, `code`, `message`, `errors` y segundos de `Retry-After`). Si falla la red o la respuesta no tiene el formato de la API, lanza `ErrorConexion`.
-- El token y su vencimiento se guardan en `sessionStorage`, solo desde `src/lib/sesion-guardada.ts`. El rol no se guarda: lo informa la API.
+- El token y su vencimiento se guardan en `sessionStorage`, solo desde `src/lib/sesion-guardada.ts`. Si el navegador bloquea ese almacenamiento, quedan en memoria y la sesión se pierde al recargar. El rol no se guarda: lo informa la API.
 - Al recargar con un token guardado se consulta `GET /auth/sesion` antes de mostrar cualquier pantalla. Con 401 se borra el token y se vuelve al ingreso.
 - Si esa consulta falla por la red o por un error del servidor, el token se conserva y se ofrece reintentar o ir al ingreso. No se muestran datos, porque no se sabe si la sesión sigue vigente.
 - `useSesion()` entrega el usuario, el rol y `abrirSesion(respuesta)`, que recibe la respuesta de `POST /auth/login`. El formulario de ingreso todavía usa los usuarios de demostración, sin token: esa sesión se pierde al recargar.

@@ -16,8 +16,8 @@ import {
   revocarSesion,
   type Usuario,
 } from "@/features/acceso/autenticacion";
-import { ErrorApi } from "@/lib/api";
-import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
+import { ErrorApi, ErrorConexion } from "@/lib/api";
+import { borrarSesion, esSesionValida, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
 
 const AVISO_VENCIDA =
   "La sesión se cerró por inactividad o por superar el máximo de 8 horas. Inicia sesión de nuevo.";
@@ -39,7 +39,10 @@ export interface Sesion {
   rol: Rol | null;
   /** Motivo del último cierre automático, para mostrarlo en el ingreso. */
   avisoSesion: string | null;
-  /** Abre la sesión con la respuesta de `POST /auth/login`. */
+  /**
+   * Abre la sesión con la respuesta de `POST /auth/login`. Si trae un token o un vencimiento
+   * inválido, lanza `ErrorConexion` y no abre nada.
+   */
   abrirSesion: (respuesta: RespuestaLogin) => void;
   /** Borra el token de inmediato y pide a la API que lo revoque, sin esperar su respuesta. */
   cerrarSesion: () => void;
@@ -90,12 +93,10 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     setEstado({ fase: "abierta", usuario, simulada });
   }, []);
 
+  /** Cierra solo en esta pestaña. */
   const cerrar = useCallback((aviso: string | null) => {
-    const guardada = leerSesion();
     borrarSesion();
     setEstado({ fase: "cerrada", aviso });
-    // Si la API no responde, el token ya no está aquí y vence por su cuenta en el servidor.
-    if (guardada) revocarSesion(guardada.token).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -110,8 +111,9 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       (error: unknown) => {
         if (control.signal.aborted) return;
         if (error instanceof ErrorApi && error.estado === 401) {
-          borrarSesion();
-          setEstado({ fase: "cerrada", aviso: AVISO_NO_VALIDA });
+          // Si el token guardado cambió mientras tanto, el 401 no habla de él: se comprueba el nuevo.
+          if (leerSesion()?.token === guardada.token) cerrar(AVISO_NO_VALIDA);
+          else setEstado({ fase: "comprobando" });
         } else {
           // Sin red o con la API caída no se sabe si el token sirve: no se borra ni se deja entrar.
           setEstado({ fase: "sin-comprobar" });
@@ -119,11 +121,12 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       },
     );
     return () => control.abort();
-  }, [estado.fase, abrir]);
+  }, [estado, abrir, cerrar]);
 
   useEffect(() => {
     if (estado.fase !== "abierta") return;
     const id = setInterval(() => {
+      // No se revoca el token: una pestaña duplicada puede estar usándolo.
       if (sesionVencida(inicio.current, actividad.current, Date.now())) cerrar(AVISO_VENCIDA);
     }, 20_000);
     return () => clearInterval(id);
@@ -137,10 +140,17 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       rol: usuario && (usuario.role === "administrador" ? "Administrador" : "Consulta"),
       avisoSesion: estado.fase === "cerrada" ? estado.aviso : null,
       abrirSesion: (respuesta) => {
+        if (!esSesionValida(respuesta)) throw new ErrorConexion("respuesta", 200);
         guardarSesion(respuesta);
-        abrir(respuesta.user, inicioSegun(respuesta.expires_at_utc));
+        // Recién abierta, las 8 horas parten ahora: así no importa si el reloj está desfasado.
+        abrir(respuesta.user, Date.now());
       },
-      cerrarSesion: () => cerrar(null),
+      cerrarSesion: () => {
+        const guardada = leerSesion();
+        cerrar(null);
+        // Si la API no responde, el token ya no está aquí y vence por su cuenta en el servidor.
+        if (guardada) revocarSesion(guardada.token).catch(() => {});
+      },
       reintentar: () => setEstado({ fase: "comprobando" }),
       tocar,
       simulada: estado.fase === "abierta" && estado.simulada,

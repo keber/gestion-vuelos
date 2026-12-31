@@ -2,6 +2,7 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 import { SesionProvider, useSesion } from "@/features/acceso/sesion";
+import { ErrorConexion } from "@/lib/api";
 import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
 import { routeTree } from "@/routeTree.gen";
 
@@ -42,6 +43,7 @@ beforeEach(() => {
   borrarSesion();
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -110,6 +112,20 @@ describe("al recargar", () => {
     expect(leerSesion()).toBeNull();
   });
 
+  test("un 401 no borra un token distinto del que se comprobó", async () => {
+    guardar();
+    fetchSimulado.mockImplementationOnce(async () => {
+      guardarSesion({ token: "otro", expires_at_utc: leerSesion()!.expires_at_utc });
+      return json(401, NO_AUTENTICADO);
+    });
+    fetchSimulado.mockResolvedValueOnce(json(200, USUARIO));
+    abrir();
+    expect(await panel()).toBeInTheDocument();
+    expect(leerSesion()?.token).toBe("otro");
+    const opciones = fetchSimulado.mock.calls[1]![1];
+    expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer otro");
+  });
+
   test("sin token no consulta a la API", async () => {
     abrir();
     expect(await screen.findByLabelText("Usuario")).toBeInTheDocument();
@@ -135,6 +151,8 @@ describe("cierre de sesión", () => {
     expect(url).toBe("/api/auth/logout");
     expect(opciones?.method).toBe("POST");
     expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer abc123");
+    // Sin keepalive, el navegador cancela la petición si se cierra la pestaña.
+    expect(opciones?.keepalive).toBe(true);
   });
 });
 
@@ -156,6 +174,8 @@ describe("vencimiento", () => {
     expect(await screen.findByLabelText("Usuario")).toBeInTheDocument();
     expect(screen.getByText(/se cerró por inactividad/)).toBeInTheDocument();
     expect(leerSesion()).toBeNull();
+    // Una pestaña duplicada comparte el token: revocarlo aquí cerraría la sesión que está en uso.
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
   });
 
   test("tras recargar, el máximo de 8 horas se cuenta con expires_at_utc", async () => {
@@ -169,27 +189,93 @@ describe("vencimiento", () => {
   });
 });
 
-test("abrirSesion guarda el token y su vencimiento, pero no el rol", () => {
-  function Prueba() {
-    const { abrirSesion, usuario, rol } = useSesion();
-    const respuesta = {
-      token: "nuevo",
-      expires_at_utc: "2026-12-28T20:00:00Z",
-      user: { ...USUARIO, role: "administrador" as const },
-    };
-    return (
-      <button onClick={() => abrirSesion(respuesta)}>
-        {usuario?.username ?? "nadie"} {rol}
-      </button>
+describe("abrirSesion", () => {
+  const RESPUESTA = {
+    token: "nuevo",
+    expires_at_utc: "2026-12-28T20:00:00Z",
+    user: { ...USUARIO, role: "administrador" as const },
+  };
+
+  const montar = () => {
+    let sesion!: ReturnType<typeof useSesion>;
+    function Prueba() {
+      sesion = useSesion();
+      return null;
+    }
+    render(
+      <SesionProvider>
+        <Prueba />
+      </SesionProvider>,
     );
-  }
-  render(
-    <SesionProvider>
-      <Prueba />
-    </SesionProvider>,
-  );
-  fireEvent.click(screen.getByRole("button", { name: "nadie" }));
-  expect(screen.getByRole("button")).toHaveTextContent("admin.qa Administrador");
-  expect(leerSesion()).toEqual({ token: "nuevo", expires_at_utc: "2026-12-28T20:00:00Z" });
-  expect(JSON.stringify({ ...sessionStorage })).not.toMatch(/administrador/i);
+    return () => sesion;
+  };
+
+  const bloquearAlmacenamiento = () => {
+    for (const metodo of ["getItem", "setItem", "removeItem"] as const) {
+      vi.spyOn(Storage.prototype, metodo).mockImplementation(() => {
+        throw new DOMException("Bloqueado", "SecurityError");
+      });
+    }
+  };
+
+  test("guarda el token y su vencimiento, pero no el rol", () => {
+    const sesion = montar();
+    act(() => sesion().abrirSesion(RESPUESTA));
+    expect(sesion()).toMatchObject({ fase: "abierta", rol: "Administrador" });
+    expect(sesion().usuario?.username).toBe("admin.qa");
+    expect(leerSesion()).toEqual({ token: "nuevo", expires_at_utc: "2026-12-28T20:00:00Z" });
+    expect(JSON.stringify({ ...sessionStorage })).not.toMatch(/administrador/i);
+  });
+
+  test.each([
+    ["el vencimiento no es una fecha", { expires_at_utc: "mañana" }],
+    ["falta el token", { token: "" }],
+  ])("si %s, falla sin abrir la sesión", (_caso, cambio) => {
+    const sesion = montar();
+    let error: unknown;
+    act(() => {
+      try {
+        sesion().abrirSesion({ ...RESPUESTA, ...cambio });
+      } catch (e) {
+        error = e;
+      }
+    });
+    expect(error).toBeInstanceOf(ErrorConexion);
+    expect(error).toMatchObject({ motivo: "respuesta" });
+    expect(sesion().fase).toBe("cerrada");
+    expect(leerSesion()).toBeNull();
+  });
+
+  test("con el reloj adelantado, no se cierra recién abierta", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const sesion = montar();
+    // El servidor da 8 horas, pero este equipo va 9 horas adelantado.
+    const expires_at_utc = new Date(Date.now() - 60 * MINUTO).toISOString();
+    act(() => sesion().abrirSesion({ ...RESPUESTA, expires_at_utc }));
+    await avanzar(1);
+    expect(sesion().fase).toBe("abierta");
+  });
+
+  test("con el almacenamiento bloqueado, las peticiones llevan el token y se puede cerrar", async () => {
+    bloquearAlmacenamiento();
+    const sesion = montar();
+    act(() => sesion().abrirSesion(RESPUESTA));
+    expect(sesion().fase).toBe("abierta");
+    expect(leerSesion()?.token).toBe("nuevo");
+
+    fetchSimulado.mockResolvedValueOnce(json(200, { message: "Sesión cerrada" }));
+    act(() => sesion().cerrarSesion());
+    expect(sesion().fase).toBe("cerrada");
+    expect(leerSesion()).toBeNull();
+    const opciones = fetchSimulado.mock.calls[0]![1];
+    expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer nuevo");
+  });
+
+  test("con el almacenamiento bloqueado, la sesión simulada también se cierra", () => {
+    bloquearAlmacenamiento();
+    const sesion = montar();
+    act(() => sesion().abrirSimulada("admin.demo", "Administrador"));
+    act(() => sesion().cerrarSesion());
+    expect(sesion().fase).toBe("cerrada");
+  });
 });

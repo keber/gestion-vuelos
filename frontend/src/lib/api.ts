@@ -47,6 +47,8 @@ export interface OpcionesPeticion {
   /** Por defecto, el de la sesión guardada. `null` envía la petición sin token. */
   token?: string | null;
   senal?: AbortSignal;
+  /** Completa el envío aunque se cierre la pestaña. */
+  keepalive?: boolean;
 }
 
 /**
@@ -54,7 +56,13 @@ export interface OpcionesPeticion {
  * Falla con `ErrorApi` o `ErrorConexion`; si se cancela con `senal`, con el error de cancelación.
  */
 export async function pedir<T>(ruta: `/${string}`, opciones: OpcionesPeticion = {}): Promise<T> {
-  const { metodo = "GET", cuerpo, token = leerSesion()?.token ?? null, senal } = opciones;
+  const {
+    metodo = "GET",
+    cuerpo,
+    token = leerSesion()?.token ?? null,
+    senal,
+    keepalive = false,
+  } = opciones;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers["Authorization"] = `Bearer ${token}`;
@@ -65,6 +73,7 @@ export async function pedir<T>(ruta: `/${string}`, opciones: OpcionesPeticion = 
     respuesta = await fetch(URL_BASE + ruta, {
       method: metodo,
       headers,
+      keepalive,
       ...(cuerpo !== undefined && { body: JSON.stringify(cuerpo) }),
       ...(senal && { signal: senal }),
     });
