@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import type { Usuario } from "@/features/acceso/autenticacion";
 import { borrarSesion, guardarSesion, leerSesion } from "@/lib/sesion-guardada";
 import { routeTree } from "@/routeTree.gen";
+import { AND_914, resultado } from "@/test/apoyo-vuelos";
 
 const ADMIN: Usuario = {
   id: 1,
@@ -211,7 +212,14 @@ describe("permisos por rol", () => {
       token: "abc123",
       expires_at_utc: new Date(Date.now() + 8 * 3_600_000).toISOString(),
     });
-    fetchSimulado.mockResolvedValueOnce(json(200, usuario));
+    fetchSimulado.mockImplementation(async (entrada) => {
+      const url = String(entrada);
+      if (url === "/api/auth/sesion") return json(200, usuario);
+      if (url === "/api/auth/logout") return json(200, { message: "Sesión cerrada" });
+      if (url === "/api/vuelos/AND-914") return json(200, AND_914);
+      if (url.startsWith("/api/vuelos")) return json(200, resultado([AND_914]));
+      return json(200, { items: [] });
+    });
     return abrir(ruta);
   };
   const acciones = () =>
@@ -264,7 +272,7 @@ describe("permisos por rol", () => {
     const abrirDetalle = async (usuario: Usuario) => {
       abrirComo(usuario, "/vuelos");
       fireEvent.click(within(await filaProgramada()).getByRole("link"));
-      await screen.findByRole("heading", { name: "Historial de cambios de estado" });
+      await screen.findByRole("heading", { name: "AND-914" });
     };
     await abrirDetalle(ADMIN);
     expect(acciones()).toEqual(
@@ -291,7 +299,6 @@ describe("permisos por rol", () => {
   ])("tras cerrar sesión en %s, Atrás no muestra datos", async (ruta, titulo) => {
     const router = abrirComo(ADMIN, ruta);
     await screen.findByRole("heading", { name: titulo });
-    fetchSimulado.mockResolvedValueOnce(json(200, { message: "Sesión cerrada" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
     await screen.findByLabelText("Usuario");
 

@@ -86,5 +86,5 @@ Su duda sobre el filtro de aeródromo está resuelta en GV-41: busca en origen y
 ## Situación al 31 de diciembre de 2026
 
 - **API:** `GET /vuelos` y el detalle ya existen (GV-44). Todavía no se pueden crear vuelos por API (GV-38), así que las pruebas los agregan en una base local.
-- **Casos:** CP-064 está en `listo` y aprobado en local. Otros 13 tienen su parte de API comprobada, pero siguen en `PENDING-CODE` porque les falta la pantalla. Ver la [ejecución del 31/12/2026](../05-test-execution/2026-12-31-api-local.md).
-- **Pantalla (GV-43, "En Prueba"):** no tiene filtro por aerolínea, abre con los vuelos de hoy, no permite quitar la fecha y solo ofrece SCTB y SCLC como aeródromos. Tampoco muestra la llegada, usa otro texto cuando no hay resultados e ignora sin avisar un filtro inválido en la dirección.
+- **Casos:** CP-064 está en `listo` y aprobado en local. Otros 13 tienen su parte de API comprobada, pero siguen en `PENDING-CODE`: falta ejecutarlos completos con la pantalla nueva y registrar el resultado. Ver la [ejecución del 31/12/2026](../05-test-execution/2026-12-31-api-local.md).
+- **Pantalla (GV-43):** el panel, Llegadas, Salidas y el detalle leen la API y muestran las columnas acordadas. El panel abre sin filtros; Llegadas y Salidas, con SCTB. Se filtra por fecha, aeródromo, aerolínea y estado, y cada filtro se puede vaciar. Los filtros quedan en la dirección y, si uno es inválido, se muestra el error de la API sin resultados.

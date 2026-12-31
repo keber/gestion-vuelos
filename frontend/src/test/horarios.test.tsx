@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 
 import { CampoHorarioUtc, errorDeHorario } from "@/components/CampoHorarioUtc";
-import { horarioUtcYLocal } from "@/lib/fechas";
+import { horaLocal, horarioUtcYLocal } from "@/lib/fechas";
 
 const zonaOriginal = process.env["TZ"];
 afterAll(() => {
@@ -101,6 +101,13 @@ test("sin aeródromo elegido no se muestra la hora local", () => {
   expect(screen.queryByText(/hora local/)).not.toBeInTheDocument();
   expect(entrada()).not.toHaveAttribute("aria-describedby");
   expect(entrada()).not.toHaveAttribute("aria-invalid");
+});
+
+test("con una zona que el navegador no conoce no hay hora local, y el campo sigue disponible", () => {
+  expect(horaLocal("2027-03-15T18:00:00Z", "Luna/Tranquilidad", "SCTB")).toBeNull();
+  render(<Campo inicial="2027-03-15T18:00:00Z" zona="Luna/Tranquilidad" codigo="SCTB" />);
+  expect(entrada()).toHaveValue("2027-03-15T18:00");
+  expect(screen.queryByText(/hora local/)).not.toBeInTheDocument();
 });
 
 test("al vaciar el campo entrega un texto vacío y quita la hora local", () => {

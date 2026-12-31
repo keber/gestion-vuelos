@@ -17,6 +17,9 @@ const USUARIO = {
 const NO_AUTENTICADO = { code: "unauthenticated", message: "Inicia sesión para continuar" };
 
 const fetchSimulado = vi.fn<typeof fetch>();
+/** Peticiones de acceso: las pantallas también consultan vuelos y catálogos. */
+const pedidosDeAcceso = () =>
+  fetchSimulado.mock.calls.filter(([url]) => String(url).startsWith("/api/auth/"));
 const json = (estado: number, cuerpo: unknown) => Response.json(cuerpo, { status: estado });
 
 const guardar = (minutos = 60) =>
@@ -122,7 +125,7 @@ describe("al recargar", () => {
     abrir();
     expect(await panel()).toBeInTheDocument();
     expect(leerSesion()?.token).toBe("otro");
-    const opciones = fetchSimulado.mock.calls[1]![1];
+    const opciones = pedidosDeAcceso()[1]![1];
     expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer otro");
   });
 
@@ -147,7 +150,7 @@ describe("cierre de sesión", () => {
 
     expect(await screen.findByLabelText("Usuario")).toBeInTheDocument();
     expect(leerSesion()).toBeNull();
-    const [url, opciones] = fetchSimulado.mock.calls[1]!;
+    const [url, opciones] = pedidosDeAcceso()[1]!;
     expect(url).toBe("/api/auth/logout");
     expect(opciones?.method).toBe("POST");
     expect(new Headers(opciones?.headers).get("Authorization")).toBe("Bearer abc123");
@@ -175,7 +178,7 @@ describe("vencimiento", () => {
     expect(screen.getByText(/se cerró por inactividad/)).toBeInTheDocument();
     expect(leerSesion()).toBeNull();
     // Una pestaña duplicada comparte el token: revocarlo aquí cerraría la sesión que está en uso.
-    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+    expect(pedidosDeAcceso()).toHaveLength(1);
   });
 
   test("tras recargar, el máximo de 8 horas se cuenta con expires_at_utc", async () => {

@@ -2,7 +2,7 @@
 
 Interfaz web del simulador de gestión de vuelos. Parte de la maqueta hecha en Lovable, adaptada a una aplicación React con Vite que no depende de esa plataforma.
 
-La conexión con la [API](../backend/README.md) está en curso: el ingreso, la sesión y la creación de usuarios ya la usan, pero los vuelos y los catálogos todavía son datos ficticios que viven en memoria y se reinician al recargar la página.
+La conexión con la [API](../backend/README.md) está en curso. El ingreso, la sesión, la creación de usuarios y la consulta de vuelos (panel, Llegadas, Salidas y detalle) ya la usan. Los vuelos todavía no se guardan: sus formularios se abren, pero el botón para guardar está deshabilitado. Administración muestra catálogos de ejemplo, que viven en memoria.
 
 ## Uso
 
@@ -67,18 +67,24 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 - `erroresDeFormulario()` de `src/lib/errores.ts` reparte los errores de la API entre los campos de un formulario.
 - `useSesion()` entrega el usuario, el rol y `abrirSesion(respuesta)`, que recibe la respuesta de `POST /auth/login`.
 
+### Consulta de vuelos y catálogos
+
+- `useCarga(clave, pedirDatos)` entrega datos, error, estado de carga y reintento. Al cambiar la clave cancela la petición anterior, así que solo se muestra la última respuesta.
+- `useAerodromos()`, `useAerolineas()` y `useModelosAeronave()` cargan cada catálogo una vez por sesión, con registros activos e inactivos, y lo comparten entre pantallas. `recargar()` lo actualiza.
+- Los filtros quedan en la dirección con los nombres de la API: `date`, `airport`, `airline` y `status`. No se validan en el navegador: un valor inválido se envía igual y se muestra el error que responde la API.
+
 ## Estructura
 
-| Ruta                      | Contenido                                                           |
-| ------------------------- | ------------------------------------------------------------------- |
-| `src/features/acceso/`    | Inicio de sesión y sesión (`sesion.tsx`)                            |
-| `src/features/usuarios/`  | Creación de usuarios, dentro de Administración                      |
-| `src/features/vuelos/`    | Tablero, detalle, formularios, reglas de estado y vuelos de ejemplo |
-| `src/features/catalogos/` | Administración, aeródromos, aerolíneas, aeronaves y reglas de ruta  |
-| `src/app/`                | Marco de navegación y estado en memoria (`store.tsx`)               |
-| `src/routes/`             | Rutas; solo conectan cada dirección con su pantalla                 |
-| `src/lib/`                | Cliente HTTP, sesión guardada y utilidades                          |
-| `src/components/`         | Componentes compartidos                                             |
+| Ruta                      | Contenido                                                  |
+| ------------------------- | ---------------------------------------------------------- |
+| `src/features/acceso/`    | Inicio de sesión y sesión (`sesion.tsx`)                   |
+| `src/features/usuarios/`  | Creación de usuarios, dentro de Administración             |
+| `src/features/vuelos/`    | Tablero, filtros, detalle, formularios y reglas de estado  |
+| `src/features/catalogos/` | Catálogos de la API, Administración y sus datos de ejemplo |
+| `src/app/`                | Marco de navegación y estado en memoria (`store.tsx`)      |
+| `src/routes/`             | Rutas; solo conectan cada dirección con su pantalla        |
+| `src/lib/`                | Cliente HTTP, sesión guardada y utilidades                 |
+| `src/components/`         | Componentes compartidos                                    |
 
 `src/routeTree.gen.ts` se genera solo: no lo edite a mano.
 
@@ -86,6 +92,6 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 
 Vienen de la maqueta y se resuelven con el backend o requieren una definición del equipo:
 
-- Se pueden crear vuelos con fecha pasada o número repetido, y editar vuelos cancelados o aterrizados.
-- La exportación de evidencias y el tiempo de consulta son simulados.
-- Están pendientes el listado de motivos, la zona horaria y los códigos de los 12 destinos.
+- Crear, editar y cambiar el estado de un vuelo aún no están disponibles, y el detalle no muestra el historial.
+- La exportación de evidencias es simulada.
+- Están pendientes el listado de motivos y los códigos de los 12 destinos de Administración.

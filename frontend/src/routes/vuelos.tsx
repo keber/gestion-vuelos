@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { leerFiltros, Tablero } from "@/features/vuelos/Tablero";
+import { leerFiltros } from "@/features/vuelos/filtros";
+import { Tablero } from "@/features/vuelos/Tablero";
 
 export const Route = createFileRoute("/vuelos")({
   validateSearch: leerFiltros,
@@ -9,13 +10,15 @@ export const Route = createFileRoute("/vuelos")({
 });
 
 function Pagina() {
-  const filtros = Route.useSearch();
+  const filtros = leerFiltros(Route.useSearch());
   const navigate = Route.useNavigate();
   return (
     <Tablero
       titulo="Panel de vuelos"
       filtros={filtros}
-      alFiltrar={(f) => navigate({ to: ".", search: f, replace: true })}
+      alFiltrar={(siguientes) =>
+        navigate({ to: ".", search: (s) => siguientes(leerFiltros(s)), replace: true })
+      }
     />
   );
 }
