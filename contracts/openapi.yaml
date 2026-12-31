@@ -131,6 +131,8 @@ paths:
         Usuario inexistente, cuenta inactiva y contraseña errónea devuelven el mismo 401.
 
         El quinto intento fallido seguido bloquea la cuenta por 15 minutos (P-12) y ya responde 423. Mientras dure el bloqueo, también responde 423 con la contraseña correcta, sin extenderlo. Un acceso correcto reinicia el contador.
+
+        Cada dirección IP puede hacer 20 intentos por minuto en producción y 100 en los demás entornos. Al superarlos responde 429 sin revisar las credenciales (GV-161).
       security: []
       requestBody:
         required: true
@@ -184,6 +186,18 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               example: { code: account_locked, message: Cuenta bloqueada por intentos fallidos. Inténtalo más tarde. }
+        "429":
+          description: Demasiados intentos de ingreso desde la misma dirección IP.
+          headers:
+            Retry-After:
+              description: Segundos que faltan para poder volver a intentarlo.
+              required: true
+              schema: { type: integer, minimum: 1 }
+              example: 60
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { code: too_many_requests, message: Demasiados intentos de ingreso. Espera un minuto e inténtalo de nuevo. }
 
   /auth/logout:
     post:
