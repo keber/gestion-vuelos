@@ -29,9 +29,9 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
 | Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
 | Auditoría de rechazos | Solo accesos fallidos e intentos sin permiso. No se auditan los 400 ni los 409. Confirmado por el PO el 30/12/2026 | GV-53 |
-| Motivo de un cambio | La API quita los espacios de los extremos y luego cuenta de 5 a 200 caracteres. Confirmado por el PO el 30/12/2026 | GV-47, GV-59 |
-| Motivo al cancelar | Obligatorio. Lo exige la API; la base no. Confirmado por el PO el 30/12/2026 | P-02 |
-| Postergar la salida | Solo como retraso, con su motivo. Editar permite adelantarla. Confirmado por el PO el 30/12/2026 | GV-47 |
+| Motivo de un cambio | La API quita los espacios de los extremos y luego cuenta de 5 a 200 caracteres. Confirmado por el PO el 30/12/2026 | GV-50, GV-59 |
+| Motivo al cancelar | Obligatorio. Lo exige la API; la base no. Confirmado por el PO el 30/12/2026 | P-02, GV-50 |
+| Postergar la salida | Solo como retraso, con su motivo. Editar permite adelantarla. Confirmado por el PO el 30/12/2026 | GV-50 |
 | Trazabilidad | Una confirmación por operación; el historial incluye la creación | GV-53, GV-59 |
 | Restaurar la semilla | `POST /restauracion`, solo Administrador; en producción responde 404. Borra también usuarios agregados, historial, auditoría y sesiones, como excepción a la inmutabilidad, y deja un evento de auditoría. Confirmado por el PO el 30/12/2026 | Antecedentes del curso, GV-59 |
 | Notificaciones | `GET /notificaciones`, solo Administrador; Consulta recibe 403. Confirmado por el PO el 30/12/2026 | P-02, GV-23 |

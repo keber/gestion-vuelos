@@ -16,7 +16,7 @@
 | Datos editables | Salida, llegada y modelo de aeronave, juntos o por separado | Identificador, aerolínea, origen, destino, estado o cualquier otro campo | 400 | RF-AER-07, contrato | CP-066, 067, 068 |
 | Algo debe cambiar | Al menos un valor distinto del actual | Cuerpo vacío o los mismos valores | 400 | Contrato | CP-068 |
 | Orden de horarios | Llegada posterior a la salida, combinando lo enviado con lo vigente | Igual o anterior | 400 | GV-59 | CP-069 |
-| Postergar la salida | Editar puede adelantarla o cambiar solo la llegada | Salida posterior a la vigente, en cualquier estado: se usa Retrasar | 400 | PO, 30/12/2026 | CP-084 |
+| Postergar la salida | Editar puede adelantarla o cambiar solo la llegada | Salida posterior a la vigente en un vuelo Programado, En Horario o Retrasado: se usa Retrasar. En uno terminado responde 409 | 400 | GV-50 | CP-080, 084 |
 | Formato de horarios | `AAAA-MM-DDThh:mm:ssZ` | Sin zona o fecha inexistente | 400 | RN-AER-06 | CP-069 |
 | Modelo | Uno activo, o `null` para quitarlo | Inexistente o inactivo | 400 | P-11 | CP-066, 067, 070 |
 | Estado del vuelo | Programado, En Horario o Retrasado | Cancelado o Aterrizado | 409 `terminal_status` | GV-47 | CP-067, 080 |
@@ -37,7 +37,7 @@ Las transiciones están en el [contrato](../../contracts/openapi.yaml): 9 válid
 | En Horario y Aterrizado | Motivo opcional | Motivo fuera de largo | 400 | Contrato | CP-072, 078 |
 | Horarios sin retraso | | Enviarlos al pasar a otro estado | 400 | Contrato | CP-078 |
 | Cancelación | Conserva el vuelo, sus horarios y su historial. Sigue apareciendo en las consultas | | 200 | RN-AER-07 | CP-079 |
-| Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida | 409 | P-03, GV-48 | CP-081 |
+| Cambios simultáneos | El primero que se aplica | El segundo, si ya no es una transición válida. Falta definir qué ocurre con dos ediciones a la vez (GV-50) | 409 | P-03, GV-48 | CP-081 |
 
 **El motivo** se guarda sin espacios en los extremos y su largo se cuenta después de quitarlos (PO, 30/12/2026). Casos: CP-076 y CP-079.
 
@@ -51,7 +51,7 @@ Las notificaciones, la auditoría y el detalle del historial se prueban en E6.
 | --- | --- | --- | --- |
 | Modificar o cambiar el estado | 200 | 403 | 401 |
 
-Ya están cubiertos en E1: CP-033 (sin sesión), CP-034 (acciones ocultas a Consulta) y CP-038 (403 en la API).
+Ya están cubiertos en E1: CP-033 (sin sesión), CP-035 (acciones ocultas a Consulta) y CP-038 (403 en la API).
 
 ## Pantalla
 
@@ -80,7 +80,7 @@ Los casos que solo cubren R-12 (nivel 4) quedan en prioridad Media, incluida la 
 ## Situación al 30 de diciembre de 2026
 
 - **API:** ninguna de las dos rutas existe (GV-50). Todos los casos quedan en `PENDING-CODE`.
-- **Base de datos:** ya rechaza las transiciones prohibidas, los cambios en estados finales, los modelos inactivos y las rutas modificadas. No detecta un segundo retraso sin motivo, una cancelación sin motivo, una salida postergada al editar ni una fecha inexistente: los cuatro dependen de la API.
+- **Base de datos:** ya rechaza las transiciones prohibidas, los cambios en estados finales, los modelos inactivos y las rutas modificadas. No detecta un segundo retraso sin motivo, una cancelación sin motivo, una salida postergada al editar ni una fecha inexistente: los cuatro dependen de la API. Además, usa el mismo mensaje para una transición prohibida y para un cambio desde un estado final: la API debe revisar el estado para responder `invalid_transition` o `terminal_status`.
 - **Pantallas (GV-49, "En Prueba"):** son las de la maqueta y todavía no cumplen estas reglas:
   - Retrasar no pide nuevos horarios, y el motivo se elige de una lista con un único texto provisorio.
   - No ofrecen volver a retrasar un vuelo Retrasado.
