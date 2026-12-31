@@ -45,6 +45,8 @@ function presentar(vuelo) {
     departure_utc: vuelo.departure_utc,
     arrival_utc: vuelo.arrival_utc,
     status: vuelo.status,
+    // Cada operación agrega un evento al historial, así que la revisión es su cantidad.
+    revision: db.get("historial").filter({ operation_id: vuelo.operation_id }).size().value(),
     updated_at_utc: vuelo.updated_at_utc,
   };
 }
