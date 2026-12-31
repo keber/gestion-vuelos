@@ -8,6 +8,7 @@
 | Ejecutó | Claude Code, a pedido de Keber Flores. Falta la revisión de una persona del equipo |
 | Tipo | Automática, con un guion que envía peticiones a la API |
 | Tarea | [GV-27](https://tpruebaqa.atlassian.net/browse/GV-27) |
+| Evidencia | `evidencia-gv-27-qa.json` (134 peticiones y respuestas, sin contraseñas ni tokens) y `guion-gv-27-qa.mjs`, adjuntos en GV-27 |
 
 | Total | Aprobados | Fallidos | Bloqueados | Sin ejecutar |
 | --- | --- | --- | --- | --- |
@@ -29,9 +30,9 @@ Se hicieron 100 comprobaciones y todas dieron el resultado esperado. De los 22 c
 | CP-026, CP-027 | Paso 1: 200, vencimiento y rol correcto | Interfaz |
 | CP-028 | Pasos 1 y 3: 400 con un error por campo en los seis intentos | Interfaz |
 | CP-029 | Paso 1: 401 `invalid_credentials`, sin token | Interfaz |
-| CP-030 | Intentos A y B: 401 idénticos, sin `Retry-After` | Cuenta inactiva, que requiere acceso a la base, e interfaz |
-| CP-031 | Pasos 1 a 5: 423 al quinto fallo, y los intentos no extienden el bloqueo | Interfaz |
-| CP-033 | `GET /auth/sesion` y `POST /auth/logout`: 401 con los tres tipos de token | Vuelos, catálogos, notificaciones, auditoría, restauración e interfaz |
+| CP-030 | Intentos A y B: 401 con el mismo cuerpo, `Cache-Control` y `Content-Type`, sin `Retry-After` | Cuenta inactiva, que requiere acceso a la base, e interfaz |
+| CP-031 | Pasos 1 a 5: 423 al quinto fallo. En el paso 4, `Retry-After` no aumentó, pero ambos intentos fueron en el mismo segundo. Que el bloqueo no se extiende lo demuestra CP-045 | Interfaz |
+| CP-033 | `GET /auth/sesion` y `POST /auth/logout`: 401 sin token, con uno inventado y con uno mal formado | El paso 2 (que no cambiaron los datos), vuelos, catálogos, notificaciones, auditoría, restauración e interfaz |
 | CP-034 | El token revocado da 401 en `GET /auth/sesion` | `GET /vuelos` e interfaz |
 | CP-037 | Paso 3: la API informa `consulta` | Interfaz |
 | CP-039 | Pasos 1 y 2: 201 e ingreso con cada rol | Interfaz |
@@ -51,11 +52,11 @@ Se hicieron 100 comprobaciones y todas dieron el resultado esperado. De los 22 c
 | CP-038 | Sus endpoints todavía no existen |
 | CP-049 | No existe `GET /auditoria` |
 
-Las ocho lecturas de vuelos, catálogos, notificaciones y auditoría de CP-033 respondieron 404, porque sus rutas no existen. No es un defecto: están pendientes de desarrollo. `POST /restauracion` no se llamó, para no arriesgar los datos de `qa`.
+Las ocho lecturas de vuelos, catálogos, notificaciones y auditoría de CP-033 respondieron 404, porque sus rutas no existían en la versión probada. No es un defecto: están pendientes de desarrollo. `POST /restauracion` no se llamó, para no arriesgar los datos de `qa`.
 
 ## Observaciones
 
-- **Contraseñas de la semilla:** `admin.qa` entra en `qa` con la contraseña pública de `seed.sql`. Cualquiera que lea el repositorio puede crear administradores. Se corrige con `ADMIN_PASSWORD` y una [restauración](../../docs/despliegue.md#datos).
-- **Datos creados:** 18 usuarios: 17 con el sufijo `ae88` y uno llamado `ae8`, el de tres caracteres. Dos son administradores: `prueba.admin.ae88` y `prueba.ae88.49`. No se pueden borrar desde la aplicación. No se modificó la cuenta de ningún usuario de la semilla.
+- **Contraseñas de la semilla:** `admin.qa` entra en `qa` con la contraseña pública de `seed.sql`. Cualquiera que lea el repositorio puede crear administradores. Las dos cuentas de Consulta también usan la suya. El PO aceptó el riesgo el 31/12/2026 y el cambio queda para más adelante, en [GV-95](https://tpruebaqa.atlassian.net/browse/GV-95).
+- **Datos creados:** 18 usuarios: 17 con el sufijo `ae88` y uno llamado `ae8`, el de tres caracteres. Dos son administradores: `prueba.admin.ae88` y `prueba.ae88.49`. No se pueden borrar desde la aplicación. No se cambiaron los datos de los usuarios de la semilla ni se bloquearon; solo se registraron sus ingresos.
 
 **Conclusión:** no se cumplen los criterios de salida. No hay defectos en lo ejecutado, pero 22 de los 24 casos de prioridad alta siguen incompletos. GV-27 continúa en curso.
