@@ -58,8 +58,8 @@ Casos: CP-033 y CP-038 en la API, CP-090 y CP-094.
 
 - Vuelos AND-989 a AND-998. CP-090 usa CEX-308, de la semilla, y no lo modifica.
 - CP-088 y CP-093 intentan cambiar PSU-215, de la semilla. Si la API funciona bien, no cambia.
+- Cada cambio lleva la `revision` vigente del vuelo (GV-50).
 - CP-096 se ejecuta solo en local, porque agrega disparadores a la base.
-- Los cambios de vuelos envían la `revision` vigente (GV-50).
 
 ## Situación al 30 de diciembre de 2026
 
