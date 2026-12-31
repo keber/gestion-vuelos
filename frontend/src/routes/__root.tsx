@@ -11,6 +11,7 @@ import { Marco } from "@/app/Marco";
 import { SimProvider } from "@/app/store";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
+import { SesionProvider } from "@/features/acceso/sesion";
 
 export const Route = createRootRoute({
   component: Raiz,
@@ -20,13 +21,15 @@ export const Route = createRootRoute({
 
 function Raiz() {
   return (
-    <SimProvider>
-      <HeadContent />
-      <Marco>
-        <Outlet />
-      </Marco>
-      <Toaster position="bottom-right" />
-    </SimProvider>
+    <SesionProvider>
+      <SimProvider>
+        <HeadContent />
+        <Marco>
+          <Outlet />
+        </Marco>
+        <Toaster position="bottom-right" />
+      </SimProvider>
+    </SesionProvider>
   );
 }
 
