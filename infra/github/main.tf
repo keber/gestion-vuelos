@@ -59,14 +59,27 @@ resource "github_repository_ruleset" "pull_request_checks" {
   }
 
   rules {
+    # Impide que GitHub borre develop y qa al integrar sus PR de promoción.
+    deletion = true
+
     pull_request {
       required_approving_review_count = 0
     }
 
     required_status_checks {
-      required_check {
-        context        = "Terraform validation"
-        integration_id = 15368 # GitHub Actions
+      # Nombres de los jobs de ci.yml. Uno que no exista bloquea todos los PR.
+      dynamic "required_check" {
+        for_each = toset([
+          "API tests",
+          "Backend validation",
+          "Frontend validation",
+          "QA smoke",
+          "Terraform validation",
+        ])
+        content {
+          context        = required_check.value
+          integration_id = 15368 # GitHub Actions
+        }
       }
     }
   }

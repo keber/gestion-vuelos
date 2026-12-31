@@ -51,8 +51,16 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - run: npm test -- --reporter=default --reporter=github-actions --reporter=junit --outputFile.junit=reportes/junit.xml
       - run: npm run build
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: frontend-tests
+          path: frontend/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
 
   backend:
     name: Backend validation
@@ -73,30 +81,155 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:ci
       - run: python3 ../tests/db/verificar_modelo.py
       - name: Build the image
         run: docker build ..
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: backend-tests
+          path: backend/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
 
-  commit-conventions:
-    name: Commit conventions (informational)
-    if: github.base_ref == 'develop' && github.head_ref != 'qa' && github.head_ref != 'main' && github.head_ref != 'develop'
+  qa-smoke:
+    name: QA smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: qa/07-automation/e2e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # La revisión de commits necesita el historial.
           fetch-depth: 0
           persist-credentials: false
-      - name: Check non-merge commits introduced by the PR
+      # Va en este job porque ya es obligatorio. Los tipos determinan la versión del release.
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+        working-directory: .
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" | while IFS= read -r sha; do
+          commits=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+          fallos=0
+          for sha in $commits; do
             if ! git show -s --format=%B "$sha" | sh scripts/check-commit-message.sh; then
-              printf '::warning::Commit %.12s does not match tipo(scope): description [GV-XX] (scope optional).\n' "$sha"
+              echo "::error::El commit ${sha:0:12} no cumple tipo(alcance): descripción [GV-XX]. Ver CONTRIBUTING.md"
+              fallos=1
             fi
           done
+          exit "$fallos"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa/07-automation/e2e/package-lock.json
+      # Va en este job porque ya es obligatorio. Usa la misma versión que contracts/README.md.
+      - name: Validate the API contract
+        working-directory: .
+        run: npx --yes @redocly/cli@2.99.0 lint contracts/openapi.yaml
+      - name: Validate the test cases
+        working-directory: qa/scripts
+        run: |
+          node --test
+          node validar-casos.mjs
+      - name: Test the release scripts
+        working-directory: .
+        run: node --test "scripts/test/*.test.mjs"
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run typecheck
+      # Sin --with-deps: ubuntu-latest ya trae las bibliotecas y el mirror de apt a veces tarda minutos.
+      - run: npx playwright install --only-shell chromium
+        timeout-minutes: 3
+      - name: Build and start the app with a clean database
+        run: |
+          docker build --build-arg "VERSION=$GITHUB_SHA" -t gestion-vuelos:qa ../../..
+          docker run -d --name app -p 127.0.0.1:3000:3000 gestion-vuelos:qa
+          curl -sS --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            -o /dev/null http://127.0.0.1:3000/api/health
+      - run: npm run test:humo
+        env:
+          VERSION_ESPERADA: ${{ github.sha }}
+          # Usuarios y contraseñas públicas de backend/db/seed.sql. Aquí se usan solo contra la base limpia del contenedor.
+          QA_ADMIN_USUARIO: admin.qa
+          QA_ADMIN_CLAVE: Adm1n-Simulador-26
+          QA_CONSULTA_USUARIO: consulta.uno
+          QA_CONSULTA_CLAVE: Consulta-Uno-26x
+      - name: Show the app logs
+        if: failure()
+        run: docker logs app
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: qa-smoke
+          path: qa/07-automation/e2e/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: qa/07-automation/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # La misma versión de Node que usa la imagen de la API.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            qa/07-automation/api/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - name: Validate the collection
+        run: |
+          node --test "scripts/*.test.mjs"
+          npm run verificar
+      # Levanta la API con una base nueva y la borra al terminar.
+      - run: npm test
+        env:
+          VERSION: ${{ github.sha }}
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: api-tests
+          path: qa/07-automation/api/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  # Solo informa: si falla, no impide integrar ni desplegar. El comentario en el PR lo publica test-report.yml.
+  test-report:
+    name: Test report
+    needs: [frontend, backend, qa-smoke, api-tests]
+    if: ${{ !cancelled() }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/reportes
+      - name: Write the summary
+        env:
+          RESULTADO_CI: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/resumen-pruebas.mjs "$RUNNER_TEMP/reportes" >> "$GITHUB_STEP_SUMMARY"

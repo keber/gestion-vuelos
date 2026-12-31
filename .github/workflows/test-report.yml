@@ -1,0 +1,51 @@
+# Comenta en el PR los resultados de las pruebas. Ver docs/convenciones.md#resultados-de-las-pruebas
+# Corre con permiso de escritura: usa el código de la rama por defecto y nunca ejecuta el del PR.
+name: Test report
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+# Las ejecuciones de una misma rama se encolan para no crear dos comentarios.
+concurrency:
+  group: test-report-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+
+jobs:
+  comment:
+    name: Comment on the PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      # En workflow_run, esto trae la rama por defecto y no la del PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/reportes
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Write the summary
+        env:
+          RESULTADO_CI: ${{ github.event.workflow_run.conclusion }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          URL_EJECUCION: ${{ github.event.workflow_run.html_url }}
+        run: node scripts/resumen-pruebas.mjs "$RUNNER_TEMP/reportes" > "$RUNNER_TEMP/resumen.md"
+      - name: Create or update the comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          DUENO: ${{ github.event.workflow_run.head_repository.owner.login }}
+          RAMA: ${{ github.event.workflow_run.head_branch }}
+        run: sh scripts/comentar-pruebas.sh "$RUNNER_TEMP/resumen.md"

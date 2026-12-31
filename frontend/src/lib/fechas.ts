@@ -1,30 +1,47 @@
-export const mismoDia = (iso: string, d: Date) => {
-  const x = new Date(iso);
-  return (
-    x.getFullYear() === d.getFullYear() &&
-    x.getMonth() === d.getMonth() &&
-    x.getDate() === d.getDate()
+const partes = (instante: Date, zona: string) => {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: zona,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(instante)
+      .map((x) => [x.type, x.value]),
   );
-};
-const dos = (n: number) => String(n).padStart(2, "0");
-export const hora = (iso: string) => {
-  const d = new Date(iso);
-  return `${dos(d.getHours())}:${dos(d.getMinutes())}`;
-};
-export const fechaCorta = (iso: string) => {
-  const d = new Date(iso);
-  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return { fecha: `${p["day"]}/${p["month"]}/${p["year"]}`, hora: `${p["hour"]}:${p["minute"]}` };
 };
 
-/** Hora en reloj de 12 horas: "07:30 AM", "03:50 PM". */
-export const hora12 = (iso: string) => {
-  const d = new Date(iso);
-  const h = d.getHours();
-  return `${dos(h % 12 === 0 ? 12 : h % 12)}:${dos(d.getMinutes())} ${h < 12 ? "AM" : "PM"}`;
+/** Un horario en UTC: "26/11/2026 14:30 UTC". */
+export const horarioUtc = (isoUtc: string) => {
+  const { fecha, hora } = partes(new Date(isoUtc), "UTC");
+  return `${fecha} ${hora} UTC`;
 };
-export const diaMes = (iso: string) => {
-  const d = new Date(iso);
-  return `${dos(d.getDate())}/${dos(d.getMonth() + 1)}`;
+
+/**
+ * Un horario UTC en UTC y en la hora local de un aeródromo (RN-AER-06), sin usar la zona del
+ * equipo. La fecha local solo aparece cuando difiere de la fecha UTC. Lanza `RangeError` si el
+ * navegador no conoce la zona: para mostrarla en pantalla, usa `horaLocal`.
+ */
+export const horarioUtcYLocal = (isoUtc: string, zona: string, codigo: string) => {
+  const instante = new Date(isoUtc);
+  const enUtc = partes(instante, "UTC");
+  const enZona = partes(instante, zona);
+  const utc = horarioUtc(isoUtc);
+  const dia = enZona.fecha === enUtc.fecha ? "" : `${enZona.fecha} `;
+  const local = `${dia}${enZona.hora} hora local (${codigo})`;
+  return { utc, local, texto: `${utc} · ${local}` };
 };
-/** Formato de fecha y hora que pidió el usuario: Día/Mes - Hora AM/PM. */
-export const fechaHoraCorta = (iso: string) => `${diaMes(iso)} - ${hora12(iso)}`;
+
+/** La hora local de un aeródromo, o `null` si el navegador no conoce una zona que la API sí acepta. */
+export const horaLocal = (isoUtc: string, zona: string, codigo: string): string | null => {
+  try {
+    return horarioUtcYLocal(isoUtc, zona, codigo).local;
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
+};

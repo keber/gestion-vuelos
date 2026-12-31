@@ -1,0 +1,20 @@
+{
+  "frameworkVersion": "1.14.0",
+  "project": {
+    "name": "gestion-vuelos",
+    "displayName": "Simulador de Gestión de Vuelos",
+    "qaBaseUrl": "https://qa.gestion-vuelos.keber.dev",
+    "loginPath": "/"
+  },
+  "conventions": {
+    "language": "es",
+    "locale": "es-CL",
+    "qaRoot": "qa",
+    "testCaseIdPattern": "CP-{NUM}",
+    "defectIdPattern": "DEF-{NUM}"
+  },
+  "integrations": {
+    "playwright": { "enabled": true, "automationRoot": "qa/07-automation/e2e" },
+    "azureDevOps": { "enabled": false }
+  }
+}
