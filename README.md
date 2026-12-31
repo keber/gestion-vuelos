@@ -89,6 +89,7 @@ Para conocer las reglas de colaboración y la convención de commits, consulta n
 
 ## Convenciones y QA
 
+- [Cronograma](docs/cronograma.md): planificado y real, con sus desvíos.
 - [Convenciones del repositorio](docs/convenciones.md): ramas, commits, pull requests y trazabilidad.
 - [Trabajo de QA](qa/README.md): carpetas, flujo y comandos.
 - [Plan de pruebas](docs/qa/plan-de-pruebas.md) y [matriz de riesgos](docs/qa/matriz-riesgos.md).
