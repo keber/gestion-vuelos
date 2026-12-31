@@ -150,13 +150,13 @@ jobs:
         timeout-minutes: 3
       - name: Build and start the app with a clean database
         run: |
-          docker build --build-arg "VERSION=$GITHUB_SHA" -t gestion-vuelos:qa ../../..
+          docker build --build-arg "COMMIT=$GITHUB_SHA" -t gestion-vuelos:qa ../../..
           docker run -d --name app -p 127.0.0.1:3000:3000 gestion-vuelos:qa
           curl -sS --fail --retry 30 --retry-delay 1 --retry-all-errors \
             -o /dev/null http://127.0.0.1:3000/api/health
       - run: npm run test:humo
         env:
-          VERSION_ESPERADA: ${{ github.sha }}
+          COMMIT_ESPERADO: ${{ github.sha }}
           # Usuarios y contraseñas públicas de backend/db/seed.sql. Aquí se usan solo contra la base limpia del contenedor.
           QA_ADMIN_USUARIO: admin.qa
           QA_ADMIN_CLAVE: Adm1n-Simulador-26
@@ -203,7 +203,7 @@ jobs:
       # Levanta la API con una base nueva y la borra al terminar.
       - run: npm test
         env:
-          VERSION: ${{ github.sha }}
+          COMMIT: ${{ github.sha }}
       - name: Upload reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

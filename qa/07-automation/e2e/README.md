@@ -38,7 +38,7 @@ Solo son obligatorias las contraseñas de los perfiles que usa la prueba.
 | Variable              | Uso                                     | Por defecto               |
 | --------------------- | --------------------------------------- | ------------------------- |
 | `BASE_URL`            | Sitio que se prueba                     | `http://127.0.0.1:3000`   |
-| `VERSION_ESPERADA`    | Versión que debe informar `/api/health` | No se comprueba           |
+| `COMMIT_ESPERADO`     | Commit que debe informar `/api/health`  | No se comprueba           |
 | `QA_ADMIN_USUARIO`    | Usuario Administrador                   | `admin.qa`                |
 | `QA_ADMIN_CLAVE`      | Su contraseña                           | Sin valor: es obligatoria |
 | `QA_CONSULTA_USUARIO` | Usuario Consulta                        | `consulta.uno`            |

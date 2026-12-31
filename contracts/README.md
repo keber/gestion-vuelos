@@ -42,6 +42,7 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Notificaciones                    | `GET /notificaciones`, solo Administrador; Consulta recibe 403. Confirmado por el PO el 30/12/2026                                                                                                                                            | P-02, GV-23                             |
 | Llegadas y salidas                | Filtro opcional `direction`, que exige `airport`. Las vistas Llegadas y Salidas usan SCTB por defecto. Confirmado por el PO el 30/12/2026                                                                                                     | Antecedentes del curso (MUST-03), GV-41 |
 | Nombres de campos                 | Campos y parámetros en inglés y `snake_case`; rutas y valores de negocio, en español. `/health` conserva sus nombres, porque el despliegue los consulta. Confirmado por el PO el 30/12/2026                                                   | GV-23, GV-59                            |
+| Versión publicada                 | `/health` informa en `version` el nombre publicado, en `candidato` el candidato del que salió y en `commit` el SHA. Cambio incompatible: antes `version` era el commit. Confirmado por el PO el 31/12/2026                                    | GV-92                                   |
 
 ## Relación con el modelo de datos
 

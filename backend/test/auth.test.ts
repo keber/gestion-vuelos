@@ -25,6 +25,8 @@ async function prepararEntorno(t: TestContext) {
     {
       entorno: "dev",
       version: "test",
+      candidato: null,
+      commit: "test",
       carpetaWeb: undefined,
     },
     db,

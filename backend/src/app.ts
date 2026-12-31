@@ -14,7 +14,7 @@ import { registrarRutasConsulta } from "./vuelos/rutas-consulta.ts";
 import { registrarRutasCreacion } from "./vuelos/rutas-creacion.ts";
 
 export async function crearApp(
-  config: Pick<Config, "entorno" | "version" | "carpetaWeb">,
+  config: Pick<Config, "entorno" | "version" | "candidato" | "commit" | "carpetaWeb">,
   db: DatabaseSync,
   { logger = false } = {},
 ): Promise<FastifyInstance> {
@@ -56,6 +56,8 @@ export async function crearApp(
       estado: "ok",
       entorno: config.entorno,
       version: config.version,
+      candidato: config.candidato,
+      commit: config.commit,
       esquema: versionEsquema(db),
     };
   });

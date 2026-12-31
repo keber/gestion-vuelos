@@ -50,7 +50,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Salud" }
-              example: { estado: ok, entorno: dev, version: 2cb6f50b1353ebbd2da86feb3d30d743af1bcb80, esquema: 5 }
+              example: { estado: ok, entorno: dev, version: v0.3.0-rc.1, candidato: v0.3.0-rc.1, commit: 2cb6f50b1353ebbd2da86feb3d30d743af1bcb80, esquema: 5 }
 
   /restauracion:
     post:
@@ -1030,11 +1030,19 @@ components:
         message: { type: string }
     Salud:
       type: object
-      required: [estado, entorno, version, esquema]
+      required: [estado, entorno, version, candidato, commit, esquema]
       properties:
         estado: { type: string, enum: [ok] }
         entorno: { type: string, enum: [local, dev, qa, prod] }
-        version: { type: string, description: Commit publicado. }
+        version:
+          type: string
+          description: Nombre de lo que está publicado. En dev y qa es el candidato; en prod, la versión final (`v0.3.0`). `local` fuera del flujo de despliegue.
+        candidato:
+          type: string
+          nullable: true
+          pattern: '^v\d+\.\d+\.\d+-rc\.\d+$'
+          description: Candidato del que salió la imagen, también en prod. `null` fuera del flujo de despliegue.
+        commit: { type: string, description: Commit publicado. }
         esquema: { type: integer }
 
     FechaUtc:

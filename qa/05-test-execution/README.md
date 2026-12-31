@@ -13,7 +13,7 @@ Nombre del archivo: `AAAA-MM-DD-<alcance>.md`, por ejemplo `2027-01-08-regresion
 | --- | --- |
 | Fecha y hora (UTC) | |
 | Entorno | |
-| Versión | `version` informada por `/api/health` |
+| Versión | `version` y `commit` informados por `/api/health` |
 | Ejecutó | |
 | Tipo | Manual, automática o mixta |
 

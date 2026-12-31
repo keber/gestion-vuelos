@@ -338,7 +338,10 @@ test("sin sesión responde 401, antes de validar los datos", async (t) => {
 
 test("la aplicación exige una sesión real y admite ambos roles", async (t) => {
   const { db } = preparar(t);
-  const app = await crearApp({ entorno: "local", version: "abc", carpetaWeb: undefined }, db);
+  const app = await crearApp(
+    { entorno: "local", version: "abc", candidato: null, commit: "abc", carpetaWeb: undefined },
+    db,
+  );
   // La base la cierra preparar(); esta aplicación no la usa al cerrarse.
   t.after(() => app.close());
 
@@ -374,7 +377,10 @@ test("la aplicación exige una sesión real y admite ambos roles", async (t) => 
 
 test("una dirección mal codificada responde con el formato de error del contrato", async (t) => {
   const { db } = preparar(t);
-  const app = await crearApp({ entorno: "local", version: "abc", carpetaWeb: undefined }, db);
+  const app = await crearApp(
+    { entorno: "local", version: "abc", candidato: null, commit: "abc", carpetaWeb: undefined },
+    db,
+  );
   t.after(() => app.close());
   for (const url of ["/api/vuelos/%ZZ", "/api/health%ZZ"]) {
     const respuesta = await app.inject(url);
