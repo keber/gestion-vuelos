@@ -33,7 +33,9 @@ La [Guía de contribución](../CONTRIBUTING.md) es la fuente de verdad de la con
 
 Las claves GV adicionales, el identificador de la tarea del backlog (`T-XX`) y los identificadores RF/RN o DEF pueden indicarse en el cuerpo cuando aporten trazabilidad.
 
-El hook local opt-in y el job informativo de CI comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. Los avisos no impiden un commit ni un PR.
+El hook local opt-in y CI, en el job `QA smoke`, comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. El hook solo avisa; en los PR a `develop`, un commit que no cumple impide integrarlos.
+
+Los tipos determinan la [versión de cada release](despliegue.md#releases), así que importa elegir el correcto. Para corregir el mensaje del último commit de tu rama, usa `git commit --amend` y `git push --force-with-lease`; para uno anterior, `git rebase -i`.
 
 ## Pull requests
 
