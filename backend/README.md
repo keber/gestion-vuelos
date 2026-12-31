@@ -1,8 +1,8 @@
 # Backend
 
 API con [Fastify](https://fastify.dev) y TypeScript sobre SQLite.
-Incluye el endpoint de salud y el módulo de autenticación y
-autorización desarrollado en GV-26.
+Incluye el endpoint de salud, el módulo de autenticación y
+autorización (GV-26) y la consulta de vuelos (GV-44).
 
 Requiere Node.js 22.18 o superior; la imagen usa la 24.
 Node ejecuta TypeScript directamente, sin compilar, y trae
@@ -269,6 +269,29 @@ El mensaje de `invalid_credentials` se mantiene sin cambios.
 
 Los errores internos no exponen detalles de SQLite ni
 información interna del servidor.
+
+## Consulta de vuelos (GV-44)
+
+| Método | Ruta                         | Acceso      | Respuesta exitosa |
+| ------ | ---------------------------- | ----------- | ----------------- |
+| GET    | `/api/vuelos`                | Autenticado | 200               |
+| GET    | `/api/vuelos/{operation_id}` | Autenticado | 200               |
+
+Los filtros, la respuesta y los errores están en el
+[contrato OpenAPI](../contracts/openapi.yaml). Además:
+
+- `date` es el día de salida en `America/Santiago`. Sus límites en UTC
+  se calculan con la zona horaria, así que cubren los días de 23 y 25 horas.
+- Un filtro vacío, repetido o desconocido responde 400. La respuesta
+  informa todos los filtros con errores.
+- Las consultas usan los índices de `flights`; `test/vuelos-consulta.test.ts`
+  lo comprueba con 1.000 vuelos.
+
+| Archivo                        | Responsabilidad                          |
+| ------------------------------ | ---------------------------------------- |
+| `src/vuelos/rutas-consulta.ts` | Endpoints y respuestas HTTP.             |
+| `src/vuelos/filtros.ts`        | Validación de filtros y límites del día. |
+| `src/vuelos/consulta.ts`       | Consulta SQL y formato de los vuelos.    |
 
 ## Pruebas automatizadas
 

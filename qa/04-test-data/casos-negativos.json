@@ -280,6 +280,7 @@
     "metodo": "PATCH",
     "ruta": "/vuelos/PSU-215",
     "cuerpo": {
+      "revision": 1,
       "aircraft_type_id": 1
     },
     "esperado": {

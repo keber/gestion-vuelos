@@ -95,7 +95,8 @@ CP-026 a CP-041 parten de la matriz de Mariela Hurtado adjunta en GV-27 (`CA-01`
 
 La duda que bloqueaba CA-14 a CA-16 está resuelta. Se adaptaron a la creación por un Administrador.
 
-## Situación al 28 de diciembre de 2026
+## Situación al 31 de diciembre de 2026
 
-- **API:** no existen la creación de usuarios, el acceso ni los permisos. Todos los casos quedan en `PENDING-CODE`.
+- **API:** existen el acceso, la sesión y la creación de usuarios (GV-26). En `develop` también está la consulta de vuelos, que exige sesión (GV-44). Faltan las escrituras de vuelos, el historial, los catálogos, las notificaciones, la auditoría y la restauración.
+- **Casos:** CP-043 y CP-045 están en `listo` y aprobados en `qa`. Los demás siguen en `PENDING-CODE`; 16 tienen su parte de API comprobada. Ver la [ejecución del 30/12/2026](../05-test-execution/2026-12-30-acceso-api.md).
 - **Frontend:** el acceso es simulado, con usuarios de demostración. No hay formulario para crear usuarios. El selector del encabezado permite que un usuario Consulta pase a Administrador, y al recargar se pierde la sesión.
