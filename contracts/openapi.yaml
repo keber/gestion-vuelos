@@ -956,11 +956,18 @@ components:
             message: El código ya está registrado
             errors: [{ field: code, message: Ya está registrado }]
     CatalogoEnUso:
-      description: No se puede desactivar porque tiene vuelos vigentes.
+      description: Tiene vuelos vigentes y no se puede desactivar, o el nombre o modelo ya existe en otro registro.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+          examples:
+            enUso:
+              value: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+            repetido:
+              value:
+                code: duplicate_value
+                message: El nombre ya está registrado
+                errors: [{ field: name, message: Ya está registrado }]
 
   schemas:
     Error:
@@ -1039,9 +1046,9 @@ components:
     CodigoAerolinea:
       type: string
       pattern: "^[A-Z]{3}$"
-    NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
-    NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
-    Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
+    NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
+    NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
+    Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
     ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
     Estado:
       type: string
@@ -1118,7 +1125,7 @@ components:
       additionalProperties: false
       required: [model, active]
       properties:
-        model: { type: string, description: "De 3 a 40 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar.", pattern: '^\s*\S[\s\S]{1,38}\S\s*$' }
+        model: { type: string, description: "De 3 a 40 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,38}\S\s*$' }
         active: { type: boolean }
     ModeloAeronave:
       type: object
