@@ -58,15 +58,25 @@ Deja `VITE_API_URL` sin definir salvo que la API esté en otra dirección. Con u
 
 Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock responde `"version":"mock"`; la API real, `"version":"local"`.
 
+### Peticiones y sesión
+
+- Toda petición usa `pedir()` de `src/lib/api.ts`, que agrega el token. ESLint rechaza `fetch` en el resto de `src/`.
+- Si la API responde con un error, `pedir()` lanza `ErrorApi` (estado, `code`, `message`, `errors` y segundos de `Retry-After`). Si falla la red o la respuesta no tiene el formato de la API, lanza `ErrorConexion`.
+- El token y su vencimiento se guardan en `sessionStorage`, solo desde `src/lib/sesion-guardada.ts`. El rol no se guarda: lo informa la API.
+- Al recargar con un token guardado se consulta `GET /auth/sesion` antes de mostrar cualquier pantalla. Con 401 se borra el token y se vuelve al ingreso.
+- Si esa consulta falla por la red o por un error del servidor, el token se conserva y se ofrece reintentar o ir al ingreso. No se muestran datos, porque no se sabe si la sesión sigue vigente.
+- `useSesion()` entrega el usuario, el rol y `abrirSesion(respuesta)`, que recibe la respuesta de `POST /auth/login`. El formulario de ingreso todavía usa los usuarios de demostración, sin token: esa sesión se pierde al recargar.
+
 ## Estructura
 
 | Ruta                      | Contenido                                                           |
 | ------------------------- | ------------------------------------------------------------------- |
-| `src/features/acceso/`    | Inicio de sesión, bloqueo por intentos y vencimiento de sesión      |
+| `src/features/acceso/`    | Inicio de sesión, bloqueo por intentos y sesión (`sesion.tsx`)      |
 | `src/features/vuelos/`    | Tablero, detalle, formularios, reglas de estado y vuelos de ejemplo |
 | `src/features/catalogos/` | Administración, aeródromos, aerolíneas, aeronaves y reglas de ruta  |
 | `src/app/`                | Marco de navegación y estado en memoria (`store.tsx`)               |
 | `src/routes/`             | Rutas; solo conectan cada dirección con su pantalla                 |
+| `src/lib/`                | Cliente HTTP, sesión guardada y utilidades                          |
 | `src/components/`         | Componentes compartidos                                             |
 
 `src/routeTree.gen.ts` se genera solo: no lo edite a mano.
@@ -75,7 +85,7 @@ Para comprobar la conexión, abre `http://localhost:5173/api/health`: el mock re
 
 Vienen de la maqueta y se resuelven con el backend o requieren una definición del equipo:
 
-- El selector de rol permite que `consulta.demo` actúe como Administrador. Los permisos deben validarse en la API.
+- El selector de rol permite que `consulta.demo` actúe como Administrador. Solo aparece con los usuarios de demostración. Los permisos deben validarse en la API.
 - Las credenciales de demostración están en el código del navegador.
 - Se pueden crear vuelos con fecha pasada o número repetido, y editar vuelos cancelados o aterrizados.
 - La exportación de evidencias y el tiempo de consulta son simulados.
