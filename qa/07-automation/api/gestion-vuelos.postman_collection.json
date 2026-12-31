@@ -3869,8 +3869,8 @@
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "// Tres caracteres al azar. En una base sin restaurar pueden repetirse, aunque es muy poco probable.",
-                      "const letras = \"abcdefghijklmnopqrstuvwxyz0123456789\";",
+                      "// Tres letras al azar, de la g a la z: la contraseña solo usa hasta la f y no puede contener el usuario.",
+                      "const letras = \"ghijklmnopqrstuvwxyz\";",
                       "const letra = () => letras[Math.floor(Math.random() * letras.length)];",
                       "pm.environment.set(\"usuarioTres\", letra() + letra() + letra());"
                     ]
