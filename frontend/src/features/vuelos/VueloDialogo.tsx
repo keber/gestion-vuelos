@@ -138,7 +138,7 @@ function Lista({
   opciones: Opcion[];
 }) {
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 grid-cols-1 gap-1.5">
       <Label>{rotulo}</Label>
       <Select value={valor} onValueChange={alCambiar}>
         <SelectTrigger aria-label={rotulo}>

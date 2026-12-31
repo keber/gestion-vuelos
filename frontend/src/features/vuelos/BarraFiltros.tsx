@@ -57,21 +57,21 @@ export function BarraFiltros({
 
   return (
     <>
-      <div className="mt-5 flex flex-wrap items-end gap-4">
+      <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-4">
         <CampoFecha key={limpiezas} {...propiedades("date")} />
         <Lista
           {...propiedades("airport")}
           todos={exigeAerodromo ? null : "Todos"}
           opciones={aerodromos.datos?.map((a) => opcion(a, "inactivo")) ?? []}
-          className="w-72"
+          className="w-70"
         />
         <Lista
           {...propiedades("airline")}
           todos="Todas"
           opciones={aerolineas.datos?.map((a) => opcion(a, "inactiva")) ?? []}
-          className="w-60"
+          className="w-52"
         />
-        <Lista {...propiedades("status")} todos="Todos" opciones={DE_ESTADO} className="w-40" />
+        <Lista {...propiedades("status")} todos="Todos" opciones={DE_ESTADO} className="w-32" />
         <Button
           variant="ghost"
           onClick={() => {
@@ -131,7 +131,7 @@ function CampoFecha({ rotulo, valor, invalido, alCambiar }: PropiedadesFiltro) {
           ref={entrada}
           id={id}
           type="date"
-          className={cn("w-40 bg-card", invalido && "border-destructive")}
+          className={cn("w-40 bg-card md:w-36", invalido && "border-destructive")}
           defaultValue={fechaExistente(valor)}
           aria-invalid={invalido}
           onChange={(e) => alCambiar(e.target.value || undefined)}
