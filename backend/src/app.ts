@@ -8,6 +8,7 @@ import type { Config } from "./config.ts";
 import { versionEsquema } from "./db/base.ts";
 import { exigirAutenticacion } from "./auth/middleware.ts";
 import { registrarRutasAuth } from "./auth/rutas.ts";
+import { registrarRutasCatalogos } from "./catalogos/rutas-consulta.ts";
 import { registrarRutasConsulta } from "./vuelos/rutas-consulta.ts";
 
 export async function crearApp(
@@ -35,6 +36,9 @@ export async function crearApp(
 
   // Consultar vuelos: ambos roles, con sesión.
   registrarRutasConsulta(app, db, exigirAutenticacion(db));
+
+  // Consultar catálogos: ambos roles, con sesión.
+  registrarRutasCatalogos(app, db, exigirAutenticacion(db));
 
   app.get("/api/health", (_peticion, respuesta) => {
     // Cada despliegue comprueba aquí qué versión quedó publicada.

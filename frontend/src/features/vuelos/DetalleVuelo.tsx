@@ -25,6 +25,7 @@ import { esFinal, type Estado, requiereMotivo, TRANSICIONES } from "@/features/v
 import { ETIQUETA_HORA } from "@/lib/etiquetas";
 import { fechaHoraCorta } from "@/lib/fechas";
 import { useSim } from "@/app/store";
+import { useSesion } from "@/features/acceso/sesion";
 
 function Aerodromo({ codigo }: { codigo: string }) {
   return (
@@ -50,6 +51,7 @@ function Otro({ clave }: { clave: string }) {
 
 export function DetalleVuelo({ id }: { id: string }) {
   const sim = useSim();
+  const { rol } = useSesion();
   const [pendiente, setPendiente] = useState<Estado | null>(null);
   const [editando, setEditando] = useState(false);
   const v = sim.vuelos.find((x) => x.id === id);
@@ -65,7 +67,7 @@ export function DetalleVuelo({ id }: { id: string }) {
     );
   }
 
-  const admin = sim.rol === "Administrador";
+  const admin = rol === "Administrador";
   const aplicar = (estado: Estado, m?: string) => {
     sim.cambiar(v.id, estado, m);
     setPendiente(null);

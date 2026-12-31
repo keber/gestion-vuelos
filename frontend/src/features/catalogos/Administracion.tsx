@@ -22,10 +22,12 @@ import {
   DESTINOS,
 } from "@/features/catalogos/catalogos";
 import { useSim } from "@/app/store";
+import { useSesion } from "@/features/acceso/sesion";
 
 export function Administracion() {
   const sim = useSim();
-  if (sim.rol !== "Administrador") return <Navigate to="/vuelos" />;
+  const { rol } = useSesion();
+  if (rol !== "Administrador") return <Navigate to="/vuelos" />;
 
   const cambios = sim.vuelos.reduce((n, v) => n + v.historial.length, 0);
   const exportar = (que: string) =>

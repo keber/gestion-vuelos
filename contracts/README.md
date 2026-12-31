@@ -1,6 +1,6 @@
 # Contrato de la API
 
-[`openapi.yaml`](openapi.yaml) define rutas, datos, errores y ejemplos para frontend, backend y QA. Se puede importar en Postman o abrir en [Swagger Editor](https://editor.swagger.io). Salvo `/health`, los endpoints todavía no están implementados.
+[`openapi.yaml`](openapi.yaml) define rutas, datos, errores y ejemplos para frontend, backend y QA. Se puede importar en Postman o abrir en [Swagger Editor](https://editor.swagger.io). El backend implementa por ahora `/health`, `/auth/*`, `POST /usuarios`, `GET /vuelos`, `GET /vuelos/{operation_id}` y los `GET` de catálogos; los demás endpoints todavía no están implementados.
 
 Desde la raíz del repositorio:
 

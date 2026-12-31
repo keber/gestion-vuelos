@@ -73,7 +73,7 @@ Decisión del PO del 28/12/2026, registrada en [GV-36](https://tpruebaqa.atlassi
 
 - **Se escriben en UTC.** El formulario rotula los campos "Salida (UTC)" y "Llegada (UTC)" y muestra al lado la hora local.
 - **Se guardan y se envían en UTC.**
-- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "15/03/2027 18:00 UTC · 15:00 hora local (SCTB)".
+- **Se muestran en UTC y en hora local de cada aeródromo:** la salida con la zona del origen y la llegada con la del destino. Por ejemplo: "15/03/2027 18:00 UTC · 15:00 hora local (SCTB)". La fecha local se agrega solo cuando el día es distinto al de UTC: "16/03/2027 01:30 UTC · 15/03/2027 22:30 hora local (SCLC)". Decisión del PO del 31/12/2026 (GV-104).
 - La zona sale del campo `timezone` del aeródromo, nunca del equipo del usuario ni de un desfase fijo.
 
 No se usa "hora de Chile", porque el país tiene más de una:

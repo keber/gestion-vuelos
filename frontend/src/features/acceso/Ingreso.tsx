@@ -14,15 +14,17 @@ import {
   MAX_INTENTOS,
   SESION_MAX_HORAS,
 } from "@/features/acceso/acceso";
+import { useSesion } from "@/features/acceso/sesion";
 import { useSim } from "@/app/store";
 
 export function Ingreso() {
   const sim = useSim();
+  const sesion = useSesion();
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  if (sim.usuario) return <Navigate to="/vuelos" />;
+  if (sesion.usuario) return <Navigate to="/vuelos" />;
 
   const acceso = sim.acceso(usuario);
   const bloqueada = estaBloqueada(acceso, Date.now());
@@ -72,8 +74,8 @@ export function Ingreso() {
         >
           <EtiquetaProyecto />
           <h2 className="mt-4 text-xl font-semibold">Inicio de sesión</h2>
-          {sim.avisoSesion ? (
-            <p className="mt-2 text-sm text-muted-foreground">{sim.avisoSesion}</p>
+          {sesion.avisoSesion ? (
+            <p className="mt-2 text-sm text-muted-foreground">{sesion.avisoSesion}</p>
           ) : null}
           <div className="mt-5 grid gap-4">
             <div className="grid gap-1.5">
