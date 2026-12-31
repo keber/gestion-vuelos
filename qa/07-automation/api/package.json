@@ -1,0 +1,16 @@
+{
+  "name": "gestion-vuelos-api",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node scripts/local.mjs",
+    "test:entorno": "node scripts/ejecutar.mjs",
+    "verificar": "node scripts/verificar-coleccion.mjs"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}

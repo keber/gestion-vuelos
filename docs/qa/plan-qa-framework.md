@@ -188,14 +188,14 @@ Una persona revisa cada caso propuesto con IA y lo indica en el PR.
 
 ### Fase 4. API con Postman y Newman
 
-- [ ] Importar `contracts/openapi.yaml` como punto de partida y ordenar la colección por épica.
-- [ ] Entornos `mock`, `local`, `dev` y `qa`, sin contraseñas ni tokens.
-- [ ] Obtener un token por rol al comenzar. Así se prueban el 403 de Consulta y el 401 sin sesión.
+- [x] Ordenar la colección por épica y comprobar cada ruta contra `contracts/openapi.yaml`. No se partió de la importación: genera una petición por ruta, sin casos.
+- [x] Entornos `mock`, `local`, `dev` y `qa`, sin contraseñas ni tokens.
+- [x] Obtener un token por rol al comenzar. Así se prueban el 403 de Consulta y el 401 sin sesión.
 - [ ] Usar identificadores reservados `AND-9XX` y no modificar los vuelos de la semilla.
-- [ ] Exigir código HTTP y contenido en cada petición. Una petición sin comprobaciones hace fallar la revisión.
-- [ ] Nombrar cada comprobación con su caso: `CP-014 | responde 409`.
-- [ ] Job `API tests`: levanta la API con SQLite restaurada, ejecuta Newman y entrega JUnit y HTML.
-- [ ] Instalar Newman con versión fija en `qa/07-automation/api/`, aparte del producto y sin secretos de despliegue. La revisión con `npm audit` mostró 12 alertas altas y 1 crítica en sus dependencias.
+- [x] Exigir código HTTP y contenido en cada petición. Una petición sin comprobaciones hace fallar la revisión.
+- [x] Nombrar cada comprobación con su caso: `CP-014 | responde 409`.
+- [x] Job `API tests`: levanta la API con SQLite restaurada, ejecuta Newman y entrega JUnit y HTML.
+- [x] Instalar Newman con versión fija en `qa/07-automation/api/`, aparte del producto y sin secretos de despliegue. La revisión con `npm audit` mostró 12 alertas altas y 1 crítica en sus dependencias.
 
 El mock sirve para preparar la colección. **Un resultado contra el mock no cuenta como ejecución aprobada**, igual que en el plan de pruebas.
 
