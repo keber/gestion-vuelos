@@ -95,6 +95,7 @@ test("sin filtros devuelve todos los vuelos en orden, con la forma del contrato"
     departure_utc: "2026-11-26T12:00:00Z",
     arrival_utc: "2026-11-26T12:25:00Z",
     status: "Aterrizado",
+    revision: 3,
     updated_at_utc: "2026-11-26T12:25:00Z",
   });
 });

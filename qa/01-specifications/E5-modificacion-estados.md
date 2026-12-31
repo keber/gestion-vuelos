@@ -46,7 +46,7 @@ Las notificaciones, la auditoría y el detalle del historial se prueban en E6.
 
 ## Cambios simultáneos
 
-Cada modificación o cambio de estado envía la `revision` que se leyó (PO, 31/12/2026, GV-50).
+Cada modificación o cambio de estado envía la `revision` que se leyó. El PO decidió el 31/12/2026 que un vuelo que cambió responda 409 y no se guarde (GV-50); enviar `revision` es la forma que define el contrato.
 
 | Situación | Respuesta | Casos |
 | --- | --- | --- |

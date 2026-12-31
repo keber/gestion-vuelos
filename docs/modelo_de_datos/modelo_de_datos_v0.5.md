@@ -416,7 +416,7 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 | **400** | Solicitud inválida | Formato, longitud o campo obligatorio; retraso sin motivo o sin nueva salida posterior; llegada anterior a la salida; ruta, prefijo o catálogo no válidos |
 | **401**    | No autenticado     | Credenciales inválidas, token ausente, expirado o revocado                                        |
 | **403**    | Sin permiso        | Rol consulta intenta crear o modificar un vuelo (RN-AER-05)                                       |
-| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal |
+| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó |
 | **423**    | Cuenta bloqueada   | Acceso durante el bloqueo temporal (incluye Retry-After)                                          |
 
 *Los códigos siguen el [contrato de la API](../../contracts/openapi.yaml).*
@@ -516,7 +516,7 @@ UPDATE flights
  WHERE operation_id = 'AND-104' AND revision = 2;
 ```
 
-El 2 es la revisión que envió el cliente. Si la sentencia no cambia ninguna fila, otra operación modificó antes el vuelo: la API responde 409 `flight_changed`. No se debe usar `revision = revision + 1`, porque sobrescribiría ese cambio.
+El 2 es la revisión que envió el cliente. Si la sentencia no cambia ninguna fila, la API vuelve a leer el vuelo en la misma transacción: si no existe, responde 404; si está Cancelado o Aterrizado, 409 `terminal_status`; si no, 409 `flight_changed`. Sin la condición `AND revision = 2`, el cambio sobrescribiría el de otra persona.
 
 Un segundo retraso usa la misma sentencia. Una modificación simple no envía `status_reason`. La base no exige que `updated_at_utc` sea distinta de la anterior, porque dos operaciones pueden ocurrir en el mismo segundo; las separa la revisión.
 
