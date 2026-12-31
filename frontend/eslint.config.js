@@ -23,9 +23,18 @@ export default tseslint.config(
       "src/routes/**",
       "src/components/**",
       "src/app/store.tsx",
+      "src/features/acceso/sesion.tsx",
       "src/features/vuelos/Tablero.tsx",
     ],
     rules: { "react-refresh/only-export-components": "off" },
+  },
+  {
+    // Toda petición pasa por el cliente HTTP, que agrega el token y unifica los errores.
+    files: ["src/**"],
+    ignores: ["src/lib/api.ts"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: "Usa pedir() de @/lib/api." }],
+    },
   },
   prettier,
 );

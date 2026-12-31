@@ -20,6 +20,8 @@ Define qué se prueba en el simulador, cómo, con qué datos y con qué criterio
 
 **Exclusión declarada por el PO (28/12/2026):** programar un vuelo con salida en el pasado. Ninguna fuente define si debe aceptarse o rechazarse, así que no se prueba y ninguno de los dos comportamientos se registra como defecto. Si se define una regla, se agrega el caso ([GV-39](https://tpruebaqa.atlassian.net/browse/GV-39)).
 
+**Tampoco se prueban**, porque quedan fuera del MVP: el autorregistro, el cambio de contraseña y listar, editar o desactivar usuarios desde la aplicación (GV-23).
+
 Tobalaba (SCTB) es el aeródromo principal y Vitacura (SCLC), el de enlace. Los nombres y códigos de los aeródromos son reales; los vuelos, aerolíneas, usuarios y horarios son ficticios (P-10).
 
 ## 2. Objetivos de calidad
@@ -36,10 +38,10 @@ La prioridad surge de la [matriz de riesgos](matriz-riesgos.md). Los mínimos su
 
 | Épica | Funcionalidad | Requisitos | Riesgos | Prioridad | Casos mínimos |
 | --- | --- | --- | --- | --- | --- |
-| E1 | Registro, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10 | Alta | 7 |
+| E1 | Usuarios, acceso y roles | RF-AER-01, 02; RN-AER-05 | R-10, R-18 | Alta | 7 |
 | E2 | Catálogos | RN-AER-01 | R-11 | Media | 3 |
 | E3 | Programación de vuelos y duplicados | RF-AER-05, 06; RN-AER-01, 02, 03, 06 | R-06, R-07, R-17 | Alta | 7 |
-| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16 | Alta | 5 |
+| E4 | Consulta y filtros | RF-AER-03, 04; RN-AER-06 | R-07, R-16, R-19 | Alta | 5 |
 | E5 | Modificación, retraso, cancelación y estados | RF-AER-07, 08; RN-AER-05, 07 | R-12 | Alta | 5 |
 | E6 | Confirmaciones, historial y auditoría | RF-AER-09, 10; RN-AER-04, 07 | R-09 | Alta | 3 |
 | E8 | Panel administrativo | RF-AER-07, 08; RN-AER-05 | R-10 | Media | 2 |
@@ -50,18 +52,22 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 
 | Tema | Regla | Origen |
 | --- | --- | --- |
-| Registro | Nombre, usuario, correo y contraseña obligatorios. Siempre queda con rol Consulta | P-04, P-05 |
-| Contraseña | De 10 a 64 caracteres, con mayúscula, minúscula y dígito, sin el nombre de usuario | P-12 |
-| Acceso | 5 fallos seguidos bloquean 15 minutos: 423 con `Retry-After`. Los demás fallos responden el mismo 401 | P-12 |
+| Usuarios | Solo los crea un Administrador. Nombre, usuario, correo, contraseña y rol obligatorios. Sin autorregistro | P-04, P-05 |
+| Contraseña | De 10 a 64 caracteres y hasta 72 bytes, con mayúscula, minúscula y dígito, sin el nombre de usuario en ninguna combinación de mayúsculas | P-12, GV-88 |
+| Acceso | El usuario no distingue mayúsculas ni espacios en los extremos. 5 fallos seguidos bloquean 15 minutos: 423 con `Retry-After`. Los demás fallos responden el mismo 401 | P-12 |
 | Sesión | Vence a los 30 minutos sin actividad o a las 8 horas | P-12 |
 | Identificador | Aerolínea, guion y tres dígitos (`AND-104`). Sin distinguir mayúsculas; repetido responde 409 | P-06 |
 | Rutas | SCTB o SCLC en un extremo. SCSN ↔ SCVM responde 400 | P-08 |
 | Aeronave | Opcional; si se indica, el modelo debe estar activo | P-11 |
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
-| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso | GV-47 |
-| Consulta | Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
+| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47, GV-50 |
+| Motivo | De 5 a 200 caracteres, sin contar los espacios de los extremos, que se quitan al guardar | GV-50, GV-59 |
+| Cambios simultáneos | Si el vuelo cambió desde que se leyó, el segundo cambio responde 409 y no se guarda | GV-50 |
+| Cancelación | Exige motivo. Conserva el vuelo y su historial | P-02, GV-50 |
+| Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
+| Auditoría | Operaciones sobre vuelos, creación de usuarios, accesos e intentos sin permiso. No se auditan los rechazos por datos inválidos (400) ni por conflicto (409), ni los cambios en catálogos | GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 
 ## 4. Estrategia
@@ -80,7 +86,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 
 **Técnicas:** partición de equivalencias y valores límite para campos y fechas, tabla de decisión para permisos y matriz de transiciones para estados.
 
-**Flujo crítico a automatizar:** registro → acceso → programar → filtrar → retrasar → cancelar → revisar historial. Cada paso comprueba el código HTTP o el texto esperado, no solo que la pantalla abra.
+**Flujo crítico a automatizar:** crear usuario → acceso → programar → filtrar → retrasar → cancelar → revisar historial. Cada paso comprueba el código HTTP o el texto esperado, no solo que la pantalla abra.
 
 **Navegadores:** Chromium en cada PR. Firefox se agrega solo en la regresión final.
 
@@ -183,7 +189,7 @@ El cronograma se lleva en Jira. Los sprints siguen la modalidad de 10 semanas de
 | 3 | 11/01 al 22/01 | **Suite automatizada** | Regresión, performance, ejecución integral y defectos |
 | 4 | 25/01 al 05/02 | **Informe final y defensa** | Informe de hasta 10 páginas, matriz de trazabilidad y presentación de 15 a 20 minutos |
 
-La matriz de riesgos y este plan se entregan después de las fechas previstas para los Sprints 0 y 1.
+La matriz de riesgos y este plan se entregaron después de lo previsto. El [registro del cronograma](../cronograma.md) compara lo planificado con lo real.
 
 ## 11. Riesgos
 
@@ -197,6 +203,16 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Performance | JMeter | 28/12/2026 |
 | Navegadores | Chromium en cada PR; Firefox solo en la regresión final | 28/12/2026 |
 | Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
+| Usuarios | Solo un Administrador crea usuarios; se descarta el autorregistro | 28/12/2026 |
+| Consulta | La pantalla abre con todos los vuelos; el panel administrativo, con los de hoy | 29/12/2026 |
+| Postergar la salida | Solo con Retrasar, para que siempre quede el motivo. Editar permite adelantarla | 30/12/2026 |
+| Motivo al cancelar | Obligatorio, exigido por la API. Precisa lo que P-02 pide registrar | 30/12/2026 |
+| Espacios en el motivo y en los catálogos | Se quitan los de los extremos, en lugar de rechazarlos | 30/12/2026 |
+| Auditoría de rechazos | Los 400 y los 409 no se auditan | 30/12/2026 |
+| Nombres de los catálogos | No se repiten en aeródromos, aerolíneas ni modelos; lo exige la API. Un nombre que solo cambia en tildes cuenta como repetido | 31/12/2026 |
+| Intentos sin permiso | Se auditan como `access_denied`, salvo en vuelos y usuarios, que llevan la acción de la operación | 31/12/2026 |
+| Zona horaria de un aeródromo | `Región/Ciudad` o `UTC` | 31/12/2026 |
+| Auditoría de catálogos | Fuera del MVP; queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93) | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 

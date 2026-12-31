@@ -14,13 +14,28 @@ La rama `qa` comparte nombre con la carpeta `qa/`. Usa `git switch qa` y `origin
 
 Flujo de promoción: `develop → qa → main`. GV-XX es la clave real de [Jira](https://tpruebaqa.atlassian.net/browse/GV-20). DEF-XXX es un identificador opcional del registro QA y no reemplaza la clave Jira al final del mensaje de commit; el alcance identifica el módulo o área.
 
+### Borrado de ramas
+
+Al integrar un PR, GitHub borra automáticamente su rama de origen. `main`, `qa` y `develop` se conservan porque un ruleset impide borrarlas.
+
+| Configuración | Dónde se administra |
+|---|---|
+| Protección contra el borrado (`deletion = true`) | Terraform, en `infra/github/main.tf` |
+| *Automatically delete head branches* | A mano, en *Settings → General → Pull Requests* de GitHub |
+
+No quites la protección mientras el borrado automático esté activado: al promover `develop → qa` o `qa → main`, GitHub también borraría `develop` o `qa`.
+
+Si una rama se borró antes de tiempo, se recupera con *Restore branch* en su PR. En tu copia local, `git fetch --prune` quita las referencias a ramas remotas ya borradas.
+
 ## Commits
 
 La [Guía de contribución](../CONTRIBUTING.md) es la fuente de verdad de la convención de commits: tipos permitidos, alcance opcional, descripción y una clave Jira al final del título.
 
 Las claves GV adicionales, el identificador de la tarea del backlog (`T-XX`) y los identificadores RF/RN o DEF pueden indicarse en el cuerpo cuando aporten trazabilidad.
 
-El hook local opt-in y el job informativo de CI comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. Los avisos no impiden un commit ni un PR.
+El hook local opt-in y CI, en el job `QA smoke`, comprueban la estructura del título según la Guía de contribución (incluida una clave Jira `GV-N` positiva al final). No comprueban el idioma ni el infinitivo; esos criterios requieren revisión humana. El hook solo avisa; en los PR a `develop`, un commit que no cumple impide integrarlos.
+
+Los tipos determinan la [versión de cada release](despliegue.md#releases), así que importa elegir el correcto. Para corregir el mensaje del último commit de tu rama, usa `git commit --amend` y `git push --force-with-lease`; para uno anterior, `git rebase -i`.
 
 ## Pull requests
 

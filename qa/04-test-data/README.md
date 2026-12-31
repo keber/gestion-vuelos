@@ -18,4 +18,4 @@ Cada petición incumple una sola regla; el resto es válido.
 - **Después de cada caso:** la cantidad de vuelos y su historial no cambian. En los duplicados, además, AND-101 conserva sus datos.
 - **Dónde ejecutarlos:** solo en la API real. El mock no valida ni aplica reglas, así que acepta estas peticiones.
 
-La API real todavía no tiene estas rutas ni estos datos. Dependen de [GV-26](https://tpruebaqa.atlassian.net/browse/GV-26) (acceso), [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) (programación), [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (modificación) y [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62) (datos semilla).
+La base de la API ya trae estos datos, con la semilla v0.5 ([GV-62](https://tpruebaqa.atlassian.net/browse/GV-62)). Las rutas todavía no existen y dependen de [GV-26](https://tpruebaqa.atlassian.net/browse/GV-26) (acceso), [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) (programación) y [GV-50](https://tpruebaqa.atlassian.net/browse/GV-50) (modificación).

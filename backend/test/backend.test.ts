@@ -42,13 +42,18 @@ test("los datos se conservan al reabrir y la restauración vuelve a la semilla",
 
 test("ADMIN_PASSWORD reemplaza la contraseña pública del administrador", (t) => {
   const db = abrirBase(path.join(carpetaTemporal(t), "base.sqlite"), CLAVE);
-  t.after(() => db.close());
-  const hash = String(
-    db.prepare("SELECT password_hash FROM users WHERE username = 'admin.qa'").get()?.[
-      "password_hash"
-    ],
-  );
-  assert.ok(bcrypt.compareSync(CLAVE, hash));
+
+  try {
+    const hash = String(
+      db.prepare("SELECT password_hash FROM users WHERE username = 'admin.qa'").get()?.[
+        "password_hash"
+      ],
+    );
+
+    assert.ok(bcrypt.compareSync(CLAVE, hash));
+  } finally {
+    db.close();
+  }
 });
 
 test("una base con otra versión de esquema se rechaza", (t) => {
@@ -74,29 +79,39 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
   fs.writeFileSync(path.join(web, "assets/app-abc.js"), "1");
 
   const db = abrirBase(path.join(carpeta, "base.sqlite"));
-  const app = await crearApp({ entorno: "dev", version: "abc", carpetaWeb: web }, db);
-  t.after(async () => {
-    await app.close();
+
+  try {
+    const app = await crearApp({ entorno: "dev", version: "abc", carpetaWeb: web }, db);
+
+    try {
+      const salud = await app.inject("/api/health");
+      assert.equal(salud.statusCode, 200);
+      assert.deepEqual(salud.json(), {
+        estado: "ok",
+        entorno: "dev",
+        version: "abc",
+        esquema: 5,
+      });
+
+      for (const ruta of ["/", "/vuelo/3?x=1"]) {
+        const pagina = await app.inject(ruta);
+        assert.equal(pagina.statusCode, 200, ruta);
+        assert.match(pagina.body, /Gestión/);
+        assert.equal(pagina.headers["cache-control"], "no-cache");
+      }
+
+      const recurso = await app.inject("/assets/app-abc.js");
+      assert.match(String(recurso.headers["cache-control"]), /immutable/);
+
+      for (const ruta of ["/api/no-existe", "/api", "/assets/falta.js"]) {
+        const falta = await app.inject(ruta);
+        assert.equal(falta.statusCode, 404, ruta);
+        assert.deepEqual(falta.json(), { code: "not_found", message: "Recurso no encontrado" });
+      }
+    } finally {
+      await app.close();
+    }
+  } finally {
     db.close();
-  });
-
-  const salud = await app.inject("/api/health");
-  assert.equal(salud.statusCode, 200);
-  assert.deepEqual(salud.json(), { estado: "ok", entorno: "dev", version: "abc", esquema: 5 });
-
-  for (const ruta of ["/", "/vuelo/3?x=1"]) {
-    const pagina = await app.inject(ruta);
-    assert.equal(pagina.statusCode, 200, ruta);
-    assert.match(pagina.body, /Gestión/);
-    assert.equal(pagina.headers["cache-control"], "no-cache");
-  }
-
-  const recurso = await app.inject("/assets/app-abc.js");
-  assert.match(String(recurso.headers["cache-control"]), /immutable/);
-
-  for (const ruta of ["/api/no-existe", "/api", "/assets/falta.js"]) {
-    const falta = await app.inject(ruta);
-    assert.equal(falta.statusCode, 404, ruta);
-    assert.deepEqual(falta.json(), { code: "not_found", message: "Recurso no encontrado" });
   }
 });

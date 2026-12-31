@@ -9,9 +9,10 @@
 
 ## Vuelos creados por las pruebas
 
-- Los números 900 a 999 quedan reservados para pruebas: `AND-9XX`, `PSU-9XX`, `CEX-9XX` y `ACW-9XX`.
-- Las fechas son futuras respecto de la presentación del proyecto, en febrero de 2027: marzo de 2027 para el horario de verano y julio de 2027 para el de invierno. No uses abril, porque el día 4 cambia la hora.
+- Los números 900 a 999 quedan reservados para pruebas: `AND-9XX`, `PSU-9XX`, `CEX-9XX` y `ACW-9XX`, y los de las aerolíneas creadas para los casos de catálogos.
+- Las fechas son futuras respecto de la presentación del proyecto, en febrero de 2027: marzo de 2027 para el horario de verano y julio de 2027 para el de invierno. No uses abril, porque el día 4 cambia la hora; la excepción es CP-060, que prueba justamente ese cambio.
 - Cada prueba crea los vuelos que necesita y no modifica los de la semilla.
+- Toda modificación, retraso, cancelación o cambio de estado de un vuelo envía su `revision` vigente, también al preparar los datos (GV-50). Si falta, un Administrador recibe 400; sin sesión responde 401 y con el rol Consulta, 403. Solo se omite o se envía otra cuando el caso prueba eso o el vuelo no existe.
 - No existe un endpoint para borrar vuelos. En local y en CI se parte de una base restaurada en cada ejecución.
 - Una prueba no depende de los datos que dejó otra.
 

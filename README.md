@@ -4,17 +4,17 @@ Simulador de gestión de vuelos del bootcamp Testing en Chile. Usa React en el f
 
 ## Estructura del repositorio
 
-| Ruta | Responsabilidad |
-| --- | --- |
-| `frontend/` | Código de la interfaz web. Las pantallas consumen la API según el contrato compartido. |
-| `backend/` | API con Fastify y TypeScript, con persistencia en SQLite. Ver [su README](backend/README.md). |
-| `contracts/` | Contrato OpenAPI con rutas, datos de entrada y salida, errores y ejemplos que usan frontend, backend y QA. |
-| `mocks/` | Mock de la API con JSON Server, datos ficticios y reinicio. Ver [su README](mocks/README.md). |
-| `qa/` | Especificaciones, casos, datos, automatización y resultados de QA. Ver [su README](qa/README.md). |
-| `tests/db/` | Verificación de las restricciones de la base de datos. |
-| `deploy/` | Archivos que se instalan en el servidor. Ver [Despliegue](docs/despliegue.md). |
-| `infra/github/` | Terraform para administrar ramas, rulesets y entornos de GitHub. |
-| `.github/workflows/` | GitHub Actions para CI, verificación del origen de las promociones y despliegue. |
+| Ruta                 | Responsabilidad                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `frontend/`          | Código de la interfaz web. Las pantallas consumen la API según el contrato compartido.                     |
+| `backend/`           | API con Fastify y TypeScript, con persistencia en SQLite. Ver [su README](backend/README.md).              |
+| `contracts/`         | Contrato OpenAPI con rutas, datos de entrada y salida, errores y ejemplos que usan frontend, backend y QA. |
+| `mocks/`             | Mock de la API con JSON Server, datos ficticios y reinicio. Ver [su README](mocks/README.md).              |
+| `qa/`                | Especificaciones, casos, datos, automatización y resultados de QA. Ver [su README](qa/README.md).          |
+| `tests/db/`          | Verificación de las restricciones de la base de datos.                                                     |
+| `deploy/`            | Archivos que se instalan en el servidor. Ver [Despliegue](docs/despliegue.md).                             |
+| `infra/github/`      | Terraform para administrar ramas, rulesets y entornos de GitHub.                                           |
+| `.github/workflows/` | GitHub Actions para CI, verificación del origen de las promociones y despliegue.                           |
 
 Los archivos `.gitkeep` permiten versionar carpetas vacías. Pueden retirarse cuando se agregue el primer archivo de cada carpeta.
 
@@ -50,6 +50,35 @@ Cuando se implemente **programar un vuelo**, se propone agrupar el código por f
 
 El mock vive en `mocks/` y simula el contrato HTTP para que frontend y QA puedan avanzar en paralelo.
 
+## Autenticación y autorización
+
+El backend incorpora un módulo de autenticación y autorización
+ubicado en `backend/src/auth/`, desarrollado con Fastify,
+TypeScript y SQLite.
+
+El módulo contempla:
+
+- Inicio y cierre de sesión mediante tokens Bearer.
+- Almacenamiento seguro de contraseñas mediante bcrypt.
+- Almacenamiento de tokens mediante hash SHA-256.
+- Bloqueo temporal por intentos fallidos de autenticación.
+- Expiración de sesiones por inactividad y duración máxima.
+- Control de acceso mediante los roles Administrador y Consulta.
+- Creación de usuarios restringida a administradores.
+- Validación de solicitudes y manejo de errores HTTP.
+- Recuperación del nombre completo real del usuario.
+- Registro de eventos de acceso y creación de usuarios en auditoría.
+
+El módulo utiliza el esquema SQLite versión 5 (GV-62)
+y el contrato OpenAPI actualizado (GV-27 y GV-86).
+
+La implementación incorpora las correcciones de GV-83,
+GV-84 y GV-85, junto con los mensajes de error aprobados
+por el Product Owner.
+
+Consulta el [README del backend](backend/README.md)
+para conocer los detalles técnicos y las pruebas automatizadas.
+
 ## Contribuir al proyecto
 
 Para conocer las reglas de colaboración y la convención de commits, consulta nuestra [Guía de contribución](CONTRIBUTING.md).
@@ -60,6 +89,7 @@ Para conocer las reglas de colaboración y la convención de commits, consulta n
 
 ## Convenciones y QA
 
+- [Cronograma](docs/cronograma.md): planificado y real, con sus desvíos.
 - [Convenciones del repositorio](docs/convenciones.md): ramas, commits, pull requests y trazabilidad.
 - [Trabajo de QA](qa/README.md): carpetas, flujo y comandos.
 - [Plan de pruebas](docs/qa/plan-de-pruebas.md) y [matriz de riesgos](docs/qa/matriz-riesgos.md).
@@ -74,4 +104,4 @@ git config --local core.hooksPath .githooks
 
 Si tienes un hook propio, consérvalo o integra manualmente el validador. Si no tenías una configuración previa y quieres desactivar este hook, ejecuta `git config --local --unset core.hooksPath`.
 
-El hook y el job informativo de CI para PR a `develop` avisan si un mensaje nuevo no cumple la [Guía de contribución](CONTRIBUTING.md): `tipo(alcance): descripción [GV-XX]` (alcance opcional); no bloquean el commit ni la integración.
+El hook avisa si un mensaje no cumple la [Guía de contribución](CONTRIBUTING.md): `tipo(alcance): descripción [GV-XX]` (alcance opcional); no bloquea el commit. En los PR a `develop`, CI hace la misma comprobación y sí impide integrarlos.
