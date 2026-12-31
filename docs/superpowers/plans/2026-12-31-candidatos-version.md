@@ -69,11 +69,11 @@
 | `main` recibe qa | lo mismo |
 | El commit tiene `v0.3.0-rc.2` vencido y `v0.4.0-rc.1` | `v0.4.0-rc.1` |
 | Coinciden `rc.9` y `rc.10` | `rc.10` |
-| Solo coincide `v0.3.0-rc.2`, vencido | error: contiene `v0.3.0-rc.2`, `venció` y `Deploy en develop` |
+| Solo coincide `v0.3.0-rc.2`, vencido | error: contiene `v0.3.0-rc.2`, `venció`, su commit y `Deploy de develop` |
 | Coincide `v0.2.1-rc.1`, nunca publicado, y la base es `v0.3.0` | error: `venció` |
 | Un commit directo en qa cambia un archivo | error: `no está en develop` y `develop → qa → main` |
 | Promoción con `git merge --squash` | error: `merge commit` |
-| Qa recibió un commit de `develop` todavía sin tag | error: `todavía no tiene candidato` y `Deploy en develop` |
+| Qa recibió un commit de `develop` todavía sin tag | error: `todavía no tiene candidato` y su commit |
 | Qa tiene `v0.3.0-rc.1` y `develop` ya avanzó a `v0.3.0-rc.2` | `v0.3.0-rc.1` |
 | `main` ya tiene `v0.3.0`, que salió de ese candidato | el mismo candidato, código 0 |
 | `comprobar v0.3.0-rc.1` si `v0.3.0` apareció después y salió de otro candidato | error: `venció` |

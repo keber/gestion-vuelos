@@ -24,9 +24,9 @@ Que un mismo código conserve su nombre en dev, qa y producción, y que ese nomb
 
    | Causa | Qué pide |
    | --- | --- |
-   | Solo hay candidatos vencidos | Reejecutar `Deploy` en `develop` y luego este |
+   | Solo hay candidatos vencidos | Reejecutar el `Deploy` de `develop` de ese commit, que el error nombra, y luego este |
    | Hay un candidato con el mismo contenido, pero no en el historial (*squash* o *rebase*) | Promover con *merge commit* |
-   | El contenido está en `develop`, pero sin candidato | Esperar a que termine `Deploy` en `develop`, o reejecutarlo si falló, y luego este |
+   | El contenido está en `develop`, pero sin candidato | Esperar a que termine el `Deploy` de ese commit, que el error nombra, o reejecutarlo si falló o se canceló, y luego este |
    | El contenido no está en `develop` | Llevar el cambio por `develop → qa → main` |
 
 4. **Revalidación.** Después de la aprobación y antes de mover la etiqueta del entorno, se comprueba que el candidato siga vigente. Si la versión final ya salió de él, continúa sin crear otro release. Si salió de otro, falla antes de desplegar.

@@ -54,10 +54,12 @@ Integra las promociones con ***merge commit***. El workflow busca el candidato c
 
 | El error dice que | Qué hacer |
 | --- | --- |
-| El candidato venció | Mientras se validaba, se publicó su versión con otro contenido, o una posterior. En `develop`, usa **Re-run all jobs** en el último `Deploy` para asignar otro; luego, lo mismo en la promoción |
+| El candidato venció | Mientras se validaba, se publicó su versión con otro contenido, o una posterior. Usa **Re-run all jobs** en el `Deploy` de `develop` del commit que indica el error, para asignarle otro; luego, lo mismo en la promoción |
 | Su commit no está en el historial | Se promovió con *squash* o *rebase*. Repite la promoción con *merge commit* |
-| Todavía no tiene candidato | Espera a que termine `Deploy` en `develop`, o reejecútalo si falló; luego, reejecuta la promoción |
+| Todavía no tiene candidato | Espera a que termine el `Deploy` del commit que indica el error o, si falló o se canceló, usa **Re-run all jobs** en él; luego, reejecuta la promoción |
 | El contenido no está en `develop` | Alguien cambió `qa` o `main` directamente. Lleva el cambio por `develop → qa → main` |
+
+Si `develop` ya había avanzado, reejecutar el `Deploy` de un commit anterior deja dev en ese commit. Para volver al más reciente, reejecuta después el último `Deploy` de `develop`.
 
 Las urgencias siguen el mismo recorrido, con prioridad. En producción, la vigencia se comprueba otra vez después de la aprobación manual.
 

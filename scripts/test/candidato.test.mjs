@@ -209,7 +209,25 @@ test("elegir en main ya publicado devuelve el mismo candidato", (t) => {
 test("elegir rechaza un candidato vencido", (t) => {
   const p = vencido(t);
   p.promover("develop", "qa");
-  fallo(p.ejecutar(["elegir"]), "v0.3.0-rc.2", "venció", "Deploy en develop");
+  fallo(p.ejecutar(["elegir"]), "v0.3.0-rc.2", "venció", "Deploy de develop");
+});
+
+test("el error de un candidato vencido nombra su commit aunque develop haya avanzado", (t) => {
+  const p = vencido(t);
+  const commit = p.git("rev-parse", "develop");
+  p.promover("develop", "qa");
+  p.git("checkout", "-q", "develop");
+  p.cambio("feat: c [GV-1]");
+  p.git("tag", "v0.3.0-rc.3");
+  p.git("checkout", "-q", "qa");
+  fallo(p.ejecutar(["elegir"]), "v0.3.0-rc.2", commit.slice(0, 7), "Re-run all jobs");
+
+  // Lo que pide el error resuelve la promoción.
+  p.git("checkout", "-q", commit);
+  correcto(p.ejecutar(["asignar"]), "v0.4.0-rc.1");
+  p.git("tag", "v0.4.0-rc.1");
+  p.git("checkout", "-q", "qa");
+  correcto(p.ejecutar(["elegir"]), "v0.4.0-rc.1");
 });
 
 test("elegir rechaza un candidato menor que la última versión", (t) => {
@@ -248,8 +266,12 @@ test("elegir rechaza una promoción con squash", (t) => {
 test("elegir pide esperar si develop aún no publicó el candidato", (t) => {
   const p = proyecto(t, "v0.2.0");
   p.cambio("feat: a [GV-1]");
+  const commit = p.git("rev-parse", "--short", "develop");
   p.promover("develop", "qa");
-  fallo(p.ejecutar(["elegir"]), "todavía no tiene candidato", "Deploy en develop");
+  p.git("checkout", "-q", "develop");
+  p.cambio("feat: b [GV-1]");
+  p.git("checkout", "-q", "qa");
+  fallo(p.ejecutar(["elegir"]), "todavía no tiene candidato", commit, "se canceló", "Re-run all jobs");
 });
 
 // comprobar

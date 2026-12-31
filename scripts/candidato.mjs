@@ -40,9 +40,12 @@ function estaVigente(candidato) {
   return !base || comparar(version, base) > 0;
 }
 
+const corto = (ref) => git("rev-parse", "--short", `${ref}^{commit}`);
+
 const vencio = (candidato) =>
   `El candidato ${candidato} venció: su versión ya se publicó con otro contenido o hay una posterior. ` +
-  "Reejecuta el workflow Deploy en develop para asignar otro y luego este.";
+  `Para asignarle otro, usa "Re-run all jobs" en el Deploy de develop del commit ${corto(candidato)}, ` +
+  "y luego en este.";
 
 function elegir() {
   const actual = contenido("HEAD");
@@ -60,10 +63,14 @@ function elegir() {
         "Las promociones deben integrarse con merge commit, no con squash ni rebase.",
     );
   }
-  if (lineas(git("log", "--format=%T", "refs/remotes/origin/develop")).includes(actual)) {
+  const enDevelop = lineas(git("log", "--format=%h %T", "refs/remotes/origin/develop"))
+    .map((linea) => linea.split(" "))
+    .find(([, tree]) => tree === actual);
+  if (enDevelop) {
     throw new Rechazo(
-      "Este contenido está en develop, pero todavía no tiene candidato. " +
-        "Espera a que termine el workflow Deploy en develop, o reejecútalo si falló, y luego reejecuta este.",
+      `Este contenido está en develop (commit ${enDevelop[0]}), pero todavía no tiene candidato. ` +
+        'Espera a que termine el Deploy de ese commit o, si falló o se canceló, usa "Re-run all jobs" en él. ' +
+        "Luego, reejecuta este.",
     );
   }
   throw new Rechazo(
