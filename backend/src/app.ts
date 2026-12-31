@@ -6,7 +6,9 @@ import Fastify, { type FastifyInstance } from "fastify";
 
 import type { Config } from "./config.ts";
 import { versionEsquema } from "./db/base.ts";
+import { exigirAutenticacion } from "./auth/middleware.ts";
 import { registrarRutasAuth } from "./auth/rutas.ts";
+import { registrarRutasConsulta } from "./vuelos/rutas-consulta.ts";
 
 export async function crearApp(
   config: Pick<Config, "entorno" | "version" | "carpetaWeb">,
@@ -17,6 +19,9 @@ export async function crearApp(
 
   // Registrar las rutas de autenticación y creación de usuarios.
   registrarRutasAuth(app, db);
+
+  // Consultar vuelos: ambos roles, con sesión.
+  registrarRutasConsulta(app, db, exigirAutenticacion(db));
 
   app.get("/api/health", (_peticion, respuesta) => {
     // Cada despliegue comprueba aquí qué versión quedó publicada.

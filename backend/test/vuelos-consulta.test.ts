@@ -7,6 +7,7 @@ import { test, type TestContext } from "node:test";
 
 import Fastify, { type FastifyInstance } from "fastify";
 
+import { crearApp } from "../src/app.ts";
 import { abrirBase } from "../src/db/base.ts";
 import { prepararConsulta } from "../src/vuelos/consulta.ts";
 import { rangoDelDia, type FiltrosVuelos } from "../src/vuelos/filtros.ts";
@@ -301,6 +302,38 @@ test("sin sesión responde 401, antes de validar los datos", async (t) => {
     const respuesta = await app.inject(url);
     assert.equal(respuesta.statusCode, 401, url);
     assert.deepEqual(respuesta.json(), SIN_SESION);
+  }
+});
+
+test("la aplicación exige una sesión real y admite ambos roles", async (t) => {
+  const { db } = preparar(t);
+  const app = await crearApp({ entorno: "local", version: "abc", carpetaWeb: undefined }, db);
+  // La base la cierra preparar(); esta aplicación no la usa al cerrarse.
+  t.after(() => app.close());
+
+  for (const url of ["/api/vuelos", "/api/vuelos?date=ayer", "/api/vuelos/AND-101"]) {
+    for (const headers of [{}, { authorization: `Bearer ${"a".repeat(64)}` }]) {
+      const respuesta = await app.inject({ url, headers });
+      assert.equal(respuesta.statusCode, 401, url);
+      assert.deepEqual(respuesta.json(), SIN_SESION);
+    }
+  }
+
+  for (const [username, password] of [
+    ["consulta.uno", "Consulta-Uno-26x"],
+    ["admin.qa", "Adm1n-Simulador-26"],
+  ]) {
+    const ingreso = await app.inject({
+      method: "POST",
+      url: "/api/auth/login",
+      payload: { username, password },
+    });
+    const headers = { authorization: `Bearer ${ingreso.json().token}` };
+    const lista = await app.inject({ url: "/api/vuelos", headers });
+    assert.equal(lista.statusCode, 200, username);
+    assert.equal(lista.json().total, SEMILLA.length);
+    const detalle = await app.inject({ url: "/api/vuelos/AND-101", headers });
+    assert.equal(detalle.json().operation_id, "AND-101");
   }
 });
 

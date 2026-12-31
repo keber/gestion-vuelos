@@ -8,9 +8,7 @@ import { validarFiltros } from "./filtros.ts";
 /**
  * Registra `GET /vuelos` y `GET /vuelos/{operation_id}`, para ambos roles.
  *
- * `exigirSesion` es obligatorio para no publicar los vuelos sin control de acceso. Falta conectar
- * estas rutas en app.ts con el middleware de GV-26:
- * `registrarRutasConsulta(app, db, exigirAutenticacion(db))`.
+ * `exigirSesion` es obligatorio para no publicar los vuelos sin control de acceso.
  */
 export function registrarRutasConsulta(
   app: FastifyInstance,
