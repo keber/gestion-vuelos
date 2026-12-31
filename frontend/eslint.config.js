@@ -27,5 +27,13 @@ export default tseslint.config(
     ],
     rules: { "react-refresh/only-export-components": "off" },
   },
+  {
+    // Toda petición pasa por el cliente HTTP, que agrega el token y unifica los errores.
+    files: ["src/**"],
+    ignores: ["src/lib/api.ts"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: "Usa pedir() de @/lib/api." }],
+    },
+  },
   prettier,
 );
