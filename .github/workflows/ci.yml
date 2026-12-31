@@ -102,7 +102,9 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
-      - run: npx playwright install --with-deps --only-shell chromium
+      # Sin --with-deps: ubuntu-latest ya trae las bibliotecas y el mirror de apt a veces tarda minutos.
+      - run: npx playwright install --only-shell chromium
+        timeout-minutes: 3
       - name: Build and start the app with a clean database
         run: |
           docker build --build-arg "VERSION=$GITHUB_SHA" -t gestion-vuelos:qa ../../..

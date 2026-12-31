@@ -45,7 +45,7 @@ La auditoría de ingresos, fallos, bloqueos y cierres de sesión (`login_ok`, `l
 
 ## Permisos
 
-Matriz de GV-23, con la creación de usuarios agregada:
+Matriz de GV-23, con la creación de usuarios, las notificaciones y la restauración agregadas:
 
 | Acción | Sin sesión | Consulta | Administrador |
 | --- | --- | --- | --- |
@@ -56,6 +56,8 @@ Matriz de GV-23, con la creación de usuarios agregada:
 | Crear, editar o desactivar catálogos | 401 | 403 | Sí |
 | Entrar al panel administrativo | Ingreso | No | Sí |
 | Consultar la auditoría | 401 | 403 | Sí |
+| Consultar las notificaciones | 401 | 403 | Sí |
+| Restaurar la semilla (en producción, 404) | 401 | 403 | Sí |
 
 La API lo comprueba aunque la interfaz oculte los botones. Casos: CP-033 y CP-035 a CP-038. El permiso para programar vuelos está en CP-020 (E3).
 

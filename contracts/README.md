@@ -29,14 +29,14 @@ El mock oficial del proyecto usa JSON Server y está en [`mocks/`](../mocks/READ
 | Consulta | Filtros, orden y mensaje sin resultados | GV-41 |
 | Estados | 9 transiciones, segundo retraso permitido, estados finales bloqueados | P-03, GV-47 |
 | Trazabilidad | Una confirmación por operación; el historial incluye la creación | GV-53, GV-59 |
+| Restaurar la semilla | `POST /restauracion`, solo Administrador; en producción responde 404. Borra también usuarios agregados, historial, auditoría y sesiones, como excepción a la inmutabilidad, y deja un evento de auditoría. Confirmado por el PO el 30/12/2026 | Antecedentes del curso, GV-59 |
+| Notificaciones | `GET /notificaciones`, solo Administrador; Consulta recibe 403. Confirmado por el PO el 30/12/2026 | P-02, GV-23 |
+| Llegadas y salidas | Filtro opcional `direction`, que exige `airport`. Las vistas Llegadas y Salidas usan SCTB por defecto. Confirmado por el PO el 30/12/2026 | Antecedentes del curso (MUST-03), GV-41 |
+| Nombres de campos | Campos y parámetros en inglés y `snake_case`; rutas y valores de negocio, en español. `/health` conserva sus nombres, porque el despliegue los consulta. Confirmado por el PO el 30/12/2026 | GV-23, GV-59 |
 
 ## Supuestos por confirmar
 
-1. **Restaurar la semilla:** `POST /restauracion`, solo Administrador y deshabilitado en producción. El dashboard del curso pide un botón o endpoint; GV-59 solo menciona un comando.
-2. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
-3. **Notificaciones:** solo Administrador; la matriz de permisos de GV-23 no las menciona.
-4. **Llegadas y salidas:** filtro `direction`, para las vistas de SCTB que pide el dashboard.
-5. **Nombres de campos:** en inglés, como el modelo de datos y GV-23.
+1. **Motivo al cancelar:** opcional. La maqueta actual lo exige.
 
 ## Relación con el modelo de datos
 

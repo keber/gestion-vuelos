@@ -16,7 +16,7 @@ const VALORES = {
   prioridad: ORDEN,
   tipo: ["positivo", "negativo", "limite", "permisos", "exploratorio"],
   origen: ["REQUISITO", "CONTRATO", "OBSERVADO"],
-  automatizacion: ["api", "e2e", "api+e2e", "manual"],
+  automatizacion: ["api", "e2e", "api+e2e", "performance", "manual"],
   estado: ["borrador", "listo", "PENDING-CODE", "obsoleto"],
 };
 const CAMPOS = ["id", "titulo", "requisitos", "riesgos", "jira", "xray", ...Object.keys(VALORES)];
