@@ -129,8 +129,8 @@ operaciones al rol Administrador.
 En la creación de usuarios se comprueba la autenticación
 y el rol antes de procesar y validar el cuerpo de la solicitud.
 
-La protección de los futuros endpoints de vuelos, catálogos
-y otros módulos deberá incorporarse durante su implementación.
+Las consultas de vuelos y de catálogos exigen sesión. Los endpoints
+que falten deberán incorporar su protección al implementarse.
 
 ### Creación de usuarios
 
