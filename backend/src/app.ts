@@ -2,7 +2,7 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 
 import type { Config } from "./config.ts";
 import { versionEsquema } from "./db/base.ts";
@@ -22,7 +22,8 @@ export async function crearApp(
     routerOptions: { maxParamLength: 16_384 },
     // Direcciones mal codificadas, como /api/%ZZ: Fastify las rechaza antes de buscar la ruta.
     frameworkErrors: (_error, _peticion, respuesta) => {
-      respuesta
+      // El tipo genérico de Fastify para esta opción no admite enviar un cuerpo.
+      (respuesta as FastifyReply)
         .code(400)
         .header("cache-control", "no-store")
         .send({ code: "validation_error", message: "La solicitud no es válida." });
