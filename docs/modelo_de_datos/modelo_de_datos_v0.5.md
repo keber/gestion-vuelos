@@ -416,7 +416,7 @@ Hasta la v0.3 el modelo solo tenía password_hash (con SHA-256 sin sal, "solo pa
 | **400** | Solicitud inválida | Formato, longitud o campo obligatorio; retraso sin motivo o sin nueva salida posterior; llegada anterior a la salida; ruta, prefijo o catálogo no válidos |
 | **401**    | No autenticado     | Credenciales inválidas, token ausente, expirado o revocado                                        |
 | **403**    | Sin permiso        | Rol consulta intenta crear o modificar un vuelo (RN-AER-05)                                       |
-| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal |
+| **409**    | Conflicto          | Identificador de operación duplicado; transición de estado no permitida; vuelo en estado terminal; vuelo que cambió desde que se leyó |
 | **423**    | Cuenta bloqueada   | Acceso durante el bloqueo temporal (incluye Retry-After)                                          |
 
 *Los códigos siguen el [contrato de la API](../../contracts/openapi.yaml).*
@@ -501,7 +501,7 @@ stateDiagram-v2
 | **Disparador de bloqueo terminal** | Rechaza el cambio de estado, horario, aeronave, aerolínea o ruta si el estado actual es terminal (la API lo traduce a 409). |
 | **Disparador de transición**       | Rechaza un cambio de estado que no figure en flight_status_transitions (409).                                                         |
 | **Disparadores de retraso** | Rechazan el paso a Retrasado sin motivo o sin una salida posterior a la vigente (400). Un segundo retraso sin motivo se guarda como una modificación: debe rechazarlo la API. |
-| **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. |
+| **flights.revision** | Cada operación la aumenta en 1. Un disparador rechaza el cambio si no se informa. La API la compara con la que envió el cliente y, si no coincide, responde 409 (GV-50). |
 | **flight_history.reason** | El disparador de historial copia `status_reason` en cada fila de la operación y luego lo deja en nulo. |
 
 SQLite no devuelve códigos HTTP: los disparadores abortan con un mensaje y la capa de API lo traduce a 400 o 409. El detalle está en schema.sql.
@@ -512,9 +512,11 @@ La API aplica cada operación en una transacción. El cambio va en un solo `UPDA
 UPDATE flights
    SET status = 'Retrasado', status_reason = 'Visibilidad reducida en el origen',
        departure_utc = '2026-12-28T13:30:00Z', arrival_utc = '2026-12-28T14:30:00Z',
-       revision = revision + 1, updated_by = 1, updated_at_utc = '2026-12-28T12:00:00Z'
- WHERE operation_id = 'AND-104';
+       revision = 3, updated_by = 1, updated_at_utc = '2026-12-28T12:00:00Z'
+ WHERE operation_id = 'AND-104' AND revision = 2;
 ```
+
+El 2 es la revisión que envió el cliente. Si la sentencia no cambia ninguna fila, la API vuelve a leer el vuelo en la misma transacción: si no existe, responde 404; si está Cancelado o Aterrizado, 409 `terminal_status`; si no, 409 `flight_changed`. Sin la condición `AND revision = 2`, el cambio sobrescribiría el de otra persona.
 
 Un segundo retraso usa la misma sentencia. Una modificación simple no envía `status_reason`. La base no exige que `updated_at_utc` sea distinta de la anterior, porque dos operaciones pueden ocurrir en el mismo segundo; las separa la revisión.
 

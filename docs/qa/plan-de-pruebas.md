@@ -62,6 +62,7 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
 | Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47, GV-50 |
 | Motivo | De 5 a 200 caracteres, sin contar los espacios de los extremos, que se quitan al guardar | GV-50, GV-59 |
+| Cambios simultáneos | Si el vuelo cambió desde que se leyó, el segundo cambio responde 409 y no se guarda | GV-50 |
 | Cancelación | Exige motivo. Conserva el vuelo y su historial | P-02, GV-50 |
 | Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |

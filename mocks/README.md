@@ -45,7 +45,7 @@ Los aeródromos activos y los modelos de aeronave son referencias reales; los vu
 
 `GET /usuarios` existe solo en el mock, para revisar los usuarios de prueba. No está en el contrato, así que el frontend no debe usarlo.
 
-**El mock no valida ni aplica reglas.** Acepta duplicados, rutas no permitidas, transiciones inválidas y peticiones sin sesión. Eso corresponde a la API real: acceso y permisos en [GV-26](https://tpruebaqa.atlassian.net/browse/GV-26), programación de vuelos en [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) y persistencia en [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62). Por eso, una prueba de esas reglas contra el mock no es válida.
+**El mock no valida ni aplica reglas.** Acepta duplicados, rutas no permitidas, transiciones inválidas, cambios con una `revision` antigua o ausente y peticiones sin sesión. Eso corresponde a la API real: acceso y permisos en [GV-26](https://tpruebaqa.atlassian.net/browse/GV-26), programación de vuelos en [GV-38](https://tpruebaqa.atlassian.net/browse/GV-38) y persistencia en [GV-62](https://tpruebaqa.atlassian.net/browse/GV-62). Por eso, una prueba de esas reglas contra el mock no es válida.
 
 ## Comparar el mock con el contrato (opcional)
 

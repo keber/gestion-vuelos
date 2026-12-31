@@ -18,6 +18,7 @@ export interface Vuelo {
   departure_utc: string;
   arrival_utc: string;
   status: Estado;
+  revision: number;
   updated_at_utc: string;
 }
 
@@ -28,10 +29,10 @@ export interface ResultadoVuelos {
   items: Vuelo[];
 }
 
-type Fila = Record<string, string> & { aircraft_id: number | null };
+type Fila = Record<string, string> & { aircraft_id: number | null; revision: number };
 
 const SELECCION = `
-  SELECT f.operation_id, f.departure_utc, f.arrival_utc, f.status, f.updated_at_utc,
+  SELECT f.operation_id, f.departure_utc, f.arrival_utc, f.status, f.revision, f.updated_at_utc,
          l.code AS airline_code, l.name AS airline_name,
          o.code AS origin_code, o.name AS origin_name, o.timezone AS origin_timezone,
          d.code AS destination_code, d.name AS destination_name, d.timezone AS destination_timezone,
@@ -109,6 +110,7 @@ function presentar(fila: Fila): Vuelo {
     departure_utc: fila["departure_utc"]!,
     arrival_utc: fila["arrival_utc"]!,
     status: fila["status"] as Estado,
+    revision: fila.revision,
     updated_at_utc: fila["updated_at_utc"]!,
   };
 }
