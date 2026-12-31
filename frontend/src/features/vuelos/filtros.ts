@@ -11,6 +11,9 @@ export type NombreFiltro = keyof typeof NOMBRES_FILTRO;
 /** Un filtro sin valor no se aplica. */
 export type Filtros = { [F in NombreFiltro]?: string | undefined };
 
+/** `id` del mensaje de un filtro rechazado, para enlazarlo con su campo. */
+export const idErrorFiltro = (nombre: string) => `error-filtro-${nombre}`;
+
 const NOMBRES = Object.keys(NOMBRES_FILTRO) as NombreFiltro[];
 
 /**
@@ -37,5 +40,6 @@ export function armarConsulta(filtros: Filtros, direccion?: Direccion): string {
     if (valor !== undefined) parametros.set(nombre, valor);
   }
   if (direccion) parametros.set("direction", direccion);
-  return parametros.size > 0 ? `?${parametros}` : "";
+  const texto = parametros.toString();
+  return texto && `?${texto}`;
 }

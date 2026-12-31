@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Pencil } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { ErrorCarga } from "@/components/ErrorCarga";
 import { Codigo, EstadoChip, Ficticio, VERBO } from "@/components/piezas";
@@ -24,16 +24,17 @@ import { ErrorApi } from "@/lib/api";
 import { useCarga } from "@/lib/useCarga";
 
 export function DetalleVuelo({ id }: { id: string }) {
-  const { usuario } = useSesion();
-  // Al cerrar la sesión, esta pantalla sigue montada un instante: sin usuario no consulta.
-  const {
-    datos: vuelo,
-    error,
-    reintentar,
-  } = useCarga(usuario && id, (senal) => obtenerVuelo(id, senal));
+  const { datos: vuelo, error, reintentar } = useCarga(id, (senal) => obtenerVuelo(id, senal));
+
+  const seccion = useRef<HTMLElement>(null);
 
   return (
-    <section>
+    <section
+      ref={seccion}
+      tabIndex={-1}
+      aria-label={`Vuelo ${vuelo?.operation_id ?? id}`}
+      className="outline-hidden"
+    >
       <Link
         to="/vuelos"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
@@ -58,7 +59,15 @@ export function DetalleVuelo({ id }: { id: string }) {
           </Button>
         </div>
       ) : error ? (
-        <ErrorCarga titulo="No pudimos cargar el vuelo" error={error} alReintentar={reintentar} />
+        <ErrorCarga
+          titulo="No pudimos cargar el vuelo"
+          error={error}
+          alReintentar={() => {
+            reintentar();
+            // El botón desaparece al cargar: el foco pasa a la sección, que sigue en pantalla.
+            seccion.current?.focus();
+          }}
+        />
       ) : (
         <div className="mt-3">
           <p role="status" className="text-sm text-muted-foreground">

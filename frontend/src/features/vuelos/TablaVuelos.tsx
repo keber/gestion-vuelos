@@ -33,10 +33,13 @@ const COLUMNAS = [
 
 /** Tabla de vuelos en el orden recibido. Con `vuelos` en `null` muestra que está cargando. */
 export function TablaVuelos({
+  nombre,
   vuelos,
   vacio,
   alElegirAccion,
 }: {
+  /** Nombre de la tabla para lectores de pantalla. */
+  nombre: string;
   vuelos: Vuelo[] | null;
   /** Contenido cuando no hay vuelos. */
   vacio: React.ReactNode;
@@ -46,7 +49,10 @@ export function TablaVuelos({
   const columnas = COLUMNAS.length + (alElegirAccion ? 1 : 0);
 
   return (
-    <Table className="[&_th]:py-2 [&_tr>*:first-child]:pl-3 [&_tr>*:last-child]:pr-3">
+    <Table
+      aria-label={nombre}
+      className="[&_th]:py-2 [&_tr>*:first-child]:pl-3 [&_tr>*:last-child]:pr-3"
+    >
       <TableHeader>
         <TableRow>
           {COLUMNAS.map((c) => (

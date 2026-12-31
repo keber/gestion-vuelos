@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { ErrorCarga } from "@/components/ErrorCarga";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import {
   armarConsulta,
   type Direccion,
   type Filtros,
+  idErrorFiltro,
   type NombreFiltro,
   NOMBRES_FILTRO,
 } from "@/features/vuelos/filtros";
@@ -35,7 +36,7 @@ export function Tablero({
   /** Recibe cómo obtener los filtros nuevos desde los vigentes, para no perder cambios seguidos. */
   alFiltrar: (siguientes: (vigentes: Filtros) => Filtros) => void;
 }) {
-  const { usuario, rol } = useSesion();
+  const { rol } = useSesion();
   const [nuevo, setNuevo] = useState(false);
   const [accion, setAccion] = useState<{ vuelo: Vuelo; estado: Estado } | null>(null);
 
@@ -43,10 +44,11 @@ export function Tablero({
     ? { ...deLaDireccion, airport: deLaDireccion.airport ?? AERODROMO_PRINCIPAL }
     : deLaDireccion;
   const consulta = armarConsulta(filtros, direccion);
-  // Al cerrar la sesión, esta pantalla sigue montada un instante: sin usuario no consulta.
-  const { datos, error, cargando, reintentar } = useCarga(usuario && consulta, (senal) =>
+  const { datos, error, cargando, reintentar } = useCarga(consulta, (senal) =>
     listarVuelos(consulta, senal),
   );
+
+  const estado = useRef<HTMLParagraphElement>(null);
 
   const admin = rol === "Administrador";
   const rechazados = error instanceof ErrorApi && error.estado === 400 ? error.errors : [];
@@ -77,7 +79,12 @@ export function Tablero({
         alLimpiar={() => alFiltrar(() => ({}))}
       />
 
-      <p role="status" className="mt-5 text-sm text-muted-foreground">
+      <p
+        ref={estado}
+        role="status"
+        tabIndex={-1}
+        className="mt-5 text-sm text-muted-foreground outline-hidden"
+      >
         {cargando
           ? "Cargando vuelos…"
           : datos
@@ -90,7 +97,7 @@ export function Tablero({
             <p className="font-semibold">{error?.message}</p>
             <ul className="mt-1 text-sm break-words text-muted-foreground">
               {rechazados.map(({ field, message }) => (
-                <li key={field}>
+                <li key={field} id={idErrorFiltro(field)}>
                   {field in NOMBRES_FILTRO
                     ? `${NOMBRES_FILTRO[field as NombreFiltro]} «${filtros[field as NombreFiltro]}»`
                     : field}
@@ -103,10 +110,15 @@ export function Tablero({
           <ErrorCarga
             titulo="No pudimos cargar los vuelos"
             error={error}
-            alReintentar={reintentar}
+            alReintentar={() => {
+              reintentar();
+              // El botón desaparece al cargar: el foco pasa a donde se anuncia el resultado.
+              estado.current?.focus();
+            }}
           />
         ) : (
           <TablaVuelos
+            nombre={titulo}
             vuelos={datos?.items ?? null}
             vacio={datos?.message}
             // Retrasar y cancelar desde el listado: solo en Llegadas y Salidas.

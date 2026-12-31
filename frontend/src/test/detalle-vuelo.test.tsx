@@ -89,5 +89,6 @@ test("ante otro error muestra el mensaje y permite reintentar", async () => {
   });
   expect(await screen.findByRole("alert")).toHaveTextContent("Error interno");
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  expect(screen.getByRole("region", { name: "Vuelo PSU-204" })).toHaveFocus();
   expect(await screen.findByRole("heading", { name: "PSU-204" })).toBeInTheDocument();
 });

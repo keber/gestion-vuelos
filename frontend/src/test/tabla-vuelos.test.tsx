@@ -14,6 +14,7 @@ const fila = async (id: string) =>
 test("muestra las ocho columnas acordadas, sin Tipo ni Aeródromo", async () => {
   abrirConSesion("/vuelos", { vuelos: () => json(resultado([PSU_204])) });
   await fila("PSU-204");
+  expect(screen.getByRole("table", { name: "Panel de vuelos" })).toBeInTheDocument();
   expect(screen.getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
     "Identificador",
     "Aerolínea",
@@ -79,7 +80,11 @@ test.each([
     () => json({ code: "unauthenticated", message: "Inicia sesión" }, 401),
     "Inicia sesión",
   ],
-  ["una falla de red", () => Promise.reject(new TypeError("x")), "No se pudo conectar con la API"],
+  [
+    "una falla de red",
+    () => Promise.reject(new TypeError("x")),
+    "No pudimos conectar con el servidor",
+  ],
 ])("ante %s muestra el mensaje y permite reintentar", async (_, falla, mensaje) => {
   let intento = 0;
   abrirConSesion("/vuelos", {
@@ -88,6 +93,8 @@ test.each([
   expect(await screen.findByRole("alert")).toHaveTextContent(mensaje);
   expect(screen.queryByText("No se encontraron vuelos")).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  // El botón desaparece: sin moverlo, el foco volvería al comienzo de la página.
+  expect(screen.getByRole("status")).toHaveFocus();
   await fila("PSU-204");
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
