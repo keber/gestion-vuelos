@@ -88,7 +88,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # La revisión de commits necesita el historial.
+          fetch-depth: 0
           persist-credentials: false
+      # Va en este job porque ya es obligatorio. Los tipos determinan la versión del release.
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+        working-directory: .
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          commits=$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")
+          fallos=0
+          for sha in $commits; do
+            if ! git show -s --format=%B "$sha" | sh scripts/check-commit-message.sh; then
+              echo "::error::El commit ${sha:0:12} no cumple tipo(alcance): descripción [GV-XX]. Ver CONTRIBUTING.md"
+              fallos=1
+            fi
+          done
+          exit "$fallos"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -103,6 +123,9 @@ jobs:
         run: |
           node --test
           node validar-casos.mjs
+      - name: Test the release scripts
+        working-directory: .
+        run: node --test "scripts/test/*.test.mjs"
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
@@ -135,25 +158,41 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  commit-conventions:
-    name: Commit conventions (informational)
-    if: github.base_ref == 'develop' && github.head_ref != 'qa' && github.head_ref != 'main' && github.head_ref != 'develop'
+  api-tests:
+    name: API tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    continue-on-error: true
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: qa/07-automation/api
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Check non-merge commits introduced by the PR
-        shell: bash
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # La misma versión de Node que usa la imagen de la API.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            qa/07-automation/api/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: backend
+      - name: Validate the collection
         run: |
-          git rev-list --no-merges "$BASE_SHA..$HEAD_SHA" | while IFS= read -r sha; do
-            if ! git show -s --format=%B "$sha" | sh scripts/check-commit-message.sh; then
-              printf '::warning::Commit %.12s does not match tipo(scope): description [GV-XX] (scope optional).\n' "$sha"
-            fi
-          done
+          node --test "scripts/*.test.mjs"
+          npm run verificar
+      # Levanta la API con una base nueva y la borra al terminar.
+      - run: npm test
+        env:
+          VERSION: ${{ github.sha }}
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: api-tests
+          path: qa/07-automation/api/reportes/
+          if-no-files-found: ignore
+          retention-days: 30
