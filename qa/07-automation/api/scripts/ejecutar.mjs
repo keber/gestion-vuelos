@@ -6,30 +6,69 @@ import { pathToFileURL } from "node:url";
 
 import newman from "newman";
 
+import { listarComprobaciones, listarPeticiones } from "./verificar-coleccion.mjs";
+
 const RAIZ = path.resolve(import.meta.dirname, "..");
 const REPORTES = path.join(RAIZ, "reportes");
 const leerJson = (archivo) => JSON.parse(readFileSync(path.join(RAIZ, archivo), "utf8"));
-// Los reportes se publican como artifact: no deben llevar contraseñas, hashes ni tokens.
-const ocultar = (texto, clave) =>
-  texto
-    .replaceAll(clave, "[oculto]")
-    .replace(/\b[a-f0-9]{64}\b|Aa1[a-f0-9]{20}|\$2[aby]\$[./A-Za-z0-9$]+/gi, "[oculto]");
-const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/**
+ * Oculta contraseñas, hashes y tokens: los reportes se publican como artifact.
+ * Un mensaje de error puede traer solo el comienzo del valor, así que basta con sus 8 primeros caracteres.
+ */
+export function ocultar(texto, secretos) {
+  const conocidos = [...secretos]
+    .filter((s) => s.length >= 8)
+    .map((s) => `${s.slice(0, 8).replace(/[^\w]/g, "\\$&")}[\\w./+=-]*`);
+  const patrones = [...conocidos, "[a-f0-9]{32,}", "\\$2[aby]\\$[./\\w$]+"];
+  return texto.replace(new RegExp(patrones.join("|"), "g"), "[oculto]");
+}
 
-/** Agrupa las comprobaciones por caso. El nombre comienza con CP-XXX. */
-function porCaso(ejecuciones) {
+/**
+ * Agrupa el resultado por caso. Además de las comprobaciones que fallaron, cuenta como fallo todo
+ * lo que dejaría la ejecución en verde sin haber probado: errores fuera de una comprobación,
+ * comprobaciones omitidas y peticiones o comprobaciones que no se ejecutaron.
+ */
+export function evaluar(peticiones, run) {
   const casos = new Map();
-  for (const { item, assertions = [] } of ejecuciones) {
-    for (const { assertion, error } of assertions) {
+  const obtener = (caso) => {
+    if (!casos.has(caso)) casos.set(caso, { caso, correctas: 0, fallos: [] });
+    return casos.get(caso);
+  };
+  const fallar = (caso, peticion, assertion, error) =>
+    obtener(caso).fallos.push({ peticion, assertion, error });
+
+  const evaluadas = new Map();
+  for (const { item, assertions = [] } of run.executions) {
+    evaluadas.set(item.name, new Set(assertions.map((a) => a.assertion)));
+    for (const { assertion, error, skipped } of assertions) {
       const caso = assertion.split(" | ")[0];
-      if (!casos.has(caso)) casos.set(caso, { correctas: 0, fallos: [] });
-      if (error)
-        casos.get(caso).fallos.push({ peticion: item.name, assertion, error: error.message });
-      else casos.get(caso).correctas++;
+      if (error) fallar(caso, item.name, assertion, error.message);
+      else if (skipped) fallar(caso, item.name, assertion, "la comprobación se omitió");
+      else obtener(caso).correctas++;
     }
   }
-  return [...casos].sort(([a], [b]) => a.localeCompare(b));
+  for (const { error, at = "", source } of run.failures) {
+    // Las que fallan dentro de una comprobación ya se contaron arriba.
+    if (!at.startsWith("assertion:")) {
+      fallar("Ejecución", source?.name ?? "", error.name, error.message);
+    }
+  }
+  for (const peticion of peticiones) {
+    const vistas = evaluadas.get(peticion.name);
+    if (!vistas) {
+      fallar("Ejecución", peticion.name, "se ejecuta la petición", "no se ejecutó");
+      continue;
+    }
+    for (const nombre of listarComprobaciones(peticion)) {
+      if (!vistas.has(nombre)) {
+        fallar("Ejecución", peticion.name, nombre, "la comprobación no se evaluó");
+      }
+    }
+  }
+  return [...casos.values()].sort((a, b) => a.caso.localeCompare(b.caso));
 }
+
+const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function reporteHtml(resumen) {
   const filas = resumen.casos
@@ -78,35 +117,42 @@ export async function ejecutar({ entorno = "local", carpetas = [], baseUrl, clav
   rmSync(REPORTES, { recursive: true, force: true });
   mkdirSync(REPORTES, { recursive: true });
   const junit = path.join(REPORTES, "junit.xml");
-  const { run } = await new Promise((resolver, rechazar) =>
-    newman.run(
+  const coleccion = leerJson("gestion-vuelos.postman_collection.json");
+  // La carpeta 0 obtiene los tokens que usan las demás.
+  if (carpetas.length > 0) {
+    const elegidas = ["0. Preparación", ...carpetas, "9. Cierre"];
+    const falta = elegidas.find((c) => !coleccion.item.some((i) => i.name === c));
+    if (falta) throw new Error(`No existe la carpeta "${falta}"`);
+    coleccion.item = coleccion.item.filter((i) => elegidas.includes(i.name));
+  }
+
+  const secretos = new Set([clave]);
+  const { run } = await new Promise((resolver, rechazar) => {
+    const ejecucion = newman.run(
       {
-        collection: leerJson("gestion-vuelos.postman_collection.json"),
+        collection: coleccion,
         environment: variables,
-        // La carpeta 0 obtiene los tokens que usan las demás.
-        folder: carpetas.length > 0 ? ["0. Preparación", ...carpetas, "9. Cierre"] : undefined,
         reporters: ["junit"],
         reporter: { junit: { export: junit } },
         timeoutRequest: 10_000,
       },
       (error, resultado) => (error ? rechazar(error) : resolver(resultado)),
-    ),
-  );
-
-  const casos = porCaso(run.executions).map(([caso, datos]) => ({ caso, ...datos }));
-  // Un error en un script o una petición sin respuesta también es un fallo.
-  const otros = run.failures.filter((f) => f.error.name !== "AssertionError");
-  if (otros.length > 0) {
-    casos.push({
-      caso: "Ejecución",
-      correctas: 0,
-      fallos: otros.map((f) => ({
-        peticion: f.source?.name ?? "",
-        assertion: f.error.name,
-        error: f.error.message,
-      })),
+    );
+    // Los tokens y las contraseñas al azar solo se conocen mientras se ejecuta.
+    ejecucion.on("request", (_error, { response }) => {
+      const token = /"token":"([^"]+)"/.exec(response?.text() ?? "")?.[1];
+      if (token) secretos.add(token);
     });
-  }
+    ejecucion.on("test", (_error, { executions = [] }) => {
+      for (const { result } of executions) {
+        for (const [key, value] of Object.entries(result.environment.toObject())) {
+          if (/^(clave|token)/.test(key) && value) secretos.add(String(value));
+        }
+      }
+    });
+  });
+
+  const casos = evaluar(listarPeticiones(coleccion.item), run);
   const resumen = {
     fecha: new Date().toISOString(),
     entorno,
@@ -117,19 +163,19 @@ export async function ejecutar({ entorno = "local", carpetas = [], baseUrl, clav
     casos,
   };
   const guardar = (nombre, texto) =>
-    writeFileSync(path.join(REPORTES, nombre), ocultar(texto, clave));
+    writeFileSync(path.join(REPORTES, nombre), ocultar(texto, secretos));
   guardar("resumen.json", JSON.stringify(resumen, null, 2) + "\n");
   guardar("resumen.html", reporteHtml(resumen));
   guardar("junit.xml", readFileSync(junit, "utf8"));
 
   for (const f of casos.flatMap((c) => c.fallos)) {
-    console.log(ocultar(`FALLA  ${f.assertion}\n       ${f.peticion}: ${f.error}`, clave));
+    console.log(ocultar(`FALLA  ${f.assertion}\n       ${f.peticion}: ${f.error}`, secretos));
   }
   console.log(
     `${resumen.peticiones} peticiones, ${resumen.comprobaciones} comprobaciones, ${resumen.fallos} fallos. Versión ${salud.version}`,
   );
 
-  return resumen.fallos === 0 && resumen.comprobaciones > 0;
+  return resumen.fallos === 0 && run.failures.length === 0 && resumen.comprobaciones > 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
