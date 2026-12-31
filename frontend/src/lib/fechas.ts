@@ -24,7 +24,7 @@ export const horarioUtc = (isoUtc: string) => {
 /**
  * Un horario UTC en UTC y en la hora local de un aeródromo (RN-AER-06), sin usar la zona del
  * equipo. La fecha local solo aparece cuando difiere de la fecha UTC. Lanza `RangeError` si el
- * navegador no conoce la zona.
+ * navegador no conoce la zona: para mostrarla en pantalla, usa `horaLocal`.
  */
 export const horarioUtcYLocal = (isoUtc: string, zona: string, codigo: string) => {
   const instante = new Date(isoUtc);
@@ -34,4 +34,14 @@ export const horarioUtcYLocal = (isoUtc: string, zona: string, codigo: string) =
   const dia = enZona.fecha === enUtc.fecha ? "" : `${enZona.fecha} `;
   const local = `${dia}${enZona.hora} hora local (${codigo})`;
   return { utc, local, texto: `${utc} · ${local}` };
+};
+
+/** La hora local de un aeródromo, o `null` si el navegador no conoce una zona que la API sí acepta. */
+export const horaLocal = (isoUtc: string, zona: string, codigo: string): string | null => {
+  try {
+    return horarioUtcYLocal(isoUtc, zona, codigo).local;
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
 };
