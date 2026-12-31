@@ -755,7 +755,7 @@ paths:
       operationId: obtenerHistorial
       summary: Ver el historial de un vuelo
       description: |
-        Ambos roles (RF-AER-10, RN-AER-04). Va del evento más antiguo al más reciente y empieza por la creación.
+        Ambos roles (RF-AER-10, RN-AER-04). Va del evento más antiguo al más reciente y empieza por la creación. A igual fecha, en el orden en que ocurrieron.
         Cada operación es un solo evento que agrupa todos los campos que cambió.
       responses:
         "200":
@@ -796,7 +796,7 @@ paths:
       tags: [Trazabilidad]
       operationId: listarNotificaciones
       summary: Ver las notificaciones simuladas
-      description: Solo Administrador. Una por confirmación, de la más reciente a la más antigua. No se envía ningún correo (P-02).
+      description: Solo Administrador. Una por confirmación, de la más reciente a la más antigua; a igual fecha, primero la última registrada. No se envía ningún correo (P-02).
       parameters:
         - $ref: "#/components/parameters/Limite"
       responses:
@@ -832,7 +832,7 @@ paths:
       description: |
         Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), restauración de la semilla (`seed_restore`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
         Las operaciones rechazadas por datos inválidos (400) o por conflicto (409) no se auditan. Tampoco los cambios en catálogos.
-        Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
+        Va de lo más reciente a lo más antiguo; a igual fecha, primero lo último registrado. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
       responses:
