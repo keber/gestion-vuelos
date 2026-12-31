@@ -103,6 +103,9 @@ jobs:
         run: |
           node --test
           node validar-casos.mjs
+      - name: Test the release scripts
+        working-directory: .
+        run: node --test "scripts/test/*.test.mjs"
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck

@@ -1,0 +1,41 @@
+# Versión y notas de los releases. Ver docs/despliegue.md#releases
+[changelog]
+header = "# Changelog\n\n"
+body = """
+## {{ version | default(value="Sin publicar") }}{% if timestamp %} - {{ timestamp | date(format="%Y-%m-%d") }}{% endif %}
+{% set_global visibles = 0 %}\
+{% for grupo, cambios in commits | group_by(attribute="group") %}\
+{% if grupo is not containing("Otros") %}\
+{% set_global visibles = 1 %}
+### {{ grupo | striptags | trim }}
+
+{% for c in cambios %}\
+- {% if c.scope %}**{{ c.scope }}:** {% endif %}{{ c.message | split(pat="\n") | first | trim }}
+{% endfor %}\
+{% endif %}\
+{% endfor %}\
+{% if visibles == 0 %}
+Sin cambios funcionales.
+{% endif %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+commit_preprocessors = [
+  { pattern = '\[(GV-[0-9]+)\]', replace = "[[$1](https://tpruebaqa.atlassian.net/browse/$1)]" },
+]
+# El número al inicio del grupo fija el orden y no se muestra.
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Funcionalidades" },
+  { message = "^fix", group = "<!-- 1 -->Correcciones" },
+  # No se listan, pero con "skip" tampoco subirían el parche.
+  { message = ".*", group = "<!-- 9 -->Otros" },
+]
+tag_pattern = '^v[0-9]+\.[0-9]+\.[0-9]+$'
+
+[bump]
+initial_tag = "v0.1.0"
+features_always_bump_minor = true
+breaking_always_bump_major = false
