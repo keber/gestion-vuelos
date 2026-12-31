@@ -27,21 +27,21 @@ Nivel = probabilidad × impacto: **Bajo** de 1 a 2, **Medio** de 3 a 4 y **Alto*
 | ID | Tipo | Riesgo | Señal actual | P | I | Nivel |
 | --- | --- | --- | --- | --- | --- | --- |
 | R-04 | Proyecto | El desarrollo del simulador consume el tiempo de las pruebas | La API solo expone `/api/health` y las tareas de backend del Sprint 1 siguen por hacer | 3 | 3 | **9 Alto** |
-| R-08 | Proyecto | Frontend, API y base se integran tarde y aparecen diferencias al final | El modelo v0.5 ya sigue el contrato, pero el frontend usa datos en memoria y la API todavía no expone vuelos ni catálogos | 3 | 3 | **9 Alto** |
+| R-08 | Proyecto | Frontend, API y base se integran tarde y aparecen diferencias al final | El acceso y la consulta de vuelos ya usan la API (GV-25 y GV-43). Faltan las escrituras de vuelos y de catálogos, y Administración todavía muestra catálogos en memoria | 3 | 3 | **9 Alto** |
 | R-09 | Producto | El historial queda incompleto y no permite reconstruir un cambio (RN-AER-04, RF-AER-10) | El modelo v0.5 registra la creación y agrupa los cambios de cada operación. Falta la API, que debe exigir motivo en un segundo retraso | 2 | 3 | **6 Alto** |
 | R-06 | Producto | Se crean operaciones duplicadas (RN-AER-03) | La base ya rechaza `and-104` y los repetidos. Falta que la API normalice el identificador y responda 409 | 2 | 3 | **6 Alto** |
 | R-01 | Proyecto | El alcance deriva hacia un sistema de seguimiento tipo AirNav | Registrado en el reporte de brecha de alcance | 2 | 3 | **6 Alto** |
 | R-07 | Producto | Los horarios se guardan o muestran mal entre UTC y la hora local del aeródromo (RN-AER-06) | La fecha del filtro se interpreta en `America/Santiago` y se compara en UTC | 2 | 3 | **6 Alto** |
-| R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La maqueta permite cambiar de rol con un selector y aún no hay autorización en la API | 2 | 3 | **6 Alto** |
-| R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | La base ya valida rutas y catálogos activos. Falta que la API responda 400, y el formulario usa otro catálogo | 2 | 3 | **6 Alto** |
-| R-18 | Producto | Se exponen contraseñas o tokens, o alguien usa una cuenta o sesión que no le corresponde (P-12) | El acceso del frontend es simulado y la API todavía no tiene bloqueo ni vencimiento de sesión | 2 | 3 | **6 Alto** |
+| R-10 | Producto | Un usuario Consulta ejecuta acciones de Administrador (RN-AER-05) | La interfaz usa el rol que informa la API y ya no tiene selector (GV-25). La API exige Administrador para crear usuarios; faltan las escrituras de vuelos y de catálogos | 2 | 3 | **6 Alto** |
+| R-17 | Producto | Se programa un vuelo con aerolínea, aeródromo, modelo o ruta que no corresponde (RN-AER-01, RN-AER-02, P-08) | La base ya valida rutas y catálogos activos. Falta que la API responda 400. El formulario ya ofrece los registros activos de la API, pero todavía no guarda (GV-43) | 2 | 3 | **6 Alto** |
+| R-18 | Producto | Se exponen contraseñas o tokens, o alguien usa una cuenta o sesión que no le corresponde (P-12) | La API aplica bloqueo, vencimiento y revocación de la sesión (GV-26) y el frontend ya la usa (GV-25). `qa` acepta la contraseña pública de `admin.qa`, riesgo aceptado por el PO (GV-95) | 2 | 3 | **6 Alto** |
 | R-05 | Proyecto | Hay requisitos sin casos o casos sin requisito | La hoja Trazabilidad todavía no tiene casos de prueba | 2 | 2 | 4 Medio |
-| R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla ya sigue el catálogo y CI comprueba que coincida con el mock. El frontend todavía usa aerolíneas de ejemplo | 2 | 2 | 4 Medio |
+| R-11 | Datos | Las pruebas usan datos distintos del catálogo aprobado | La semilla ya sigue el catálogo y CI comprueba que coincida con el mock. Los vuelos, filtros y formularios usan los catálogos de la API (GV-43); Administración todavía muestra otros de ejemplo | 2 | 2 | 4 Medio |
 | R-12 | Producto | Se aceptan transiciones prohibidas o cambios en vuelos terminados (RF-AER-08) | La base ya bloquea las 11 transiciones prohibidas y todo cambio en un estado final. Falta que la API responda 409 | 2 | 2 | 4 Medio |
-| R-19 | Producto | La consulta omite vuelos o muestra otros que no corresponden (RF-AER-03, RF-AER-04) | La pantalla no filtra por aerolínea ni permite quitar la fecha, y `GET /vuelos` no está implementado | 2 | 2 | 4 Medio |
+| R-19 | Producto | La consulta omite vuelos o muestra otros que no corresponden (RF-AER-03, RF-AER-04) | `GET /vuelos` ya funciona (GV-44) y la pantalla envía a la API los cuatro filtros (GV-43). Falta ejecutar los casos de QA completos | 2 | 2 | 4 Medio |
 | R-14 | Proyecto | Un cambio de esquema borra los datos o evidencias de un entorno | No hay migraciones: cada cambio obliga a restaurar la semilla | 2 | 2 | 4 Medio |
 | R-15 | Proyecto | Se aceptan casos o datos generados con IA sin revisión | El curso anticipa datos incoherentes y casos solo de camino feliz | 2 | 2 | 4 Medio |
-| R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint no existe, por lo que no hay mediciones; el esquema ya incluye índices | 1 | 3 | 3 Medio |
+| R-16 | Producto | La consulta supera 3 s con la carga de referencia (P-01) | El endpoint ya funciona y usa índices (GV-44); falta medirlo con esa carga (GV-46) | 1 | 3 | 3 Medio |
 
 ## Respuesta
 

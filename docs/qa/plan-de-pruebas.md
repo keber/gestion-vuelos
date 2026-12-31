@@ -60,10 +60,14 @@ La épica E7 (API y códigos HTTP) se cubre desde los casos de las demás, contr
 | Rutas | SCTB o SCLC en un extremo. SCSN ↔ SCVM responde 400 | P-08 |
 | Aeronave | Opcional; si se indica, el modelo debe estar activo | P-11 |
 | Estados | 9 transiciones válidas; las 11 restantes responden 409. Cancelado y Aterrizado no admiten cambios | P-03 |
-| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso | GV-47 |
+| Retraso | Exige motivo y nueva salida posterior. Se permite un segundo retraso. Es la única forma de postergar la salida: al editar responde 400 | GV-47, GV-50 |
+| Motivo | De 5 a 200 caracteres, sin contar los espacios de los extremos, que se quitan al guardar | GV-50, GV-59 |
+| Cambios simultáneos | Si el vuelo cambió desde que se leyó, el segundo cambio responde 409 y no se guarda | GV-50 |
+| Cancelación | Exige motivo. Conserva el vuelo y su historial | P-02, GV-50 |
 | Consulta | Abre con todos los vuelos. Filtros combinables, orden por salida y luego por identificador. Sin resultados: 200 y lista vacía | GV-41 |
 | Horarios | Se escriben y guardan en UTC. Se muestran en UTC y en hora local de cada aeródromo | GV-36 |
 | Trazabilidad | Una confirmación por operación. El historial incluye la creación | P-02, GV-53 |
+| Auditoría | Operaciones sobre vuelos, creación de usuarios, accesos e intentos sin permiso. No se auditan los rechazos por datos inválidos (400) ni por conflicto (409), ni los cambios en catálogos | GV-53 |
 | Validaciones | 400; no se usa 422 | GV-59 |
 
 ## 4. Estrategia
@@ -185,7 +189,7 @@ El cronograma se lleva en Jira. Los sprints siguen la modalidad de 10 semanas de
 | 3 | 11/01 al 22/01 | **Suite automatizada** | Regresión, performance, ejecución integral y defectos |
 | 4 | 25/01 al 05/02 | **Informe final y defensa** | Informe de hasta 10 páginas, matriz de trazabilidad y presentación de 15 a 20 minutos |
 
-La matriz de riesgos y este plan se entregan después de las fechas previstas para los Sprints 0 y 1.
+La matriz de riesgos y este plan se entregaron después de lo previsto. El [registro del cronograma](../cronograma.md) compara lo planificado con lo real.
 
 ## 11. Riesgos
 
@@ -201,6 +205,14 @@ Los riesgos y su seguimiento están en la [matriz de riesgos](matriz-riesgos.md)
 | Horarios | Escribir en UTC y mostrar al lado la hora local de cada aeródromo | 28/12/2026 |
 | Usuarios | Solo un Administrador crea usuarios; se descarta el autorregistro | 28/12/2026 |
 | Consulta | La pantalla abre con todos los vuelos; el panel administrativo, con los de hoy | 29/12/2026 |
+| Postergar la salida | Solo con Retrasar, para que siempre quede el motivo. Editar permite adelantarla | 30/12/2026 |
+| Motivo al cancelar | Obligatorio, exigido por la API. Precisa lo que P-02 pide registrar | 30/12/2026 |
+| Espacios en el motivo y en los catálogos | Se quitan los de los extremos, en lugar de rechazarlos | 30/12/2026 |
+| Auditoría de rechazos | Los 400 y los 409 no se auditan | 30/12/2026 |
+| Nombres de los catálogos | No se repiten en aeródromos, aerolíneas ni modelos; lo exige la API. Un nombre que solo cambia en tildes cuenta como repetido | 31/12/2026 |
+| Intentos sin permiso | Se auditan como `access_denied`, salvo en vuelos y usuarios, que llevan la acción de la operación | 31/12/2026 |
+| Zona horaria de un aeródromo | `Región/Ciudad` o `UTC` | 31/12/2026 |
+| Auditoría de catálogos | Fuera del MVP; queda como oportunidad de mejora en [GV-93](https://tpruebaqa.atlassian.net/browse/GV-93) | 30/12/2026 |
 | Vuelos en el pasado | Fuera del alcance de las pruebas (sección 1) | 28/12/2026 |
 | Cronograma | Jira en lugar de ClickUp, aceptado por el instructor | 28/12/2026 |
 

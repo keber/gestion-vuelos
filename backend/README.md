@@ -1,8 +1,9 @@
 # Backend
 
 API con [Fastify](https://fastify.dev) y TypeScript sobre SQLite.
-Incluye el endpoint de salud y el módulo de autenticación y
-autorización desarrollado en GV-26.
+Incluye el endpoint de salud, el módulo de autenticación y
+autorización (GV-26), la consulta de vuelos (GV-44) y la
+consulta de catálogos (GV-124).
 
 Requiere Node.js 22.18 o superior; la imagen usa la 24.
 Node ejecuta TypeScript directamente, sin compilar, y trae
@@ -128,8 +129,8 @@ operaciones al rol Administrador.
 En la creación de usuarios se comprueba la autenticación
 y el rol antes de procesar y validar el cuerpo de la solicitud.
 
-La protección de los futuros endpoints de vuelos, catálogos
-y otros módulos deberá incorporarse durante su implementación.
+Las consultas de vuelos y de catálogos exigen sesión. Los endpoints
+que falten deberán incorporar su protección al implementarse.
 
 ### Creación de usuarios
 
@@ -269,6 +270,52 @@ El mensaje de `invalid_credentials` se mantiene sin cambios.
 
 Los errores internos no exponen detalles de SQLite ni
 información interna del servidor.
+
+## Consulta de vuelos (GV-44)
+
+| Método | Ruta                         | Acceso      | Respuesta exitosa |
+| ------ | ---------------------------- | ----------- | ----------------- |
+| GET    | `/api/vuelos`                | Autenticado | 200               |
+| GET    | `/api/vuelos/{operation_id}` | Autenticado | 200               |
+
+Los filtros, la respuesta y los errores están en el
+[contrato OpenAPI](../contracts/openapi.yaml). Además:
+
+- `date` es el día de salida en `America/Santiago`. Sus límites en UTC
+  se calculan con la zona horaria, así que cubren los días de 23 y 25 horas.
+- Un filtro vacío, repetido o desconocido responde 400. La respuesta
+  informa todos los filtros con errores.
+- Las consultas usan los índices de `flights`; `test/vuelos-consulta.test.ts`
+  lo comprueba con 1.000 vuelos.
+
+| Archivo                        | Responsabilidad                          |
+| ------------------------------ | ---------------------------------------- |
+| `src/vuelos/rutas-consulta.ts` | Endpoints y respuestas HTTP.             |
+| `src/vuelos/filtros.ts`        | Validación de filtros y límites del día. |
+| `src/vuelos/consulta.ts`       | Consulta SQL y formato de los vuelos.    |
+
+## Consulta de catálogos (GV-124)
+
+| Método | Ruta                    | Acceso      | Respuesta exitosa |
+| ------ | ----------------------- | ----------- | ----------------- |
+| GET    | `/api/aerodromos`       | Autenticado | 200               |
+| GET    | `/api/aerolineas`       | Autenticado | 200               |
+| GET    | `/api/modelos-aeronave` | Autenticado | 200               |
+
+La respuesta es `{ "items": [...] }`, con los campos del
+[contrato OpenAPI](../contracts/openapi.yaml). Además:
+
+- Aeródromos y aerolíneas se ordenan por código, y modelos, por nombre.
+- `active=true` devuelve solo los activos y `active=false`, solo los
+  inactivos. Sin el filtro se devuelven todos.
+- Otro valor, o un filtro repetido o desconocido, responde 400.
+- Crear, editar y desactivar todavía no están disponibles (GV-32).
+
+| Archivo                           | Responsabilidad                    |
+| --------------------------------- | ---------------------------------- |
+| `src/catalogos/rutas-consulta.ts` | Endpoints y respuestas HTTP.       |
+| `src/catalogos/filtros.ts`        | Validación del filtro `active`.    |
+| `src/catalogos/consulta.ts`       | Consulta SQL de los tres listados. |
 
 ## Pruebas automatizadas
 

@@ -81,12 +81,15 @@ test("guarda un alta y un retraso en el historial, y el reinicio los borra", asy
   });
   assert.equal(alta.status, 201);
   assert.equal(alta.body.flight.operation_id, "AND-104");
-  await pedir("/vuelos/AND-104/estado", "PATCH", {
+  assert.equal(alta.body.flight.revision, 1);
+  const retraso = await pedir("/vuelos/AND-104/estado", "PATCH", {
+    revision: 1,
     status: "Retrasado",
     reason: "Visibilidad reducida",
     departure_utc: "2026-12-28T13:30:00Z",
     arrival_utc: "2026-12-28T14:30:00Z",
   });
+  assert.equal(retraso.body.flight.revision, 2);
   const { items } = (await pedir("/vuelos/AND-104/historial")).body;
   assert.deepEqual(
     items.map((e) => e.action),

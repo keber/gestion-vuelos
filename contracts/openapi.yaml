@@ -11,6 +11,9 @@ info:
     - Una operación rechazada no deja cambios de negocio, historial ni confirmación. La auditoría sí la registra cuando corresponde.
 
     Orden de validación: 401, 403, 400 por formato o campos faltantes, 404, 409 y, por último, 400 por reglas que dependen de datos guardados.
+
+    **Cambios simultáneos (GV-50):** cada vuelo trae su `revision`, que aumenta en 1 con cada operación. Toda modificación o cambio de estado envía la `revision` que se leyó. Si ya no es la vigente, responde 409 `flight_changed` y no guarda nada: hay que volver a cargar el vuelo.
+    Orden entre los 409 de un vuelo: `terminal_status`, `flight_changed` e `invalid_transition`.
 servers:
   - url: http://127.0.0.1:3000/api
     description: Local
@@ -253,7 +256,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerodromo" }
+            schema: { $ref: "#/components/schemas/NuevoAerodromo" }
             example: { code: SCF1, name: Aeródromo Lago Azul, city: Lago Azul, timezone: America/Santiago, active: true }
       responses:
         "201":
@@ -274,7 +277,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerodromo
       summary: Editar, activar o desactivar un aeródromo
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado).
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes (Programado, En Horario o Retrasado). El 409 también cubre un nombre que ya usa otro aeródromo (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -337,7 +340,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: "#/components/schemas/Aerolinea" }
+            schema: { $ref: "#/components/schemas/NuevaAerolinea" }
             example: { code: LJT, name: Lago Jet, active: true }
       responses:
         "201":
@@ -358,7 +361,7 @@ paths:
       tags: [Catálogos]
       operationId: actualizarAerolinea
       summary: Editar, activar o desactivar una aerolínea
-      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes.
+      description: Solo Administrador. El código no se modifica. No se puede desactivar con vuelos vigentes. El 409 también cubre un nombre que ya usa otra aerolínea (`duplicate_value`).
       requestBody:
         required: true
         content:
@@ -524,6 +527,7 @@ paths:
                         departure_utc: "2026-12-28T13:00:00Z"
                         arrival_utc: "2026-12-28T14:00:00Z"
                         status: Programado
+                        revision: 1
                         updated_at_utc: "2026-12-24T15:00:00Z"
                 sinResultados:
                   summary: Sin coincidencias
@@ -630,14 +634,15 @@ paths:
       operationId: modificarVuelo
       summary: Modificar horarios o modelo de aeronave
       description: |
-        Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual.
+        Solo Administrador (RF-AER-07). Se envían solo los campos que cambian; al menos uno debe tener un valor distinto del actual. Siempre se envía `revision`, que no cuenta como cambio.
+        La salida se puede adelantar, pero no postergar: una salida posterior a la vigente responde 400 y se registra como retraso, con su motivo (GV-50).
         El resto del vuelo no se edita. Para cambiar el estado o registrar un retraso se usa `/vuelos/{operation_id}/estado`.
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: "#/components/schemas/CambiosVuelo" }
-            example: { aircraft_type_id: 3 }
+            example: { revision: 1, aircraft_type_id: 3 }
       responses:
         "200":
           description: Vuelo modificado.
@@ -654,6 +659,7 @@ paths:
                   departure_utc: "2026-12-28T13:00:00Z"
                   arrival_utc: "2026-12-28T14:00:00Z"
                   status: Programado
+                  revision: 2
                   updated_at_utc: "2026-12-24T16:00:00Z"
                 confirmation: { code: C-0006, operation_id: AND-104, action: modificacion, created_at_utc: "2026-12-24T16:00:00Z" }
         "400": { $ref: "#/components/responses/DatosInvalidos" }
@@ -661,11 +667,15 @@ paths:
         "403": { $ref: "#/components/responses/SinPermiso" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
         "409":
-          description: El vuelo está Cancelado o Aterrizado.
+          description: El vuelo está Cancelado o Aterrizado, o cambió desde que se leyó.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
-              example: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+              examples:
+                estadoFinal:
+                  value: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
+                vueloCambiado:
+                  value: { code: flight_changed, message: El vuelo cambió desde que lo abriste. Vuelve a cargarlo }
 
   /vuelos/{operation_id}/estado:
     parameters:
@@ -687,8 +697,8 @@ paths:
         Cualquier otra combinación responde 409, incluido repetir el estado actual, salvo Retrasado.
 
         **Retrasado** exige `reason`, `departure_utc` y `arrival_utc`. La nueva salida debe ser posterior a la vigente y la llegada, posterior a la salida; si no, responde 400.
-        En los demás estados, `reason` es opcional y los horarios se rechazan con 400.
-        **Cancelado** conserva el vuelo y su historial (RN-AER-07).
+        **Cancelado** exige `reason` (P-02, GV-50); si falta, responde 400. Conserva el vuelo y su historial (RN-AER-07).
+        En los demás estados, `reason` es opcional. Solo Retrasado admite horarios; en los otros se rechazan con 400.
       requestBody:
         required: true
         content:
@@ -697,14 +707,15 @@ paths:
             examples:
               retrasar:
                 value:
+                  revision: 2
                   status: Retrasado
                   reason: Visibilidad reducida en el origen
                   departure_utc: "2026-12-28T13:30:00Z"
                   arrival_utc: "2026-12-28T14:30:00Z"
               cancelar:
-                value: { status: Cancelado, reason: Mantenimiento preventivo }
+                value: { revision: 2, status: Cancelado, reason: Mantenimiento preventivo }
               enHorario:
-                value: { status: En Horario }
+                value: { revision: 2, status: En Horario }
       responses:
         "200":
           description: Estado actualizado.
@@ -717,10 +728,11 @@ paths:
                   airline: { code: AND, name: Andes Air }
                   origin: { code: SCLC, name: Municipal de Vitacura, timezone: America/Santiago }
                   destination: { code: SCTB, name: Eulogio Sánchez (Tobalaba), timezone: America/Santiago }
-                  aircraft_type: { id: 1, model: Cessna 208B }
+                  aircraft_type: { id: 3, model: Pilatus PC-12 }
                   departure_utc: "2026-12-28T13:30:00Z"
                   arrival_utc: "2026-12-28T14:30:00Z"
                   status: Retrasado
+                  revision: 3
                   updated_at_utc: "2026-12-28T12:00:00Z"
                 confirmation: { code: C-0007, operation_id: AND-104, action: retraso, created_at_utc: "2026-12-28T12:00:00Z" }
         "400":
@@ -736,13 +748,15 @@ paths:
         "403": { $ref: "#/components/responses/SinPermiso" }
         "404": { $ref: "#/components/responses/NoEncontrado" }
         "409":
-          description: Transición no permitida o vuelo en estado final.
+          description: Transición no permitida, vuelo en estado final o vuelo que cambió desde que se leyó.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
               examples:
                 transicion:
                   value: { code: invalid_transition, message: Un vuelo Programado no puede pasar a Aterrizado }
+                vueloCambiado:
+                  value: { code: flight_changed, message: El vuelo cambió desde que lo abriste. Vuelve a cargarlo }
                 estadoFinal:
                   value: { code: terminal_status, message: El vuelo está Cancelado y no admite cambios }
 
@@ -754,7 +768,7 @@ paths:
       operationId: obtenerHistorial
       summary: Ver el historial de un vuelo
       description: |
-        Ambos roles (RF-AER-10, RN-AER-04). Va del evento más antiguo al más reciente y empieza por la creación.
+        Ambos roles (RF-AER-10, RN-AER-04). Va del evento más antiguo al más reciente y empieza por la creación. A igual fecha, en el orden en que ocurrieron.
         Cada operación es un solo evento que agrupa todos los campos que cambió.
       responses:
         "200":
@@ -777,6 +791,13 @@ paths:
                     confirmation_code: C-0005
                     changes:
                       - { field: status, previous_value: null, new_value: Programado }
+                  - action: modificacion
+                    author: admin.qa
+                    changed_at_utc: "2026-12-24T16:00:00Z"
+                    reason: null
+                    confirmation_code: C-0006
+                    changes:
+                      - { field: aircraft_type, previous_value: Cessna 208B, new_value: Pilatus PC-12 }
                   - action: retraso
                     author: admin.qa
                     changed_at_utc: "2026-12-28T12:00:00Z"
@@ -795,7 +816,7 @@ paths:
       tags: [Trazabilidad]
       operationId: listarNotificaciones
       summary: Ver las notificaciones simuladas
-      description: Solo Administrador. Una por confirmación, de la más reciente a la más antigua. No se envía ningún correo (P-02).
+      description: Solo Administrador. Una por confirmación, de la más reciente a la más antigua; a igual fecha, primero la última registrada. No se envía ningún correo (P-02).
       parameters:
         - $ref: "#/components/parameters/Limite"
       responses:
@@ -830,7 +851,8 @@ paths:
       summary: Consultar la auditoría
       description: |
         Solo Administrador (GV-53). Incluye operaciones sobre vuelos, creación de usuarios (`user_create`), restauración de la semilla (`seed_restore`), inicios de sesión correctos y fallidos, e intentos administrativos sin permiso.
-        Va de lo más reciente a lo más antiguo. Nunca contiene contraseñas, hashes ni tokens.
+        Las operaciones rechazadas por datos inválidos (400) o por conflicto (409) no se auditan. Tampoco los cambios en catálogos.
+        Va de lo más reciente a lo más antiguo; a igual fecha, primero lo último registrado. Nunca contiene contraseñas, hashes ni tokens.
       parameters:
         - $ref: "#/components/parameters/Limite"
       responses:
@@ -925,7 +947,7 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
           example: { code: not_found, message: Recurso no encontrado }
     ValorDuplicado:
-      description: El código o el nombre ya existe, sin distinguir mayúsculas.
+      description: El código, el nombre o el modelo ya existe en ese catálogo, aunque esté inactivo. No se distinguen mayúsculas ni espacios en los extremos. En los nombres de aeródromos y aerolíneas tampoco se distinguen las tildes; la ñ sí es distinta de la n.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
@@ -934,11 +956,18 @@ components:
             message: El código ya está registrado
             errors: [{ field: code, message: Ya está registrado }]
     CatalogoEnUso:
-      description: No se puede desactivar porque tiene vuelos vigentes.
+      description: Tiene vuelos vigentes y no se puede desactivar, o el nombre o modelo ya existe en otro registro. Si ocurren ambas cosas, puede informar cualquiera de las dos.
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
-          example: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+          examples:
+            enUso:
+              value: { code: catalog_in_use, message: No se puede desactivar porque tiene vuelos vigentes }
+            repetido:
+              value:
+                code: duplicate_value
+                message: El nombre ya está registrado
+                errors: [{ field: name, message: Ya está registrado }]
 
   schemas:
     Error:
@@ -964,6 +993,7 @@ components:
             - duplicate_value
             - invalid_transition
             - terminal_status
+            - flight_changed
             - catalog_in_use
             - payload_too_large
             - unsupported_media_type
@@ -999,8 +1029,8 @@ components:
       pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
     Motivo:
       type: string
-      minLength: 5
-      maxLength: 200
+      description: De 5 a 200 caracteres, contados sin los espacios de los extremos. La API los quita antes de guardar. Se cuentan puntos de código Unicode, así que un emoji simple vale uno. No admite el carácter nulo.
+      pattern: '^\s*\S[\s\S]{3,198}\S\s*$'
     OperationId:
       type: string
       description: Código de la aerolínea, guion y tres dígitos (P-06). No cambia durante la vida del vuelo.
@@ -1016,10 +1046,10 @@ components:
     CodigoAerolinea:
       type: string
       pattern: "^[A-Z]{3}$"
-    NombreAerodromo: { type: string, minLength: 3, maxLength: 80 }
-    NombreAerolinea: { type: string, minLength: 3, maxLength: 60 }
-    Ciudad: { type: string, minLength: 2, maxLength: 60 }
-    ZonaHoraria: { type: string, description: Nombre IANA., minLength: 3, maxLength: 40 }
+    NombreAerodromo: { type: string, description: "De 3 a 80 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,78}\S\s*$' }
+    NombreAerolinea: { type: string, description: "De 3 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,58}\S\s*$' }
+    Ciudad: { type: string, description: "De 2 a 60 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{0,58}\S\s*$' }
+    ZonaHoraria: { type: string, description: "Nombre IANA que existe, con el formato `Región/Ciudad`, o `UTC`.", minLength: 3, maxLength: 40, pattern: '^(UTC|[A-Za-z]+/[A-Za-z0-9_+/-]+)$', example: America/Santiago }
     Estado:
       type: string
       enum: [Programado, En Horario, Retrasado, Cancelado, Aterrizado]
@@ -1054,6 +1084,24 @@ components:
         email: { type: string, format: email }
         role: { type: string, enum: [consulta, administrador] }
 
+    NuevoAerodromo:
+      type: object
+      additionalProperties: false
+      required: [code, name, city, timezone, active]
+      properties:
+        code: { type: string, description: "Código OACI. Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}[A-Z0-9]\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerodromo" }
+        city: { $ref: "#/components/schemas/Ciudad" }
+        timezone: { $ref: "#/components/schemas/ZonaHoraria" }
+        active: { type: boolean }
+    NuevaAerolinea:
+      type: object
+      additionalProperties: false
+      required: [code, name, active]
+      properties:
+        code: { type: string, description: "Admite espacios en los extremos y la API los quita.", pattern: '^\s*[A-Z]{3}\s*$' }
+        name: { $ref: "#/components/schemas/NombreAerolinea" }
+        active: { type: boolean }
     Aerodromo:
       type: object
       additionalProperties: false
@@ -1077,7 +1125,7 @@ components:
       additionalProperties: false
       required: [model, active]
       properties:
-        model: { type: string, minLength: 3, maxLength: 40 }
+        model: { type: string, description: "De 3 a 40 caracteres. Largo contado sin los espacios de los extremos; la API los quita antes de guardar. Se cuentan puntos de código Unicode. No admite el carácter nulo.", pattern: '^\s*\S[\s\S]{1,38}\S\s*$' }
         active: { type: boolean }
     ModeloAeronave:
       type: object
@@ -1099,19 +1147,26 @@ components:
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: Opcional (P-11). }
+    Revision:
+      type: integer
+      minimum: 1
+      description: Número de la última operación del vuelo. Vale 1 al crearlo y aumenta en 1 con cada cambio.
     CambiosVuelo:
       type: object
       additionalProperties: false
-      minProperties: 1
+      required: [revision]
+      minProperties: 2
       properties:
+        revision: { $ref: "#/components/schemas/Revision" }
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         aircraft_type_id: { type: integer, minimum: 1, nullable: true, description: "`null` quita el modelo asignado." }
     CambioEstado:
       type: object
       additionalProperties: false
-      required: [status]
+      required: [revision, status]
       properties:
+        revision: { $ref: "#/components/schemas/Revision" }
         status: { $ref: "#/components/schemas/Estado" }
         reason: { $ref: "#/components/schemas/Motivo" }
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
@@ -1125,7 +1180,7 @@ components:
         timezone: { $ref: "#/components/schemas/ZonaHoraria" }
     Vuelo:
       type: object
-      required: [operation_id, airline, origin, destination, aircraft_type, departure_utc, arrival_utc, status, updated_at_utc]
+      required: [operation_id, airline, origin, destination, aircraft_type, departure_utc, arrival_utc, status, revision, updated_at_utc]
       properties:
         operation_id: { $ref: "#/components/schemas/OperationId" }
         airline:
@@ -1147,6 +1202,7 @@ components:
         departure_utc: { $ref: "#/components/schemas/FechaUtc" }
         arrival_utc: { $ref: "#/components/schemas/FechaUtc" }
         status: { $ref: "#/components/schemas/Estado" }
+        revision: { $ref: "#/components/schemas/Revision" }
         updated_at_utc: { $ref: "#/components/schemas/FechaUtc" }
     ResultadoVuelos:
       type: object
@@ -1217,7 +1273,12 @@ components:
       required: [id, action, username, entity, entity_id, result, reason, created_at_utc]
       properties:
         id: { type: integer }
-        action: { type: string, description: "Por ejemplo `login_ok`, `login_fail`, `user_create` o `flight_create`." }
+        action:
+          type: string
+          description: |
+            Accesos: `login_ok`, `login_fail`, `account_locked` y `logout`. Usuarios: `user_create`. Entorno: `seed_restore`.
+            Vuelos: `flight_create`, `flight_update` (horarios o modelo), `flight_status` (En Horario o Aterrizado), `flight_delay` y `flight_cancel`.
+            Intento sin permiso: en vuelos y usuarios lleva la acción de esa operación, y en los demás recursos, `access_denied`. En `/vuelos/{operation_id}/estado` es siempre `flight_status`, porque el permiso se revisa antes de leer los datos.
         username: { type: string, nullable: true, description: "`null` si no se pudo identificar." }
         entity: { type: string }
         entity_id: { type: string, nullable: true }
