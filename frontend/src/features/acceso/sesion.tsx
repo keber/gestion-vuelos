@@ -27,7 +27,7 @@ type Estado =
   | { fase: "comprobando" }
   | { fase: "sin-comprobar" }
   | { fase: "cerrada"; aviso: string | null }
-  | { fase: "abierta"; usuario: Usuario; simulada: boolean };
+  | { fase: "abierta"; usuario: Usuario };
 
 export interface Sesion {
   /**
@@ -50,11 +50,6 @@ export interface Sesion {
   reintentar: () => void;
   /** Registra actividad del usuario. */
   tocar: () => void;
-
-  // Ingreso simulado: se elimina al conectar el acceso real (GV-101).
-  simulada: boolean;
-  abrirSimulada: (username: string, rol: Rol) => void;
-  cambiarRolSimulado: (rol: Rol) => void;
 }
 
 const Ctx = createContext<Sesion | null>(null);
@@ -68,14 +63,6 @@ export function useSesion(): Sesion {
 const inicioSegun = (expires_at_utc: string) =>
   Date.parse(expires_at_utc) - SESION_MAX_HORAS * 3_600_000;
 
-const usuarioSimulado = (username: string, rol: Rol): Usuario => ({
-  id: 0,
-  full_name: username,
-  username,
-  email: `${username}@simulador.test`,
-  role: rol === "Administrador" ? "administrador" : "consulta",
-});
-
 export function SesionProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<Estado>(() =>
     leerSesion() ? { fase: "comprobando" } : { fase: "cerrada", aviso: null },
@@ -87,10 +74,10 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     actividad.current = Date.now();
   }, []);
 
-  const abrir = useCallback((usuario: Usuario, desde: number, simulada = false) => {
+  const abrir = useCallback((usuario: Usuario, desde: number) => {
     inicio.current = desde;
     actividad.current = Date.now();
-    setEstado({ fase: "abierta", usuario, simulada });
+    setEstado({ fase: "abierta", usuario });
   }, []);
 
   /** Cierra solo en esta pestaña. */
@@ -153,14 +140,6 @@ export function SesionProvider({ children }: { children: ReactNode }) {
       },
       reintentar: () => setEstado({ fase: "comprobando" }),
       tocar,
-      simulada: estado.fase === "abierta" && estado.simulada,
-      abrirSimulada: (username, rol) => abrir(usuarioSimulado(username, rol), Date.now(), true),
-      cambiarRolSimulado: (rol) =>
-        setEstado((e) =>
-          e.fase === "abierta" && e.simulada
-            ? { ...e, usuario: usuarioSimulado(e.usuario.username, rol) }
-            : e,
-        ),
     };
   }, [estado, abrir, cerrar, tocar]);
 
