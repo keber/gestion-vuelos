@@ -24,6 +24,7 @@ export default tseslint.config(
       "src/components/**",
       "src/app/store.tsx",
       "src/features/acceso/sesion.tsx",
+      "src/features/version/salud.tsx",
     ],
     rules: { "react-refresh/only-export-components": "off" },
   },

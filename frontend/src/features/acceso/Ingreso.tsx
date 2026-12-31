@@ -13,6 +13,7 @@ import {
 } from "@/features/acceso/acceso";
 import { iniciarSesion } from "@/features/acceso/autenticacion";
 import { useSesion } from "@/features/acceso/sesion";
+import { useSalud } from "@/features/version/salud";
 import { ErrorApi } from "@/lib/api";
 import { erroresDeFormulario, type ErroresFormulario } from "@/lib/errores";
 import { useFocoTrasEnvio } from "@/lib/foco";
@@ -22,6 +23,7 @@ const SIN_ERRORES: Errores = { campos: {}, general: null };
 
 export function Ingreso() {
   const sesion = useSesion();
+  const salud = useSalud();
   const [usuario, setUsuario] = useState("");
   const [clave, setClave] = useState("");
   const [errores, setErrores] = useState(SIN_ERRORES);
@@ -127,6 +129,9 @@ export function Ingreso() {
             {SESION_MAX_HORAS} horas. La cuenta se bloquea {BLOQUEO_MIN} minutos tras {MAX_INTENTOS}{" "}
             intentos fallidos.
           </p>
+          {salud ? (
+            <p className="mt-3 text-xs text-muted-foreground">{`Versión ${salud.version}`}</p>
+          ) : null}
         </form>
       </div>
     </div>
