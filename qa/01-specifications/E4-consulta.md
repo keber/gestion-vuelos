@@ -83,7 +83,8 @@ CP-061 a CP-065 son nuevos: orden, llegadas y salidas, criterio CA-02, totales y
 
 Su duda sobre el filtro de aeródromo está resuelta en GV-41: busca en origen y destino.
 
-## Situación al 29 de diciembre de 2026
+## Situación al 31 de diciembre de 2026
 
-- **API:** `GET /vuelos` no está implementado. Todos los casos quedan en `PENDING-CODE`. El mock sí responde a los filtros y sirve para preparar las pruebas.
+- **API:** `GET /vuelos` y el detalle ya existen (GV-44). Todavía no se pueden crear vuelos por API (GV-38), así que las pruebas los agregan en una base local.
+- **Casos:** CP-064 está en `listo` y aprobado en local. Otros 13 tienen su parte de API comprobada, pero siguen en `PENDING-CODE` porque les falta la pantalla. Ver la [ejecución del 31/12/2026](../05-test-execution/2026-12-31-api-local.md).
 - **Pantalla (GV-43, "En Prueba"):** no tiene filtro por aerolínea, abre con los vuelos de hoy, no permite quitar la fecha y solo ofrece SCTB y SCLC como aeródromos. Tampoco muestra la llegada, usa otro texto cuando no hay resultados e ignora sin avisar un filtro inválido en la dirección.
