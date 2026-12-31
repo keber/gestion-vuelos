@@ -104,4 +104,4 @@ git config --local core.hooksPath .githooks
 
 Si tienes un hook propio, consérvalo o integra manualmente el validador. Si no tenías una configuración previa y quieres desactivar este hook, ejecuta `git config --local --unset core.hooksPath`.
 
-El hook y el job informativo de CI para PR a `develop` avisan si un mensaje nuevo no cumple la [Guía de contribución](CONTRIBUTING.md): `tipo(alcance): descripción [GV-XX]` (alcance opcional); no bloquean el commit ni la integración.
+El hook avisa si un mensaje no cumple la [Guía de contribución](CONTRIBUTING.md): `tipo(alcance): descripción [GV-XX]` (alcance opcional); no bloquea el commit. En los PR a `develop`, CI hace la misma comprobación y sí impide integrarlos.
