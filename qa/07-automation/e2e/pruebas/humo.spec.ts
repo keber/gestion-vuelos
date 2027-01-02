@@ -1,14 +1,14 @@
 import { expect, test } from "../fixtures/sesion.ts";
 
 test.describe("Humo", { tag: "@humo" }, () => {
-  test("la API responde y es la versión esperada", async ({ request }) => {
+  test("la API responde y es el commit esperado", async ({ request }) => {
     const respuesta = await request.get("/api/health");
 
     expect(respuesta.status()).toBe(200);
     const salud = await respuesta.json();
     expect(salud.estado).toBe("ok");
-    const version = process.env["VERSION_ESPERADA"];
-    if (version) expect(salud.version).toBe(version);
+    const commit = process.env["COMMIT_ESPERADO"];
+    if (commit) expect(salud.commit).toBe(commit);
   });
 
   test("la pantalla de ingreso pide usuario y contraseña", async ({ ingreso }) => {

@@ -16,7 +16,10 @@ const MAXIMO = 20;
 async function preparar(t: TestContext, entorno: Entorno = "prod") {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), "gv-limite-"));
   const db = abrirBase(path.join(carpeta, "base.sqlite"), CLAVE);
-  const app = await crearApp({ entorno, version: "test", carpetaWeb: undefined }, db);
+  const app = await crearApp(
+    { entorno, version: "test", candidato: null, commit: "test", carpetaWeb: undefined },
+    db,
+  );
   t.after(async () => {
     await app.close();
     db.close();

@@ -8,7 +8,7 @@ Tarea: [GV-78](https://tpruebaqa.atlassian.net/browse/GV-78).
 | `qa` | `qa` | <https://qa.gestion-vuelos.keber.dev> |
 | `main` | `prod`, con aprobación manual | <https://gestion-vuelos.keber.cl> |
 
-Al integrar un PR, [`deploy.yml`](../.github/workflows/deploy.yml) ejecuta las validaciones de CI y publica una imagen en `ghcr.io/keber/gestion-vuelos`. Luego entra por SSH al servidor, que descarga la imagen y la levanta. El despliegue termina bien solo si `/api/health` responde por HTTPS con el commit recién publicado.
+Al integrar un PR, [`deploy.yml`](../.github/workflows/deploy.yml) ejecuta las validaciones de CI y publica una imagen en `ghcr.io/keber/gestion-vuelos`. Luego entra por SSH al servidor, que descarga la imagen y la levanta. El despliegue termina bien solo si `/api/health` responde por HTTPS con la versión, el candidato y el commit recién publicados.
 
 Cada entorno es un contenedor que sirve el frontend y la API (`/api`) en el mismo dominio, con su propia base SQLite en un volumen de Docker. El HTTPS y el proxy están a cargo de EasyEngine.
 
@@ -24,11 +24,21 @@ Un cambio de `schema.sql` debe aumentar `PRAGMA user_version` y `VERSION_ESQUEMA
 
 Las contraseñas de `seed.sql` son públicas. Producción exige `ADMIN_PASSWORD` para reemplazar la de `admin.qa`; los usuarios de consulta conservan la suya. En dev y qa es opcional.
 
-## Releases
+## Versiones
 
-Cuando producción responde con el commit nuevo, `deploy.yml` crea en GitHub el tag y el release de ese commit. Las notas listan los cambios incompatibles, las funcionalidades y las correcciones de la versión, y el archivo adjunto `CHANGELOG.md` reúne las de todas las versiones. Si el despliegue falla, no hay release; repetir uno ya publicado no crea otro.
+Un mismo código conserva su nombre en los tres entornos. `develop` le asigna un **candidato**, qa valida ese candidato y producción publica la **versión final** que sale de él.
 
-El número sale de los tipos de los commits incluidos desde el release anterior. El primero es `v0.1.0`.
+| Paso | dev | qa | prod |
+| --- | --- | --- | --- |
+| Se integra un `fix` | `v0.2.1-rc.1` | `v0.2.0-rc.1` | `v0.2.0` |
+| Se integra un `feat` | `v0.3.0-rc.1` | `v0.2.0-rc.1` | `v0.2.0` |
+| Se promueve a qa | `v0.3.0-rc.1` | `v0.3.0-rc.1` | `v0.2.0` |
+| Se promueve a producción | `v0.3.0-rc.1` | `v0.3.0-rc.1` | `v0.3.0` |
+
+- **Candidato:** tag `vX.Y.Z-rc.N` en un commit de `develop`, sin release. Lo recibe cada integración que pasa CI y publica su imagen, que en GHCR lleva ese mismo nombre. Repetir el despliegue de un commit reutiliza su candidato.
+- **Versión final:** tag `vX.Y.Z` y release en GitHub, creados cuando producción ya responde con ella. Las notas listan los cambios incompatibles, las funcionalidades y las correcciones, e indican el candidato aprobado. El archivo adjunto `CHANGELOG.md` reúne las de todas las versiones. Si el despliegue falla, no hay release; repetir uno ya publicado no crea otro.
+
+El número sale de los tipos de los commits pendientes desde la última versión final:
 
 | Cambios | Sube | Ejemplo |
 | --- | --- | --- |
@@ -36,9 +46,29 @@ El número sale de los tipos de los commits incluidos desde el release anterior.
 | Al menos un `feat` | Menor | `v0.1.0` → `v0.2.0` |
 | Cualquier otro | Parche | `v0.2.0` → `v0.2.1` |
 
-- **Fijar el número**, por ejemplo para pasar a `v1.0.0`: antes de desplegar, crea la variable de repositorio `PROXIMA_VERSION` con ese valor. Se ignora si no es mayor que la última versión, así que no hace falta borrarla después.
-- **Integra las promociones con *merge commit*.** Con *squash* se pierden los commits que determinan la versión y las notas.
-- **Si falla solo el job `Publish release`**, producción ya quedó actualizada. Si la causa es pasajera o de configuración, usa **Re-run failed jobs**. Si hay que cambiar archivos del repositorio, la corrección llega con la siguiente promoción, cuyo release incluirá también estos cambios.
+Para **fijar el número**, por ejemplo para pasar a `v1.0.0`, crea la variable de repositorio `PROXIMA_VERSION` con ese valor antes de integrar en `develop`. Se ignora si no supera la última versión final, así que no hace falta borrarla después.
+
+### Promover
+
+Integra las promociones con ***merge commit***. El workflow busca el candidato con el mismo contenido y, si no puede usarlo, se detiene antes de construir la imagen:
+
+| El error dice que | Qué hacer |
+| --- | --- |
+| El candidato venció | Mientras se validaba, se publicó su versión con otro contenido, o una posterior. Usa **Re-run all jobs** en el `Deploy` de `develop` del commit que indica el error, para asignarle otro; luego, lo mismo en la promoción |
+| Su commit no está en el historial | Se promovió con *squash* o *rebase*. Repite la promoción con *merge commit* |
+| Todavía no tiene candidato | Espera a que termine el `Deploy` del commit que indica el error o, si falló o se canceló, usa **Re-run all jobs** en él; luego, reejecuta la promoción |
+| El contenido no está en `develop` | Alguien cambió `qa` o `main` directamente. Lleva el cambio por `develop → qa → main` |
+
+Si `develop` ya había avanzado, reejecutar el `Deploy` de un commit anterior deja dev en ese commit. Para volver al más reciente, reejecuta después el último `Deploy` de `develop`.
+
+Las urgencias siguen el mismo recorrido, con prioridad. En producción, la vigencia se comprueba otra vez después de la aprobación manual.
+
+### Si falla un job
+
+- **`Register candidate`, porque otro commit tomó ese número:** usa **Re-run all jobs**. **Re-run failed jobs** no sirve, porque el nombre ya va dentro de la imagen.
+- **`Publish release`:** producción ya quedó actualizada. Si la causa es pasajera o de configuración, usa **Re-run failed jobs**. Si hay que cambiar archivos del repositorio, la corrección llega con la siguiente promoción, cuyo release incluirá también estos cambios.
+
+Qa y producción ejecutan el mismo código, pero cada rama construye su propia imagen. La que lleva el nombre del candidato en GHCR es la de dev.
 
 ## Volver a una versión anterior
 

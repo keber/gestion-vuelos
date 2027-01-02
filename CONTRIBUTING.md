@@ -29,6 +29,8 @@ Todos los mensajes de commit deben seguir esta estructura:
 | `chore` | Realizar tareas de configuración o mantenimiento. |
 | `style` | Realizar cambios de formato que no afectan la lógica. |
 
+El tipo determina la [versión que recibe cada integración](docs/despliegue.md#versiones).
+
 Un `!` antes de los dos puntos marca un cambio incompatible con lo anterior, por ejemplo quitar un campo de la API: `feat(api)!: quitar el campo revision [GV-50]`.
 
 ### 1.3. Reglas de escritura

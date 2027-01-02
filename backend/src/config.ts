@@ -5,7 +5,11 @@ export type Entorno = (typeof ENTORNOS)[number];
 
 export interface Config {
   entorno: Entorno;
+  /** Nombre de lo que está corriendo: el candidato o, en prod, su versión final. */
   version: string;
+  /** `null` si la imagen no salió del flujo de despliegue. */
+  candidato: string | null;
+  commit: string;
   host: string;
   puerto: number;
   rutaBase: string;
@@ -34,9 +38,16 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): Config {
     );
   }
 
+  const candidato = env["CANDIDATO"] || null;
+  if (candidato && !/^v\d+\.\d+\.\d+-rc\.\d+$/.test(candidato)) {
+    throw new Error("CANDIDATO debe tener la forma vX.Y.Z-rc.N");
+  }
+
   return {
     entorno,
-    version: env["VERSION"] || "local",
+    version: (entorno === "prod" ? candidato?.replace(/-rc\.\d+$/, "") : candidato) ?? "local",
+    candidato,
+    commit: env["COMMIT"] || "local",
     host: env["HOST"] || "127.0.0.1",
     puerto,
     rutaBase: path.resolve(

@@ -71,6 +71,19 @@ test("prod exige una contraseña de administrador válida", () => {
   assert.throws(() => leerConfig({ ENTORNO: "produccion" }), /ENTORNO/);
 });
 
+test("la versión sale del candidato: en prod, sin el sufijo", () => {
+  const identidad = (ENTORNO: string, CANDIDATO: string) => {
+    const config = leerConfig({ ENTORNO, CANDIDATO, COMMIT: "abc", ADMIN_PASSWORD: CLAVE });
+    return [config.version, config.candidato, config.commit];
+  };
+  assert.deepEqual(identidad("dev", "v0.3.0-rc.1"), ["v0.3.0-rc.1", "v0.3.0-rc.1", "abc"]);
+  assert.deepEqual(identidad("qa", "v0.3.0-rc.1"), ["v0.3.0-rc.1", "v0.3.0-rc.1", "abc"]);
+  assert.deepEqual(identidad("prod", "v0.3.0-rc.12"), ["v0.3.0", "v0.3.0-rc.12", "abc"]);
+  assert.deepEqual(identidad("dev", ""), ["local", null, "abc"]);
+  assert.equal(leerConfig({}).commit, "local");
+  assert.throws(() => identidad("qa", "v0.3.0"), /CANDIDATO/);
+});
+
 test("sirve la API y el frontend desde el mismo origen", async (t) => {
   const carpeta = carpetaTemporal(t);
   const web = path.join(carpeta, "web");
@@ -81,7 +94,16 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
   const db = abrirBase(path.join(carpeta, "base.sqlite"));
 
   try {
-    const app = await crearApp({ entorno: "dev", version: "abc", carpetaWeb: web }, db);
+    const app = await crearApp(
+      {
+        entorno: "dev",
+        version: "v0.3.0-rc.1",
+        candidato: "v0.3.0-rc.1",
+        commit: "abc",
+        carpetaWeb: web,
+      },
+      db,
+    );
 
     try {
       const salud = await app.inject("/api/health");
@@ -89,7 +111,9 @@ test("sirve la API y el frontend desde el mismo origen", async (t) => {
       assert.deepEqual(salud.json(), {
         estado: "ok",
         entorno: "dev",
-        version: "abc",
+        version: "v0.3.0-rc.1",
+        candidato: "v0.3.0-rc.1",
+        commit: "abc",
         esquema: 5,
       });
 

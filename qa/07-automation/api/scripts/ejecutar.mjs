@@ -156,7 +156,7 @@ export async function ejecutar({ entorno = "local", carpetas = [], baseUrl, clav
   const resumen = {
     fecha: new Date().toISOString(),
     entorno,
-    version: salud.version,
+    version: `${salud.version} (${salud.commit})`,
     peticiones: run.stats.requests.total,
     comprobaciones: run.stats.assertions.total,
     fallos: casos.reduce((n, c) => n + c.fallos.length, 0),
@@ -172,7 +172,7 @@ export async function ejecutar({ entorno = "local", carpetas = [], baseUrl, clav
     console.log(ocultar(`FALLA  ${f.assertion}\n       ${f.peticion}: ${f.error}`, secretos));
   }
   console.log(
-    `${resumen.peticiones} peticiones, ${resumen.comprobaciones} comprobaciones, ${resumen.fallos} fallos. Versión ${salud.version}`,
+    `${resumen.peticiones} peticiones, ${resumen.comprobaciones} comprobaciones, ${resumen.fallos} fallos. Versión ${resumen.version}`,
   );
 
   return resumen.fallos === 0 && run.failures.length === 0 && resumen.comprobaciones > 0;

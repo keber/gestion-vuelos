@@ -21,7 +21,10 @@ const CUENTAS = [
 async function preparar(t: TestContext) {
   const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), "gv-catalogos-"));
   const db = abrirBase(path.join(carpeta, "base.sqlite"));
-  const app = await crearApp({ entorno: "local", version: "test", carpetaWeb: undefined }, db);
+  const app = await crearApp(
+    { entorno: "local", version: "test", candidato: null, commit: "test", carpetaWeb: undefined },
+    db,
+  );
   t.after(async () => {
     await app.close();
     // En Windows no se puede borrar la carpeta con la base abierta (EBUSY).

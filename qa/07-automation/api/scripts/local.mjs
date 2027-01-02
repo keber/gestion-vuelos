@@ -28,7 +28,7 @@ const api = spawn(process.execPath, ["src/server.ts"], {
     PORT: String(puerto),
     DB_PATH: path.join(carpeta, "vuelos.sqlite"),
     ADMIN_PASSWORD: clave,
-    VERSION: process.env.VERSION || "local",
+    COMMIT: process.env.COMMIT || "local",
   },
 });
 let errores = "";

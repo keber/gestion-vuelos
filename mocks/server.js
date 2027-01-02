@@ -96,7 +96,14 @@ function aplicar(vuelo, cuerpo, campos) {
 }
 
 api.get("/health", (_req, res) =>
-  res.json({ estado: "ok", entorno: "local", version: "mock", esquema: 0 }),
+  res.json({
+    estado: "ok",
+    entorno: "local",
+    version: "mock",
+    candidato: null,
+    commit: "mock",
+    esquema: 0,
+  }),
 );
 
 api.post("/restauracion", (_req, res) => {
